@@ -1,6 +1,6 @@
 # 008 SQLDelight databases
 
-Status: Ready
+Status: Done
 
 Depends: 006, 007
 

@@ -1,6 +1,6 @@
 # 013 Platform seams
 
-Status: Blocked
+Status: Ready
 
 Depends: 003, 006, 008
 
