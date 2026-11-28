@@ -6,12 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [008 SQLDelight databases](008-sqldelight-databases.md) — Depends: 006, 007
 - [010 Nutrition, BMI, units, and dates](010-nutrition-math.md) — Depends: 006
 
 ## In progress
 
-None.
+- [008 SQLDelight databases](008-sqldelight-databases.md) — Depends: 006, 007
 
 ## Blocked
 

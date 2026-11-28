@@ -1,0 +1,139 @@
+CREATE TABLE Image (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  image TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Food (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  name TEXT NOT NULL,
+  imageId INTEGER,
+  brand TEXT,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  carbs REAL NOT NULL,
+  fat REAL NOT NULL,
+  category TEXT,
+  upcCode TEXT,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  userId INTEGER NOT NULL DEFAULT 9999,
+  FOREIGN KEY(imageId) REFERENCES Image(id) ON UPDATE NO ACTION ON DELETE SET NULL
+);
+
+CREATE TABLE FoodMeasurement (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  unitName TEXT NOT NULL,
+  unitNamePlural TEXT,
+  quantity REAL,
+  gramWeight REAL,
+  abbreviation TEXT,
+  FOREIGN KEY(foodId) REFERENCES Food(id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE TABLE NutrientMacros (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  carbs REAL NOT NULL,
+  fat REAL NOT NULL,
+  fiber REAL,
+  starch REAL,
+  cholesterol REAL,
+  sugars REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES Food(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE NutrientMinerals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  calcium REAL,
+  iron REAL,
+  magnesium REAL,
+  potassium REAL,
+  zinc REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES Food(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE NutrientVitamins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  vitaminA REAL,
+  vitaminB12 REAL,
+  vitaminB6 REAL,
+  vitaminC REAL,
+  vitaminD REAL,
+  vitaminE REAL,
+  vitaminK REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES Food(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE NutrientFattyAcids (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  omega3 REAL,
+  omega6 REAL,
+  saturatedFats REAL,
+  monounsaturatedFats REAL,
+  polyunsaturatedFats REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES Food(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE NutrientOtherCompounds (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  phytochemicals REAL,
+  polyphenols REAL,
+  flavonoids REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES Food(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE activityCategories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  name TEXT UNIQUE
+);
+
+CREATE TABLE activities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  activityName TEXT,
+  categoryId INTEGER,
+  defaultDurationMinutes INTEGER,
+  equipmentNeeded TEXT,
+  activityImpactLevel TEXT,
+  indoor INTEGER,
+  outdoor INTEGER,
+  minimumDurationMinutes INTEGER,
+  muscleGroupsTargeted TEXT,
+  notes TEXT,
+  imageId INTEGER,
+  FOREIGN KEY(categoryId) REFERENCES activityCategories(id) ON UPDATE NO ACTION ON DELETE NO ACTION,
+  FOREIGN KEY(imageId) REFERENCES Image(id) ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE activityLevels (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  activityId INTEGER,
+  level TEXT,
+  description TEXT,
+  mets REAL,
+  FOREIGN KEY(activityId) REFERENCES activities(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS FoodFTS
+USING FTS4(
+  name TEXT,
+  tokenize=unicode61,
+  content=Food,
+  prefix='2,3'
+);
