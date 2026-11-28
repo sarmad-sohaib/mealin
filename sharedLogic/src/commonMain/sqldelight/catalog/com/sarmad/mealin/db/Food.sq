@@ -1,0 +1,4 @@
+foodById:
+SELECT calories
+FROM Food
+WHERE id = :id;

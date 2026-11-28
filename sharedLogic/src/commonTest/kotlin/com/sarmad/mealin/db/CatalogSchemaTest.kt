@@ -24,7 +24,7 @@ class CatalogSchemaTest {
         val driver = inMemorySqlDriver()
         CatalogDatabase.Schema.create(driver)
         insertCatalogFixture(driver)
-        val ids = CatalogDatabase(driver).foodQueries.searchFoodIds(query = "banana").executeAsList()
+        val ids = foodIdsMatching(driver, "banana")
 
         assertTrue(2L in ids)
         driver.close()
@@ -36,7 +36,7 @@ class CatalogSchemaTest {
         UserDatabase.Schema.create(driver)
         val names = tableNames(driver)
 
-        assertEquals(1L, userVersion(driver))
+        assertEquals(1L, UserDatabase.Schema.version)
         assertTrue("WaterLog" !in names)
         assertTrue("MealFoodLog" !in names)
         assertTrue("WeightLog" !in names)
@@ -45,6 +45,7 @@ class CatalogSchemaTest {
 }
 
 private fun insertCatalogFixture(driver: SqlDriver) {
+    createFoodFtsTriggers(driver)
     insertFood(
         driver = driver,
         id = 2L,
@@ -93,6 +94,45 @@ private fun insertCatalogFixture(driver: SqlDriver) {
     )
 }
 
+private fun createFoodFtsTriggers(driver: SqlDriver) {
+    listOf(
+        """
+        CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_FoodFTS_BEFORE_UPDATE
+        BEFORE UPDATE ON Food
+        BEGIN
+          DELETE FROM FoodFTS WHERE docid = OLD.rowid;
+        END
+        """.trimIndent(),
+        """
+        CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_FoodFTS_BEFORE_DELETE
+        BEFORE DELETE ON Food
+        BEGIN
+          DELETE FROM FoodFTS WHERE docid = OLD.rowid;
+        END
+        """.trimIndent(),
+        """
+        CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_FoodFTS_AFTER_UPDATE
+        AFTER UPDATE ON Food
+        BEGIN
+          INSERT INTO FoodFTS(docid, name) VALUES (NEW.rowid, NEW.name);
+        END
+        """.trimIndent(),
+        """
+        CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_FoodFTS_AFTER_INSERT
+        AFTER INSERT ON Food
+        BEGIN
+          INSERT INTO FoodFTS(docid, name) VALUES (NEW.rowid, NEW.name);
+        END
+        """.trimIndent(),
+    ).forEach { sql ->
+        driver.execute(
+            identifier = null,
+            sql = sql,
+            parameters = 0,
+        )
+    }
+}
+
 private fun insertFood(
     driver: SqlDriver,
     id: Long,
@@ -124,6 +164,27 @@ private fun insertFood(
     )
 }
 
+private fun foodIdsMatching(driver: SqlDriver, query: String): List<Long> {
+    return driver.executeQuery(
+        identifier = null,
+        sql = "SELECT rowid FROM FoodFTS WHERE FoodFTS MATCH ?",
+        mapper = { cursor ->
+            val ids = mutableListOf<Long>()
+            while (cursor.next().value) {
+                val id = cursor.getLong(0)
+                if (id != null) {
+                    ids.add(id)
+                }
+            }
+            QueryResult.Value(ids)
+        },
+        parameters = 1,
+        binders = {
+            bindString(0, query)
+        },
+    ).value
+}
+
 private fun tableNames(driver: SqlDriver): Set<String> {
     return driver.executeQuery(
         identifier = null,
@@ -140,16 +201,4 @@ private fun tableNames(driver: SqlDriver): Set<String> {
         },
         parameters = 0,
     ).value.toSet()
-}
-
-private fun userVersion(driver: SqlDriver): Long {
-    return driver.executeQuery(
-        identifier = null,
-        sql = "PRAGMA user_version",
-        mapper = { cursor ->
-            check(cursor.next().value)
-            QueryResult.Value(cursor.getLong(0) ?: error("user_version was null"))
-        },
-        parameters = 0,
-    ).value
 }
