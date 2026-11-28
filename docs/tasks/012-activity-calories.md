@@ -1,6 +1,6 @@
 # 012 Activity calories
 
-Status: Ready
+Status: In progress
 
 Depends: 010
 
