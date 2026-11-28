@@ -1,6 +1,6 @@
 # 012 Activity calories
 
-Status: Blocked
+Status: Ready
 
 Depends: 010
 

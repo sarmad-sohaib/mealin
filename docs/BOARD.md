@@ -7,16 +7,16 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [009 Copy the catalog once](009-copy-catalog-once.md) — Depends: 007, 008
+- [011 Calorie budget](011-calorie-budget.md) — Depends: 010
+- [012 Activity calories](012-activity-calories.md) — Depends: 010
 - [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
 
 ## In progress
 
-- [010 Nutrition, BMI, units, and dates](010-nutrition-math.md) — Depends: 006
+None.
 
 ## Blocked
 
-- [011 Calorie budget](011-calorie-budget.md) — Depends: 010
-- [012 Activity calories](012-activity-calories.md) — Depends: 010
 - [014 Log water](014-log-water.md) — Depends: 008, 013
 - [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
 - [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
@@ -56,4 +56,5 @@ Pick work from `docs/tasks/README.md`.
 - [006 Architecture fitness tests](006-architecture-fitness.md) — Depends: none
 - [007 Catalog export](007-catalog-export.md) — Depends: none
 - [008 SQLDelight databases](008-sqldelight-databases.md) — Depends: 006, 007
+- [010 Nutrition, BMI, units, and dates](010-nutrition-math.md) — Depends: 006
 
