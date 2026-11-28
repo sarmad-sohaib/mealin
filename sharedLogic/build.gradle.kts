@@ -2,6 +2,7 @@ import java.util.Locale
 import java.util.zip.ZipFile
 import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -39,6 +40,12 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.androidx.sqlite.bundled)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+        }
+        iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
         }
     }
@@ -101,4 +108,21 @@ tasks.withType<Test>().configureEach {
     }
     systemProperty("androidx.sqlite.driver.bundled.path", outputDir.get().asFile.absolutePath)
     systemProperty("androidx.sqlite.driver.bundled.name", fileName)
+    // Catalog bundle: docs/decisions/2026-11-29-host-and-simulator-open-the-repo-catalog.md
+    systemProperty("mealin.bundled.catalog", rootProject.file("catalog/catalog.db").absolutePath)
+    systemProperty("mealin.bundled.checksum", rootProject.file("catalog/catalog.db.sha256").absolutePath)
+}
+
+tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+    if (name != "iosSimulatorArm64Test") {
+        return@configureEach
+    }
+    environment(
+        "SIMCTL_CHILD_MEALIN_BUNDLED_CATALOG",
+        rootProject.file("catalog/catalog.db").absolutePath,
+    )
+    environment(
+        "SIMCTL_CHILD_MEALIN_BUNDLED_CHECKSUM",
+        rootProject.file("catalog/catalog.db.sha256").absolutePath,
+    )
 }

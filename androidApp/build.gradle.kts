@@ -57,4 +57,7 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets.named("main") {
+        assets.directories.add(rootProject.file("catalog").absolutePath)
+    }
 }
