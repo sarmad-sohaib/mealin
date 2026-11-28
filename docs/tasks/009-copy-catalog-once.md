@@ -1,6 +1,6 @@
 # 009 Copy the catalog once
 
-Status: Blocked
+Status: Ready
 
 Depends: 007, 008
 
