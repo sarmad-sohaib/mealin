@@ -1,3 +1,6 @@
 sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/Platform.kt
 sharedLogic/src/androidMain/kotlin/com/sarmad/mealin/Platform.android.kt
 sharedLogic/src/iosMain/kotlin/com/sarmad/mealin/Platform.ios.kt
+sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/catalog/CatalogCopy.kt
+sharedLogic/src/androidMain/kotlin/com/sarmad/mealin/catalog/CatalogCopy.android.kt
+sharedLogic/src/iosMain/kotlin/com/sarmad/mealin/catalog/CatalogCopy.ios.kt

@@ -1,6 +1,6 @@
 # 009 Copy the catalog once
 
-Status: Ready
+Status: In progress
 
 Depends: 007, 008
 

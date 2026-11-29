@@ -75,6 +75,7 @@
 				C39450F0B27F2B09016D6141 /* Sources */,
 				B996B9BD107E39204C6E53C5 /* Frameworks */,
 				9A667DF63BBA20BD70837900 /* Resources */,
+				B7E4C9A12F6D4A18B0C3D5E7 /* Copy catalog */,
 			);
 			buildRules = (
 			);
@@ -135,6 +136,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		B7E4C9A12F6D4A18B0C3D5E7 /* Copy catalog */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../catalog/catalog.db",
+				"$(SRCROOT)/../catalog/catalog.db.sha256",
+			);
+			name = "Copy catalog";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/catalog.db",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/catalog.db.sha256",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$DEST\"\ncp \"$SRCROOT/../catalog/catalog.db\" \"$DEST/catalog.db\"\ncp \"$SRCROOT/../catalog/catalog.db.sha256\" \"$DEST/catalog.db.sha256\"\n";
+		};
 		7344332208BE410F947BF2D8 /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
