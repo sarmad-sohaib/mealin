@@ -1,6 +1,6 @@
 # 011 Calorie budget
 
-Status: Ready
+Status: Done
 
 Depends: 010
 

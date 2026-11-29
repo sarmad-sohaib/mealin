@@ -7,7 +7,6 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [009 Copy the catalog once](009-copy-catalog-once.md) — Depends: 007, 008
-- [011 Calorie budget](011-calorie-budget.md) — Depends: 010
 - [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
 
 ## In progress
@@ -56,4 +55,5 @@ Pick work from `docs/tasks/README.md`.
 - [007 Catalog export](007-catalog-export.md) — Depends: none
 - [008 SQLDelight databases](008-sqldelight-databases.md) — Depends: 006, 007
 - [010 Nutrition, BMI, units, and dates](010-nutrition-math.md) — Depends: 006
+- [011 Calorie budget](011-calorie-budget.md) — Depends: 010
 
