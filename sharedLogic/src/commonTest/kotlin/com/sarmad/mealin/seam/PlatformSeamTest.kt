@@ -12,6 +12,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 
@@ -43,6 +45,20 @@ class PlatformSeamTest {
             decoded,
         )
     }
+
+    @Test
+    fun fixedClockReturnsTheInstantItWasGiven() {
+        val instant = Instant.parse("2026-11-30T00:00:00Z")
+        val clock = FixedClock(instant)
+        assertEquals(instant, clock.now())
+        assertEquals(instant, clock.now())
+    }
+}
+
+private class FixedClock(
+    private val instant: Instant,
+) : Clock {
+    override fun now(): Instant = instant
 }
 
 @Serializable
