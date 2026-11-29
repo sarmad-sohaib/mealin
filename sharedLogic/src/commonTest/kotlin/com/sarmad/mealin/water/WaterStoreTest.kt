@@ -1,0 +1,85 @@
+package com.sarmad.mealin.water
+
+// Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
+// Clock: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.test.runTest
+
+class WaterStoreTest {
+
+    @Test
+    fun logIntentAddsTheSelectedContainerSize() = runTest {
+        val repository = FakeWaterRepository(
+            containers = listOf(
+                WaterContainer(
+                    id = 2L,
+                    name = "Small Glass",
+                    millilitres = 250,
+                ),
+                WaterContainer(
+                    id = 9L,
+                    name = "Travel Bottle",
+                    millilitres = 800,
+                ),
+            ),
+        )
+        val store = WaterStore(
+            repository = repository,
+            clock = FixedClock(Instant.parse("2026-11-30T15:00:00Z")),
+        )
+
+        assertEquals(0, store.state.value.consumedMillilitres)
+        assertEquals(0, store.state.value.goalMillilitres)
+
+        store.apply(WaterIntent.SelectContainer(containerId = 9L))
+        store.apply(WaterIntent.LogWater)
+
+        assertEquals(800, store.state.value.consumedMillilitres)
+        assertEquals(0, store.state.value.goalMillilitres)
+        assertEquals(0, store.state.value.remainingMillilitres)
+    }
+}
+
+private class FakeWaterRepository(
+    private val containers: List<WaterContainer>,
+) : WaterRepository {
+    private val logs = mutableListOf<LoggedWater>()
+
+    override fun containers(): List<WaterContainer> = containers
+
+    override fun consumedMillilitres(date: Int): Int {
+        return logs
+            .filter { log -> log.date == date }
+            .sumOf { log ->
+                containers.first { container -> container.id == log.containerId }.millilitres
+            }
+    }
+
+    override fun logWater(
+        containerId: Long,
+        date: Int,
+        atEpochMillis: Long,
+    ) {
+        logs += LoggedWater(
+            containerId = containerId,
+            date = date,
+        )
+    }
+
+    override fun goalMillilitres(): Int = 0
+}
+
+private data class LoggedWater(
+    val containerId: Long,
+    val date: Int,
+)
+
+private class FixedClock(
+    private val instant: Instant,
+) : Clock {
+    override fun now(): Instant = instant
+}
