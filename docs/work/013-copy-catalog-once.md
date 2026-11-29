@@ -14,6 +14,8 @@ Food id 2 in `catalog/catalog.db` is `Banana, Medium, 7" - 7 7/8" Long`, 89.0 kc
 - `f0ec4689179e2837aab4fdded801b134e48847d0` Record how the host and simulator tests open the repo catalog.
 - `1db43b2a601ec7926281e4fcde92203b7ce0f8db` Fail the catalog copy test before the copy exists.
 - `4230464a881f0abb15470e39cb1de9669aa8545c` Copy catalog.db once when the bundled checksum changes.
+- `c123c1921831ef52bf4acc8d150cabda1c1e71c1` Merge master into the catalog copy branch.
+- `5806482bb539754d6a7ce7436c23962ee2f515d1` Open the copied catalog without a sharedLogic Gradle edit.
 
 ## Checks
 
@@ -52,5 +54,5 @@ Other ways. Declare `androidx.sqlite:sqlite-bundled` on `androidMain` and `iosMa
 ## Review fix checks
 
 - Merged `origin/master` before the fix. Tasks 011 and 012 stay Done. Task 009 stays In progress.
-- `./gradlew :sharedLogic:testAndroidHostTest :sharedLogic:iosSimulatorArm64Test` is green. BUILD SUCCESSFUL in 24s. Android host: 51 tests, 0 failures. iOS simulator: 46 tests, 0 failures. `CatalogCopyAndroidTest` 3 and `CatalogCopyIosTest` 3 passed, including the second copy and the replaced checksum.
+- `./gradlew :sharedLogic:testAndroidHostTest :sharedLogic:iosSimulatorArm64Test` is green on `5806482bb539754d6a7ce7436c23962ee2f515d1`. BUILD SUCCESSFUL in 24s. Android host: 51 tests, 0 failures. iOS simulator: 46 tests, 0 failures. `CatalogCopyAndroidTest` 3 and `CatalogCopyIosTest` 3 passed, including the second copy and the replaced checksum.
 - `git diff origin/master` does not contain `sharedLogic/build.gradle.kts`.
