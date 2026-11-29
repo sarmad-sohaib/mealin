@@ -7,12 +7,11 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [009 Copy the catalog once](009-copy-catalog-once.md) — Depends: 007, 008
-- [012 Activity calories](012-activity-calories.md) — Depends: 010
 - [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
 
 ## In progress
 
-None.
+- [012 Activity calories](012-activity-calories.md) — Depends: 010
 
 ## Blocked
 
