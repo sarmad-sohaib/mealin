@@ -42,3 +42,15 @@ Other ways. Hash with `java.security.MessageDigest` on Android and CommonCrypto 
 Why. The copy reads the asset without a `Context` argument. `AppGraph` is task 013. `ActivityThread.currentApplication()` is the application that owns the merged assets. Host tests set `mealin.bundled.catalog` and do not call that path.
 
 Other ways. Add a `Context` parameter. The iOS actual has no `Context`. Pass a bundle reader from each app. That moves the platform read out of the `expect`/`actual`.
+
+### The open does not edit sharedLogic Gradle
+
+Why. Review said `sharedLogic/build.gradle.kts` is outside Owns. The bundle snippets stay in `androidApp/build.gradle.kts` and the iOS copy phase. The host test sets `mealin.bundled.catalog` and `mealin.bundled.checksum`, then opens with `BundledSQLiteDriver` from the `commonTest` classpath. The Android app opens with `SQLiteDatabase.OPEN_READONLY`. iOS loads `libsqlite3` and calls `sqlite3_open_v2` with `SQLITE_OPEN_READONLY`. The simulator test is not the app bundle, so the iOS actual walks from the test executable to `catalog/`.
+
+Other ways. Declare `androidx.sqlite:sqlite-bundled` on `androidMain` and `iosMain`, and pass the repo paths from the test tasks. That is the Gradle hunk the review rejected. Add a second `expect`/`actual` for the driver. The catalog copy is the only product `expect`/`actual`.
+
+## Review fix checks
+
+- Merged `origin/master` before the fix. Tasks 011 and 012 stay Done. Task 009 stays In progress.
+- `./gradlew :sharedLogic:testAndroidHostTest :sharedLogic:iosSimulatorArm64Test` is green. BUILD SUCCESSFUL in 24s. Android host: 51 tests, 0 failures. iOS simulator: 46 tests, 0 failures. `CatalogCopyAndroidTest` 3 and `CatalogCopyIosTest` 3 passed, including the second copy and the replaced checksum.
+- `git diff origin/master` does not contain `sharedLogic/build.gradle.kts`.

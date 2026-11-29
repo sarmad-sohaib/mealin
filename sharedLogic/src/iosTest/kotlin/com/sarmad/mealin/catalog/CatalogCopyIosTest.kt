@@ -11,7 +11,6 @@ import kotlinx.cinterop.set
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUUID
 import platform.Foundation.dataWithContentsOfFile
@@ -57,9 +56,7 @@ private class IosCatalogCopyFiles : CatalogCopyFiles {
     }
 
     override fun readChecksumFile(): String {
-        val path = NSProcessInfo.processInfo.environment["MEALIN_BUNDLED_CHECKSUM"] as? String
-            ?: error("MEALIN_BUNDLED_CHECKSUM is not set")
-        return readBytes(path).decodeToString()
+        return readBytes(mealinRepoFile("catalog.db.sha256")).decodeToString()
     }
 
     override fun readBytes(path: String): ByteArray {

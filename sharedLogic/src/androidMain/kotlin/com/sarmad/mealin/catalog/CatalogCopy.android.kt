@@ -1,14 +1,17 @@
 package com.sarmad.mealin.catalog
 
-import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.SQLiteStatement
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import androidx.sqlite.driver.bundled.SQLITE_OPEN_READONLY
+// Catalog copy: docs/decisions/2026-11-29-host-and-simulator-open-the-repo-catalog.md
+// expect/actual: docs/decisions/2026-11-27-expect-actual-catalog-copy.md
+
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
 import java.io.File
 
 private const val databaseFileName = "catalog.db"
 private const val checksumFileName = "catalog.db.sha256"
 private const val writingFileName = "catalog.db.writing"
+
+internal var hostCatalogOpener: ((String) -> CatalogConnection)? = null
 
 actual fun openReadOnlyCatalog(storageDirectory: String): InstalledCatalog {
     val root = File(storageDirectory)
@@ -29,12 +32,14 @@ actual fun openReadOnlyCatalog(storageDirectory: String): InstalledCatalog {
             )
         },
     )
-    val connection = BundledSQLiteDriver().open(
-        destination.absolutePath,
-        SQLITE_OPEN_READONLY,
-    )
+    val opener = hostCatalogOpener
+    val connection = if (opener != null) {
+        opener(destination.absolutePath)
+    } else {
+        AndroidSdkCatalogConnection.open(destination.absolutePath)
+    }
     return InstalledCatalog(
-        driver = CatalogSqlDriver(BundledCatalogConnection(connection)),
+        driver = CatalogSqlDriver(connection),
         checksum = normalizeCatalogChecksum(bundledChecksum),
         copied = copied,
         path = destination.absolutePath,
@@ -73,54 +78,128 @@ private fun replaceFile(root: File, destination: File, bytes: ByteArray) {
     }
 }
 
-private class BundledCatalogConnection(
-    private val connection: SQLiteConnection,
+private class AndroidSdkCatalogConnection private constructor(
+    private val database: SQLiteDatabase,
 ) : CatalogConnection {
     override fun prepare(sql: String): CatalogStatement {
-        return BundledCatalogStatement(connection.prepare(sql))
+        return AndroidSdkCatalogStatement(database, sql)
     }
 
     override fun close() {
-        connection.close()
+        database.close()
+    }
+
+    companion object {
+        fun open(path: String): AndroidSdkCatalogConnection {
+            val database = SQLiteDatabase.openDatabase(
+                path,
+                null,
+                SQLiteDatabase.OPEN_READONLY,
+            )
+            return AndroidSdkCatalogConnection(database)
+        }
     }
 }
 
-private class BundledCatalogStatement(
-    private val statement: SQLiteStatement,
+private class AndroidSdkCatalogStatement(
+    private val database: SQLiteDatabase,
+    private val sql: String,
 ) : CatalogStatement {
+    private val values = mutableMapOf<Int, Any?>()
+    private var cursor: Cursor? = null
+    private var executed = false
+
     override fun bindNull(index: Int) {
-        statement.bindNull(index)
+        values[index] = null
     }
 
     override fun bindLong(index: Int, value: Long) {
-        statement.bindLong(index, value)
+        values[index] = value
     }
 
     override fun bindDouble(index: Int, value: Double) {
-        statement.bindDouble(index, value)
+        values[index] = value
     }
 
     override fun bindText(index: Int, value: String) {
-        statement.bindText(index, value)
+        values[index] = value
     }
 
     override fun bindBlob(index: Int, value: ByteArray) {
-        statement.bindBlob(index, value)
+        values[index] = value
     }
 
-    override fun step(): Boolean = statement.step()
+    override fun step(): Boolean {
+        val current = cursor
+        if (current != null) {
+            return current.moveToNext()
+        }
+        if (executed) {
+            return false
+        }
+        if (isQuery(sql)) {
+            val opened = database.rawQuery(sql, stringArgs())
+            cursor = opened
+            return opened.moveToNext()
+        }
+        val args = objectArgs()
+        if (args == null) {
+            database.execSQL(sql)
+        } else {
+            database.execSQL(sql, args)
+        }
+        executed = true
+        return false
+    }
 
-    override fun isNull(index: Int): Boolean = statement.isNull(index)
+    override fun isNull(index: Int): Boolean {
+        return cursor().isNull(index)
+    }
 
-    override fun getLong(index: Int): Long = statement.getLong(index)
+    override fun getLong(index: Int): Long = cursor().getLong(index)
 
-    override fun getDouble(index: Int): Double = statement.getDouble(index)
+    override fun getDouble(index: Int): Double = cursor().getDouble(index)
 
-    override fun getText(index: Int): String = statement.getText(index)
+    override fun getText(index: Int): String = cursor().getString(index) ?: ""
 
-    override fun getBlob(index: Int): ByteArray = statement.getBlob(index)
+    override fun getBlob(index: Int): ByteArray = cursor().getBlob(index) ?: ByteArray(0)
 
     override fun close() {
-        statement.close()
+        cursor?.close()
+        cursor = null
     }
+
+    private fun cursor(): Cursor {
+        return cursor ?: error("Query has no current row")
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun stringArgs(): Array<String> {
+        val count = values.keys.maxOrNull() ?: 0
+        return Array(count) { offset ->
+            when (val value = values[offset + 1]) {
+                null -> null
+                is String -> value
+                is ByteArray -> error("Android query bindings do not accept blobs")
+                else -> value.toString()
+            }
+        } as Array<String>
+    }
+
+    private fun objectArgs(): Array<Any>? {
+        if (values.isEmpty()) {
+            return null
+        }
+        val count = values.keys.maxOrNull() ?: 0
+        return Array(count) { offset ->
+            values[offset + 1] ?: error("Android write bindings do not accept null")
+        }
+    }
+}
+
+private fun isQuery(sql: String): Boolean {
+    val start = sql.trimStart().lowercase()
+    return start.startsWith("select") ||
+        start.startsWith("with") ||
+        start.startsWith("pragma")
 }
