@@ -1,0 +1,24 @@
+CREATE TABLE WaterLog (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  userId INTEGER NOT NULL,
+  containerId INTEGER NOT NULL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  date INTEGER NOT NULL,
+  FOREIGN KEY(containerId) REFERENCES WaterContainer(id) ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+logWater:
+INSERT INTO WaterLog(userId, containerId, createdAt, updatedAt, date)
+VALUES (:userId, :containerId, :createdAt, :updatedAt, :date);
+
+consumedMillilitresOnDate:
+SELECT COALESCE(SUM(WaterContainer.containerSize), 0.0)
+FROM WaterLog
+LEFT JOIN WaterContainer ON WaterLog.containerId = WaterContainer.id
+WHERE WaterLog.date = :date;
+
+loggedRows:
+SELECT createdAt, updatedAt, date
+FROM WaterLog
+ORDER BY id;

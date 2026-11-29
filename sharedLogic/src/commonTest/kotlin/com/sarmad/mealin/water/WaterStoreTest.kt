@@ -34,6 +34,7 @@ class WaterStoreTest {
 
         assertEquals(0, store.state.value.consumedMillilitres)
         assertEquals(0, store.state.value.goalMillilitres)
+        assertEquals(2L, store.state.value.selectedContainerId)
 
         store.apply(WaterIntent.SelectContainer(containerId = 9L))
         store.apply(WaterIntent.LogWater)
