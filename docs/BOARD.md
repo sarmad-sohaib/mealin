@@ -12,7 +12,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## In progress
 
-- [011 Calorie budget](011-calorie-budget.md) — Depends: 010
+None.
 
 ## Blocked
 
@@ -56,4 +56,5 @@ Pick work from `docs/tasks/README.md`.
 - [007 Catalog export](007-catalog-export.md) — Depends: none
 - [008 SQLDelight databases](008-sqldelight-databases.md) — Depends: 006, 007
 - [010 Nutrition, BMI, units, and dates](010-nutrition-math.md) — Depends: 006
+- [011 Calorie budget](011-calorie-budget.md) — Depends: 010
 
