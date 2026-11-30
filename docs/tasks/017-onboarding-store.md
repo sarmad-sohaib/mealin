@@ -1,6 +1,6 @@
 # 017 Onboarding store
 
-Status: Blocked
+Status: Ready
 
 Depends: 011, 013, 014
 
