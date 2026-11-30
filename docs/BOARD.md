@@ -11,7 +11,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## In progress
 
-- [028 Recipes](028-recipes.md) — Depends: 013
+None.
 
 ## Blocked
 
@@ -56,4 +56,5 @@ Pick work from `docs/tasks/README.md`.
 - [012 Activity calories](012-activity-calories.md) — Depends: 010
 - [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
 - [014 Log water](014-log-water.md) — Depends: 008, 013
+- [028 Recipes](028-recipes.md) — Depends: 013
 
