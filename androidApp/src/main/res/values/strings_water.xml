@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="water_title">Water</string>
+    <string name="water_consumed">%1$d ml</string>
+    <string name="water_goal">Goal %1$d ml</string>
+    <string name="water_remaining">%1$d ml left</string>
+    <string name="water_log">Log water</string>
+    <string name="water_container">%1$s</string>
+    <string name="water_container_selected">Selected %1$s</string>
+</resources>
