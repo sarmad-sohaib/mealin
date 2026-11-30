@@ -11,6 +11,12 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/water/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/water/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/water/`
+  - `androidApp/src/androidTest/AndroidManifest.xml`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/water/`
+  - `androidApp/src/debug/AndroidManifest.xml`
+  - `androidApp/build.gradle.kts`
+  - `gradle/libs.versions.toml`
   - `androidApp/src/main/kotlin/com/sarmad/mealin/navigation/MealNavHost.kt`
   - `androidApp/src/main/res/values/strings_water.xml`
   - `docs/examples/android-log-water.md`

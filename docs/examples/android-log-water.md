@@ -49,4 +49,4 @@ A container button sends `WaterIntent.SelectContainer(containerId)`. The log but
 
 ## Test
 
-`androidApp/src/androidTest/kotlin/com/sarmad/mealin/water/WaterScreenTest.kt` opens `WaterScreen` with the fixture. It reads `water_consumed`, `water_goal`, `water_remaining`, and `water_log` from `strings_water.xml` and asserts that text. The log click captures `WaterIntent.LogWater`. The test does not construct a `WaterRepository`, and it does not add the container sizes.
+`androidApp/src/androidTest/kotlin/com/sarmad/mealin/water/WaterScreenTest.kt` opens `WaterScreen` with the fixture. The host activity is `WaterScreenActivity` in `androidApp/src/debug`, so the test runs in the app process. It reads `water_consumed`, `water_goal`, `water_remaining`, and `water_log` from `strings_water.xml` and asserts that text. The log click captures `WaterIntent.LogWater`. The test does not construct a `WaterRepository`, and it does not add the container sizes.

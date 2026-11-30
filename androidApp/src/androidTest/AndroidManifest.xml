@@ -1,16 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <instrumentation
-        android:name="com.sarmad.mealin.water.WaterScreenTest"
-        android:targetPackage="com.sarmad.mealin"
-        android:label="Water screen shows state and sends the log intent" />
-
-    <application>
-        <activity
-            android:name="com.sarmad.mealin.water.WaterScreenActivity"
-            android:exported="true"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
-    </application>
-
-</manifest>
+<manifest />
