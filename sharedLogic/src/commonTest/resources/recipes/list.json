@@ -1,0 +1,1 @@
+{"status_code":true,"message":"listed","response":{"total_rows":1,"page":1,"results_per_page":10,"rows":[{"id":42,"title":"Oat bowl","time":15,"calories":320.5,"image_url":"https://example.test/oat.jpg"}]}}
