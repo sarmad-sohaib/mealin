@@ -1,0 +1,9 @@
+/* Water screen copy. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+
+"water_title" = "Water";
+"water_consumed" = "Consumed";
+"water_goal" = "Goal";
+"water_remaining" = "Remaining";
+"water_log" = "Log water";
+"water_selected" = "Selected";
+"water_millilitres" = "%d ml";
