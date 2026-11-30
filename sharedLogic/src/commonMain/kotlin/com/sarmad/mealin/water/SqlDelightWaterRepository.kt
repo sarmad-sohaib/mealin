@@ -2,10 +2,10 @@ package com.sarmad.mealin.water
 
 // User database: docs/decisions/2026-11-27-sqldelight-for-both-databases.md
 
-import com.sarmad.mealin.db.UserDatabase
+import com.sarmad.mealin.db.WaterDatabase
 
 class SqlDelightWaterRepository(
-    private val database: UserDatabase,
+    private val database: WaterDatabase,
 ) : WaterRepository {
     override fun containers(): List<WaterContainer> {
         return database.waterContainerQueries.containersInIdOrder().executeAsList().map { row ->

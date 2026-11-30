@@ -4,7 +4,7 @@ package com.sarmad.mealin.water
 // Log date: docs/decisions/2026-11-30-water-log-date-is-utc.md
 
 import app.cash.sqldelight.db.SqlDriver
-import com.sarmad.mealin.db.UserDatabase
+import com.sarmad.mealin.db.WaterDatabase
 import com.sarmad.mealin.db.inMemorySqlDriver
 import com.sarmad.mealin.nutrition.formatDateToInt
 import kotlin.test.Test
@@ -18,17 +18,8 @@ class WaterDatabaseTest {
     @Test
     fun migrationFromVersion1SeedsNineContainersInIdOrder() {
         val driver = inMemorySqlDriver()
-        UserDatabase.Schema.migrate(
-            driver = driver,
-            oldVersion = 0,
-            newVersion = 1,
-        )
-        UserDatabase.Schema.migrate(
-            driver = driver,
-            oldVersion = 1,
-            newVersion = UserDatabase.Schema.version,
-        )
-        val rows = UserDatabase(driver).waterContainerQueries.containersInIdOrder().executeAsList()
+        WaterDatabase.Schema.create(driver)
+        val rows = WaterDatabase(driver).waterContainerQueries.containersInIdOrder().executeAsList()
 
         assertEquals(
             listOf(
@@ -61,7 +52,7 @@ class WaterDatabaseTest {
             sql = "UPDATE WaterContainer SET name = 'Edited Cup', containerSize = 210.0 WHERE id = 1",
             parameters = 0,
         )
-        val first = UserDatabase(driver).waterContainerQueries.containersInIdOrder().executeAsList().first()
+        val first = WaterDatabase(driver).waterContainerQueries.containersInIdOrder().executeAsList().first()
 
         assertEquals("Edited Cup", first.name)
         assertEquals(210.0, first.containerSize)
@@ -71,7 +62,7 @@ class WaterDatabaseTest {
     @Test
     fun driverLogsTheSelectedContainerOnTheUtcDate() = runTest {
         val driver = migratedUserDriver()
-        val database = UserDatabase(driver)
+        val database = WaterDatabase(driver)
         val instant = Instant.parse("2026-11-29T23:30:00Z")
         val store = WaterStore(
             repository = SqlDelightWaterRepository(database),
@@ -103,16 +94,7 @@ private data class SeededContainer(
 
 private fun migratedUserDriver(): SqlDriver {
     val driver = inMemorySqlDriver()
-    UserDatabase.Schema.migrate(
-        driver = driver,
-        oldVersion = 0,
-        newVersion = 1,
-    )
-    UserDatabase.Schema.migrate(
-        driver = driver,
-        oldVersion = 1,
-        newVersion = UserDatabase.Schema.version,
-    )
+    WaterDatabase.Schema.create(driver)
     return driver
 }
 
