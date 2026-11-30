@@ -54,19 +54,12 @@ Merge only when the review checklist passes and the GitHub checks from task 005 
 
 After merge, set the task Status to Done, regenerate the board, and set any task whose dependencies are all Done to Ready. Do not start those tasks.
 
-## Distribution
+## Tests on a device
 
-Run this only after the merge, and only if the merged diff changed `androidApp/` or `iosApp/`. A shared-library task does not upload a binary.
+Do not upload a build. No Firebase App Distribution. No TestFlight. No store listing.
 
-Read `docs/distribution/REQUIRED.md`. If any name for that platform has no value, ask the user for each missing one and wait. Do not upload until they provide it or tell you to skip distribution.
+Shared rules are tested in the repo with `./gradlew :sharedLogic:testAndroidHostTest :sharedLogic:iosSimulatorArm64Test`.
 
-Android, when the names are present:
+A screen is not done when only a JVM unit test passes. Android UI and journey tests run with `./gradlew :androidApp:connectedDebugAndroidTest` on an emulator or a USB phone. iOS UI and journey tests run the `iosApp` UI test scheme on the iOS Simulator or a USB iPhone. If no emulator, simulator, or phone is available, say so and do not mark the screen task Done.
 
-```
-./gradlew :androidApp:assembleDebug
-firebase appdistribution:distribute <apk-printed-by-the-build> --app "$FIREBASE_ANDROID_APP_ID" --groups "$FIREBASE_TESTER_GROUP"
-```
-
-iOS, when the names are present: archive `iosApp` with the existing signing identity and upload that `.ipa` to TestFlight with the App Store Connect API key. A simulator build is not a TestFlight build.
-
-Report the upload URL or the TestFlight build number. If distribution was skipped, say which names were missing or that the task did not change an app module.
+Watch the screen with the device tools. The test command itself stays the project's Gradle or Xcode test runner.

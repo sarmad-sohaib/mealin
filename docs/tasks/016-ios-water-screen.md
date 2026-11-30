@@ -36,7 +36,7 @@ This is the iOS half of the only UI pattern. Later iOS screens copy this file, n
 Done when:
   - A SwiftUI test or preview assertion shows a fixture state and records the intent. Commit that test before the view if the project can host a test. If Xcode has no test target, add one under `iosApp` and commit the failing test first.
   - The view does not add millilitres.
-  - iOS app: open iosApp in Xcode and run iosApp. The water screen appears.
+  - The `iosApp` UI test scheme is green on the iOS Simulator or a USB iPhone. If neither is available, say so and do not mark the task Done. Do not upload to TestFlight.
   - `./gradlew :sharedLogic:iosSimulatorArm64Test` is green.
   - The example file exists.
 

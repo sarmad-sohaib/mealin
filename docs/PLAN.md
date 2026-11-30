@@ -103,7 +103,7 @@ Business rules are asserted in `sharedLogic` `commonTest`, and that test also ru
 - Test first. The failing test is committed before the implementation. History is not squashed.
 - Business rules are asserted once, in `sharedLogic` `commonTest`, and that test also runs as `:sharedLogic:iosSimulatorArm64Test`. Assert inputs and outcomes. Do not assert that a private function was called.
 - A behavior borrowed from CalorieCounter is characterized with fixtures taken from the legacy code, then reimplemented. Do not copy the Hilt use-case classes.
-- UI tests prove the screen shows store state and emits intents. They do not reimplement nutrition math.
+- UI tests prove the screen shows store state and emits intents, and they run on an emulator or a physical device. They do not reimplement nutrition math. There is no TestFlight or Firebase App Distribution upload.
 - One pattern slice, log water, is the only UI shape later screens may copy. It lands in `docs/examples/` when tasks 015 and 016 are done. Until both are Done, no other screen is built.
 - `commonMain` does not import `android`, `androidx`, or a platform SDK.
 - A store does not import a repository implementation.
