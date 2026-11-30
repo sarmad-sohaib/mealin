@@ -1,6 +1,6 @@
 # 013 Platform seams
 
-Status: In progress
+Status: Done
 
 Depends: 003, 006, 008
 

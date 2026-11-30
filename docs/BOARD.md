@@ -6,15 +6,15 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-None.
+- [014 Log water](014-log-water.md) — Depends: 008, 013
+- [028 Recipes](028-recipes.md) — Depends: 013
 
 ## In progress
 
-- [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
+None.
 
 ## Blocked
 
-- [014 Log water](014-log-water.md) — Depends: 008, 013
 - [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
 - [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
 - [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
@@ -30,7 +30,6 @@ None.
 - [025 Activity log](025-activity-log.md) — Depends: 009, 012, 024
 - [026 Custom food and custom meals](026-custom-food-and-meals.md) — Depends: 020, 025
 - [027 Barcode](027-barcode.md) — Depends: 020, 026
-- [028 Recipes](028-recipes.md) — Depends: 013
 - [028a Android recipes](028a-android-recipes.md) — Depends: 003, 015, 016, 021, 028
 - [028b iOS recipes](028b-ios-recipes.md) — Depends: 004, 015, 016, 022, 028
 - [029 Bookmark store](029-bookmark-store.md) — Depends: 026, 028
@@ -57,4 +56,5 @@ None.
 - [010 Nutrition, BMI, units, and dates](010-nutrition-math.md) — Depends: 006
 - [011 Calorie budget](011-calorie-budget.md) — Depends: 010
 - [012 Activity calories](012-activity-calories.md) — Depends: 010
+- [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
 
