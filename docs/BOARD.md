@@ -6,10 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
+None.
 
 ## In progress
 
+- [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
 - [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
 
 ## Blocked
