@@ -6,7 +6,7 @@ Shared rules live in `:sharedLogic`. iOS UI is SwiftUI in `iosApp` and calls Sha
 
 The execution plan is `docs/PLAN.md`. Pick the next task from `docs/tasks/README.md` and `docs/BOARD.md`.
 
-When the user says "let's go", follow `docs/WORKFLOW.md`. If pull requests are waiting, review that set. Otherwise take the Ready tasks that can run together, one subagent each, or one task when a chunk is not useful. Ask the user for anything only they can supply, and wait. Do not invent it. Do not upload to Firebase App Distribution or TestFlight. UI and integration tests run in the repo on an emulator, the iOS Simulator, or a USB phone.
+When the user says "let's go", follow `docs/WORKFLOW.md`. If pull requests are waiting, review that set. Otherwise take the Ready tasks that can run together, one subagent each, or one task when a chunk is not useful. Ask the user for anything only they can supply, and wait. Do not invent it. Do not open a pull request until every line in `docs/REVIEW.md` passes, and put that checklist with the evidence in the pull request body. Do not upload to Firebase App Distribution or TestFlight. UI and integration tests run in the repo on an emulator, the iOS Simulator, or a USB phone.
 
 Read `docs/decisions/INDEX.md` before changing the architecture. The decision file is the record.
 

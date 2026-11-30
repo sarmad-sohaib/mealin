@@ -20,8 +20,15 @@ A different session from the one that implemented the task reviews the diff. The
 - GitHub checks are green. Before task 005 is on `master`, the local command stands in, and the PR says so.
 - A screen or journey task ran on an emulator, the iOS Simulator, or a USB phone. A JVM unit test alone does not pass a screen. An upload to Firebase App Distribution or TestFlight fails the review.
 - The author did not approve their own pull request.
-- The task file's Status is Done, and `scripts/regenerate-board.sh` was run.
+- The pull request body lists this checklist and the evidence for each line.
+- The task file's Status is In progress. Status becomes Done only after merge.
+
+## After merge
+
+The session that merges sets the task file's Status to Done and runs `scripts/regenerate-board.sh`. It sets any task whose dependencies are all Done to Ready. It does not start those tasks.
 
 ## Fail the review
 
 Reject the change when a checklist item is missing. Do not fix it in the review session. The implementation session fixes it, or a new session picks the task back up from In progress.
+
+A GitHub job that never started because no hosted runner was acquired is rerun. That cancellation is not a failed checklist line.
