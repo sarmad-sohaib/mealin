@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
+None.
 
 ## In progress
 
-None.
+- [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
 
 ## Blocked
 
