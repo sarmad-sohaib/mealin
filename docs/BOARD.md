@@ -6,12 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [014 Log water](014-log-water.md) — Depends: 008, 013
 - [028 Recipes](028-recipes.md) — Depends: 013
 
 ## In progress
 
-None.
+- [014 Log water](014-log-water.md) — Depends: 008, 013
 
 ## Blocked
 
