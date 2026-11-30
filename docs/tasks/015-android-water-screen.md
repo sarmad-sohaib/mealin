@@ -39,6 +39,7 @@ Done when:
   - The UI test is committed first and fails because the screen does not exist. The screen is the next commit. Do not squash.
   - The test does not add container sizes together. It uses a state object that already contains the total.
   - `./gradlew :androidApp:testDebugUnitTest` is green.
+  - `./gradlew :androidApp:connectedDebugAndroidTest` is green on an emulator or a USB phone. If none is available, say so and do not mark the task Done.
   - `./gradlew :androidApp:assembleDebug` is green.
   - The example file exists.
 

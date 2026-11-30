@@ -33,7 +33,7 @@ The iOS screens are a second client of the same stores. A green Android journey 
 
 Done when:
   - The UI test target exists and the three tests are committed before any helper. Do not change production Swift to make them pass. If a screen is unreachable, stop and report it.
-  - iOS app: open iosApp in Xcode and run the `iosAppUITests` scheme on a simulator.
+  - iOS app: open iosApp in Xcode and run the `iosAppUITests` scheme on the iOS Simulator or a USB iPhone. If neither is available, say so and do not mark the task Done. Do not upload to TestFlight.
   - `./gradlew :sharedLogic:iosSimulatorArm64Test` is green.
 
 Out of scope:
