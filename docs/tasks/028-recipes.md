@@ -1,6 +1,6 @@
 # 028 Recipes
 
-Status: Blocked
+Status: Ready
 
 Depends: 013
 
