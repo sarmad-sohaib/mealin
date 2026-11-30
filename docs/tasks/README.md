@@ -57,4 +57,4 @@ Before code that changes schema, modules, a shared API, a bundled file, or test 
 
 ## Done
 
-Run the command in the task. Open the pull request. A different session reviews it. Set Status to Done only after that review and after the GitHub checks are green, or after the local command is green when task 005 is not on `master` yet. Regenerate the board. Do not upload a build. Do not start the next task.
+Run the command in the task. Walk every line in `docs/REVIEW.md`. If any line fails, do not open the pull request. The pull request body lists each line and the evidence. A different session reviews it. Set Status to Done only after that review and after the GitHub checks are green, or after the local command is green when task 005 is not on `master` yet. Regenerate the board. Do not upload a build. Do not start the next task.

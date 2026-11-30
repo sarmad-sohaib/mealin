@@ -40,7 +40,8 @@ Each subagent:
 2. Sets the task Status to In progress and regenerates the board with `./scripts/regenerate-board.sh`.
 3. For a behavior change, commits the failing test first, then the implementation. Does not squash.
 4. Runs the command in the task's Done when. It must be green locally.
-5. Pushes the branch and opens one pull request. The body names the task file, the command, and the result.
+5. Walks every line in `docs/REVIEW.md`. If any line fails, stop. Do not open the pull request. If the test the task requires cannot live in the named Owns paths, commit the Owns edit in the task file first, then put the test there. Leave Status as In progress.
+6. Pushes the branch and opens one pull request. The body lists every checklist line and the evidence for it, including the task file, the command, and the result.
 
 If the chunk is a chain rather than a parallel set, run it in dependency order. Start the next task only after the previous pull request is open. The chain stops at three tasks, at a second Lane C task, or before a UI screen. A UI screen is its own chunk, together with the other platform's screen for that same feature when that screen is also Ready.
 
@@ -51,6 +52,8 @@ The user opens a new chat and says "let's go". That chat did not write the pull 
 Merge in ascending task number. Skip a pull request whose Depends are not Done on `master`. If the checklist fails, comment the failed items and do not merge that one. The next "let's go" fixes only those items.
 
 Merge only when the review checklist passes and the GitHub checks from task 005 are green. Before task 005 is on `master`, the local command in the task file is the check, and the PR says that CI is not on `master` yet.
+
+A GitHub job that never started because no hosted runner was acquired is not a product failure. Rerun that job. Do not fail the review for that cancellation.
 
 After merge, set the task Status to Done, regenerate the board, and set any task whose dependencies are all Done to Ready. Do not start those tasks.
 

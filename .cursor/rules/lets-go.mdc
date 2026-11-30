@@ -13,4 +13,4 @@ If none are waiting, take every Ready task that can run together: Owns do not ov
 
 Do only what each task's Done when list requires. Use the smallest change. Ask the user for a missing fact or credential and wait. Do not invent it.
 
-Each task gets its own branch and pull request. The failing test is committed first. Do not review your own pull request. Do not upload to Firebase App Distribution or TestFlight. Screen and journey tests run on an emulator, the iOS Simulator, or a USB phone.
+Each task gets its own branch and pull request. The failing test is committed first. Do not open the pull request until every line in `docs/REVIEW.md` passes. Put the checklist and the evidence in the pull request body. Do not review your own pull request. Do not upload to Firebase App Distribution or TestFlight. Screen and journey tests run on an emulator, the iOS Simulator, or a USB phone.
