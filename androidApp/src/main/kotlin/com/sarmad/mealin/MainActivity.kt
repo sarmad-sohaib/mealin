@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.sarmad.mealin.navigation.MealNavHost
 
 class MainActivity : ComponentActivity() {
     private val graph = AppGraph()
@@ -16,7 +17,7 @@ class MainActivity : ComponentActivity() {
         graph.shared.clock.now()
 
         setContent {
-            App()
+            MealNavHost()
         }
     }
 }
