@@ -1,6 +1,6 @@
 # 015 Android water screen
 
-Status: Blocked
+Status: Ready
 
 Depends: 003, 014
 

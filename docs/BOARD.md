@@ -6,7 +6,8 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [014 Log water](014-log-water.md) — Depends: 008, 013
+- [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
+- [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
 
 ## In progress
 
@@ -14,8 +15,6 @@ Pick work from `docs/tasks/README.md`.
 
 ## Blocked
 
-- [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
-- [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
 - [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
 - [018 Android onboarding](018-android-onboarding.md) — Depends: 003, 015, 016, 017
 - [019 iOS onboarding](019-ios-onboarding.md) — Depends: 004, 015, 016, 017
@@ -56,4 +55,5 @@ Pick work from `docs/tasks/README.md`.
 - [011 Calorie budget](011-calorie-budget.md) — Depends: 010
 - [012 Activity calories](012-activity-calories.md) — Depends: 010
 - [013 Platform seams](013-platform-seams.md) — Depends: 003, 006, 008
+- [014 Log water](014-log-water.md) — Depends: 008, 013
 

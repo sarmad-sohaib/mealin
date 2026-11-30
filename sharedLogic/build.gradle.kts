@@ -68,6 +68,10 @@ sqldelight {
             packageName.set("com.sarmad.mealin.db")
             srcDirs("src/commonMain/sqldelight/user")
         }
+        register("WaterDatabase") {
+            packageName.set("com.sarmad.mealin.db")
+            srcDirs("src/commonMain/sqldelight/water")
+        }
     }
 }
 
