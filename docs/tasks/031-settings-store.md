@@ -11,6 +11,7 @@ Migration queue: no. Update the profile rows task 017 created. Do not add a tabl
 Owns:
   - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/settings/`
   - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/settings/`
+  - `sharedLogic/src/commonMain/sqldelight/user/com/sarmad/mealin/db/Settings.sq`
 
 Does not touch:
   - SQLDelight migrations
