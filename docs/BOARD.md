@@ -11,6 +11,7 @@ None.
 ## In progress
 
 - [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
+- [031 Settings store](031-settings-store.md) — Depends: 017
 
 ## Blocked
 
@@ -34,7 +35,6 @@ None.
 - [030 Food recognizer](030-food-recognizer.md) — Depends: 020
 - [030a Android camera](030a-android-camera.md) — Depends: 003, 015, 016, 029a, 030
 - [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
-- [031 Settings store](031-settings-store.md) — Depends: 017
 - [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 - [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
