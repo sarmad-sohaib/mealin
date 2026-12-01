@@ -1,0 +1,51 @@
+-- Profile rows: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
+
+CREATE TABLE UserPreference (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  weightUnit TEXT NOT NULL,
+  waterUnit TEXT NOT NULL,
+  heightUnit TEXT NOT NULL,
+  languageCode TEXT NOT NULL,
+  calorieBudget INTEGER NOT NULL,
+  waterTargetMillilitres INTEGER NOT NULL,
+  targetWeightLb INTEGER NOT NULL
+);
+
+insertPreference:
+INSERT INTO UserPreference(
+  weightUnit,
+  waterUnit,
+  heightUnit,
+  languageCode,
+  calorieBudget,
+  waterTargetMillilitres,
+  targetWeightLb
+)
+VALUES (
+  :weightUnit,
+  :waterUnit,
+  :heightUnit,
+  :languageCode,
+  :calorieBudget,
+  :waterTargetMillilitres,
+  :targetWeightLb
+);
+
+preference:
+SELECT
+  weightUnit,
+  waterUnit,
+  heightUnit,
+  languageCode,
+  calorieBudget,
+  waterTargetMillilitres,
+  targetWeightLb
+FROM UserPreference
+ORDER BY id
+LIMIT 1;
+
+storedWaterTarget:
+SELECT waterTargetMillilitres
+FROM UserPreference
+ORDER BY id
+LIMIT 1;
