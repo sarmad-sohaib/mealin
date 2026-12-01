@@ -6,17 +6,17 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-None.
-
-## In progress
-
-- [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
-
-## Blocked
-
 - [018 Android onboarding](018-android-onboarding.md) — Depends: 003, 015, 016, 017
 - [019 iOS onboarding](019-ios-onboarding.md) — Depends: 004, 015, 016, 017
 - [020 Food search and meal log](020-food-search-and-meal-log.md) — Depends: 009, 010, 013, 017
+- [031 Settings store](031-settings-store.md) — Depends: 017
+
+## In progress
+
+None.
+
+## Blocked
+
 - [021 Android food search and log](021-android-food-search.md) — Depends: 003, 015, 016, 018, 020
 - [022 iOS food search and log](022-ios-food-search.md) — Depends: 004, 015, 016, 019, 020
 - [023 Home day store](023-home-day-store.md) — Depends: 014, 020
@@ -34,7 +34,6 @@ None.
 - [030 Food recognizer](030-food-recognizer.md) — Depends: 020
 - [030a Android camera](030a-android-camera.md) — Depends: 003, 015, 016, 029a, 030
 - [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
-- [031 Settings store](031-settings-store.md) — Depends: 017
 - [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 - [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
@@ -56,5 +55,6 @@ None.
 - [014 Log water](014-log-water.md) — Depends: 008, 013
 - [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
 - [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
+- [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
 - [028 Recipes](028-recipes.md) — Depends: 013
 

@@ -1,6 +1,6 @@
 # 031 Settings store
 
-Status: Blocked
+Status: Ready
 
 Depends: 017
 
