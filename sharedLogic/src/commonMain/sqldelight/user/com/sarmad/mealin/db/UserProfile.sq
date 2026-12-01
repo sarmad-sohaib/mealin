@@ -1,0 +1,19 @@
+-- Profile rows: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
+
+CREATE TABLE UserProfile (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  heightCm INTEGER NOT NULL,
+  ageYears INTEGER NOT NULL,
+  gender TEXT NOT NULL,
+  activityLevel TEXT NOT NULL
+);
+
+insertProfile:
+INSERT INTO UserProfile(heightCm, ageYears, gender, activityLevel)
+VALUES (:heightCm, :ageYears, :gender, :activityLevel);
+
+profile:
+SELECT id, heightCm, ageYears, gender, activityLevel
+FROM UserProfile
+ORDER BY id
+LIMIT 1;

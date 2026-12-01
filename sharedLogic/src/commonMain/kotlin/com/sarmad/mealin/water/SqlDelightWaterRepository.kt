@@ -1,11 +1,14 @@
 package com.sarmad.mealin.water
 
 // User database: docs/decisions/2026-11-27-sqldelight-for-both-databases.md
+// Water goal: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
 
+import com.sarmad.mealin.db.UserDatabase
 import com.sarmad.mealin.db.WaterDatabase
 
 class SqlDelightWaterRepository(
     private val database: WaterDatabase,
+    private val userDatabase: UserDatabase? = null,
 ) : WaterRepository {
     override fun containers(): List<WaterContainer> {
         return database.waterContainerQueries.containersInIdOrder().executeAsList().map { row ->
@@ -38,7 +41,14 @@ class SqlDelightWaterRepository(
         )
     }
 
-    override fun goalMillilitres(): Int = 0
+    override fun goalMillilitres(): Int {
+        val stored = userDatabase
+            ?.userPreferenceQueries
+            ?.storedWaterTarget()
+            ?.executeAsOneOrNull()
+            ?: return 0
+        return stored.toInt()
+    }
 }
 
 private const val defaultWaterLogUserId = 1L

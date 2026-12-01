@@ -1,0 +1,20 @@
+-- Profile rows: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
+
+CREATE TABLE UserProfile (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  heightCm INTEGER NOT NULL,
+  ageYears INTEGER NOT NULL,
+  gender TEXT NOT NULL,
+  activityLevel TEXT NOT NULL
+);
+
+CREATE TABLE UserPreference (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  weightUnit TEXT NOT NULL,
+  waterUnit TEXT NOT NULL,
+  heightUnit TEXT NOT NULL,
+  languageCode TEXT NOT NULL,
+  calorieBudget INTEGER NOT NULL,
+  waterTargetMillilitres INTEGER NOT NULL,
+  targetWeightLb INTEGER NOT NULL
+);
