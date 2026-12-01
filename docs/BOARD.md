@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
+None.
 
 ## In progress
 
-None.
+- [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
 
 ## Blocked
 

@@ -1,6 +1,6 @@
 # 017 Onboarding store
 
-Status: Ready
+Status: In progress
 
 Depends: 011, 013, 014
 
@@ -12,6 +12,8 @@ Owns:
   - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/onboarding/`
   - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/onboarding/`
   - the SQLDelight migration for the profile tables only
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/db/CatalogSchemaTest.kt`
+  - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/water/SqlDelightWaterRepository.kt`
 
 Does not touch:
   - `com.sarmad.mealin.budget` except to call the budget function
