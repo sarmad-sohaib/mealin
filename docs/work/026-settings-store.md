@@ -10,6 +10,7 @@ The settings store updates the profile rows from user migration `1.sqm`. It stor
 - `253aa75` Add the failing settings store tests.
 - `561a41e` Record the settings query file task 031 updates.
 - `c0819d5` Persist settings on the profile rows.
+- Merge `master` after task 017 landed. The pull request had targeted `task/017-onboarding-store`, so the CI workflow, which runs only for `master`, never started. Task 031 stays In progress. Tasks 018, 019, and 020 stay Ready and are not started.
 
 ## Checks
 

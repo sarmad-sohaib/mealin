@@ -1,6 +1,6 @@
 # 017 Onboarding store
 
-Status: In progress
+Status: Done
 
 Depends: 011, 013, 014
 

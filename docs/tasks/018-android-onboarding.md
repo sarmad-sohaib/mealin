@@ -1,6 +1,6 @@
 # 018 Android onboarding
 
-Status: Blocked
+Status: Ready
 
 Depends: 003, 015, 016, 017
 

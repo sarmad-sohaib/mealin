@@ -1,6 +1,6 @@
 # 019 iOS onboarding
 
-Status: Blocked
+Status: Ready
 
 Depends: 004, 015, 016, 017
 

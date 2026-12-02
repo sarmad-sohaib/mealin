@@ -6,18 +6,16 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-None.
+- [018 Android onboarding](018-android-onboarding.md) — Depends: 003, 015, 016, 017
+- [019 iOS onboarding](019-ios-onboarding.md) — Depends: 004, 015, 016, 017
+- [020 Food search and meal log](020-food-search-and-meal-log.md) — Depends: 009, 010, 013, 017
 
 ## In progress
 
-- [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
 - [031 Settings store](031-settings-store.md) — Depends: 017
 
 ## Blocked
 
-- [018 Android onboarding](018-android-onboarding.md) — Depends: 003, 015, 016, 017
-- [019 iOS onboarding](019-ios-onboarding.md) — Depends: 004, 015, 016, 017
-- [020 Food search and meal log](020-food-search-and-meal-log.md) — Depends: 009, 010, 013, 017
 - [021 Android food search and log](021-android-food-search.md) — Depends: 003, 015, 016, 018, 020
 - [022 iOS food search and log](022-ios-food-search.md) — Depends: 004, 015, 016, 019, 020
 - [023 Home day store](023-home-day-store.md) — Depends: 014, 020
@@ -56,5 +54,6 @@ None.
 - [014 Log water](014-log-water.md) — Depends: 008, 013
 - [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
 - [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
+- [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
 - [028 Recipes](028-recipes.md) — Depends: 013
 

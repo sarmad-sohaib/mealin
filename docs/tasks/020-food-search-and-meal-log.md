@@ -1,6 +1,6 @@
 # 020 Food search and meal log
 
-Status: Blocked
+Status: Ready
 
 Depends: 009, 010, 013, 017
 
