@@ -1,6 +1,6 @@
 # 020 Food search and meal log
 
-Status: In progress
+Status: Done
 
 Depends: 009, 010, 013, 017
 
