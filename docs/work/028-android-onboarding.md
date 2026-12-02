@@ -10,13 +10,23 @@ The Android onboarding screen renders `OnboardingState` and sends `OnboardingInt
 - `3acd59c` Owns now includes the onboarding `androidTest` and debug host paths, and `androidApp/src/debug/AndroidManifest.xml`. The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 015 put `WaterScreenActivity`.
 - `8789275` The UI test is `androidApp/src/androidTest/kotlin/com/sarmad/mealin/onboarding/OnboardingScreenTest.kt`. No screen in that commit.
 - `f429125` `MealNavHost` shows one named route. Water stays the start route. There is no navigation library.
-- The screen, `strings_onboarding.xml`, the debug host activity, the debug manifest entry, and the onboarding route in `MealNavHost`.
+- `67894da` The screen, `strings_onboarding.xml`, the debug host activity, the debug manifest entry, and the onboarding route in `MealNavHost`.
 
 Status stays In progress.
 
 ## Checks
 
 `./gradlew :androidApp:compileDebugAndroidTestKotlin --offline` failed on `8789275`, before the screen existed. `:androidApp:compileDebugAndroidTestKotlin` failed. The compiler reported unresolved `OnboardingScreenActivity`, `OnboardingScreenLaunch`, `onboarding_budget`, and `onboarding_next`. BUILD FAILED in 2m 12s.
+
+`./gradlew :androidApp:testDebugUnitTest :androidApp:assembleDebug --offline` is green on `67894da`. BUILD SUCCESSFUL in 47s. `testDebugUnitTest` was UP-TO-DATE. `SharedUICommonTest` has 1 test, 0 failures. `assembleDebug` ran.
+
+`ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest --offline` is green on `67894da`. BUILD SUCCESSFUL in 3m 19s. The runner printed `Starting 2 tests on MealIn_Unlocked(AVD) - 16` and `Finished 2 tests on MealIn_Unlocked(AVD) - 16`. 2 tests, 0 failures. `OnboardingScreenTest.showsFinishedBudgetAndSendsNextIntent` passed. `WaterScreenTest.showsConsumedMillilitresAndSendsLogIntent` passed.
+
+## Device
+
+`device_open` for host `local` and device `MealIn_Unlocked` returned serial `emulator-5554`, name `MealIn_Unlocked`, Android 16. The Gradle test above ran on that emulator.
+
+After the test, `agent-device open com.sarmad.mealin --relaunch` failed. Quoted error: `Error (DEVICE_IN_USE): Device is already in use by session "t3-bc16e50c8d73ec68c18e4d1f".` The next step was to wait. `open com.sarmad.mealin --relaunch --wait 90000` waited on `Medium Phone API 36.1`, held by that same session, and failed again: `Waited 90075ms for this device and it stayed busy.` This session did not reuse or close `t3-bc16e50c8d73ec68c18e4d1f`. `device_screenshot` for `emulator-5554` failed: `The device hub could not complete the request.` The UI test still ran through the Gradle runner on `MealIn_Unlocked`. No Firebase App Distribution. No TestFlight.
 
 ## Local choices
 
