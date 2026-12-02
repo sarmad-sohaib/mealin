@@ -11,6 +11,7 @@ The settings store updates the profile rows from user migration `1.sqm`. It stor
 - `561a41e` Record the settings query file task 031 updates.
 - `c0819d5` Persist settings on the profile rows.
 - Merge `master` after task 017 landed. The pull request had targeted `task/017-onboarding-store`, so the CI workflow, which runs only for `master`, never started. Task 031 stays In progress. Tasks 018, 019, and 020 stay Ready and are not started.
+- Retrigger CI after the base became `master`. The push of that merge ran while the base was still `task/017-onboarding-store`, and editing the base does not start `.github/workflows/ci.yml`. Head `ed09856` had zero check runs.
 
 ## Checks
 
