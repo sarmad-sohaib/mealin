@@ -7,3 +7,18 @@
 "water_log" = "Log water";
 "water_selected" = "Selected";
 "water_millilitres" = "%d ml";
+
+/* Onboarding screen copy. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+
+"onboarding_title" = "Onboarding";
+"onboarding_next" = "Next";
+"onboarding_budget" = "%d";
+"onboarding_step_gender" = "Gender";
+"onboarding_step_age" = "Age";
+"onboarding_step_height" = "Height";
+"onboarding_step_weight" = "Weight";
+"onboarding_step_goal" = "Goal";
+"onboarding_step_activity" = "Activity";
+"onboarding_step_units" = "Units";
+"onboarding_step_weeks" = "Weeks";
+"onboarding_step_finished" = "Finished";
