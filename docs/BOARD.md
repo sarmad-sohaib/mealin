@@ -9,11 +9,10 @@ Pick work from `docs/tasks/README.md`.
 - [018 Android onboarding](018-android-onboarding.md) — Depends: 003, 015, 016, 017
 - [019 iOS onboarding](019-ios-onboarding.md) — Depends: 004, 015, 016, 017
 - [020 Food search and meal log](020-food-search-and-meal-log.md) — Depends: 009, 010, 013, 017
-- [031 Settings store](031-settings-store.md) — Depends: 017
 
 ## In progress
 
-None.
+- [031 Settings store](031-settings-store.md) — Depends: 017
 
 ## Blocked
 

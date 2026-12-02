@@ -1,0 +1,46 @@
+-- Updates the profile rows from user migration 1.sqm.
+-- docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
+-- This file does not create a table.
+
+updateWeightUnit:
+UPDATE UserPreference
+SET weightUnit = :weightUnit
+WHERE id = (SELECT MIN(id) FROM UserPreference);
+
+updateWaterUnit:
+UPDATE UserPreference
+SET waterUnit = :waterUnit
+WHERE id = (SELECT MIN(id) FROM UserPreference);
+
+updateHeightUnit:
+UPDATE UserPreference
+SET heightUnit = :heightUnit
+WHERE id = (SELECT MIN(id) FROM UserPreference);
+
+updateLanguageCode:
+UPDATE UserPreference
+SET languageCode = :languageCode
+WHERE id = (SELECT MIN(id) FROM UserPreference);
+
+updateGender:
+UPDATE UserProfile
+SET gender = :gender
+WHERE id = (SELECT MIN(id) FROM UserProfile);
+
+updateHeight:
+UPDATE UserProfile
+SET heightCm = :heightCm
+WHERE id = (SELECT MIN(id) FROM UserProfile);
+
+updateAge:
+UPDATE UserProfile
+SET ageYears = :ageYears
+WHERE id = (SELECT MIN(id) FROM UserProfile);
+
+replaceProfile:
+UPDATE UserProfile
+SET
+  heightCm = :heightCm,
+  ageYears = :ageYears,
+  gender = :gender
+WHERE id = (SELECT MIN(id) FROM UserProfile);
