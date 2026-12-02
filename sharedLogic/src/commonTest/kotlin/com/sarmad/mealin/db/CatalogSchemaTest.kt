@@ -34,7 +34,8 @@ class CatalogSchemaTest {
     fun userMigration1CreatesNoFeatureTables() {
         val driver = inMemorySqlDriver()
         // Profile rows: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
-        // Schema.create builds version 2. Migration 1 is this empty step.
+        // Meal rows: docs/decisions/2026-12-02-food-search-and-meal-rows.md
+        // Schema.create builds version 3. Migration 1 is still this empty step.
         UserDatabase.Schema.migrate(
             driver = driver,
             oldVersion = 0,
@@ -42,7 +43,7 @@ class CatalogSchemaTest {
         )
         val names = tableNames(driver)
 
-        assertEquals(2L, UserDatabase.Schema.version)
+        assertEquals(3L, UserDatabase.Schema.version)
         assertTrue("UserProfile" !in names)
         assertTrue("UserPreference" !in names)
         assertTrue("WaterLog" !in names)

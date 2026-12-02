@@ -1,0 +1,44 @@
+-- Meal rows: docs/decisions/2026-12-02-food-search-and-meal-rows.md
+
+CREATE TABLE MealLog (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  userId INTEGER NOT NULL,
+  mealType TEXT NOT NULL,
+  totalCalories REAL NOT NULL,
+  totalProtein REAL NOT NULL,
+  totalFat REAL NOT NULL,
+  totalCarbohydrates REAL NOT NULL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  date INTEGER NOT NULL
+);
+
+CREATE TABLE MealFoodLog (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  mealId INTEGER NOT NULL,
+  foodId INTEGER NOT NULL,
+  servingID INTEGER NOT NULL,
+  quantity REAL NOT NULL,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  fat REAL NOT NULL,
+  carbohydrates REAL NOT NULL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  date INTEGER NOT NULL,
+  FOREIGN KEY(mealId) REFERENCES MealLog(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE RecentFood (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  userId INTEGER NOT NULL,
+  mealType TEXT,
+  totalCalories REAL NOT NULL,
+  totalProtein REAL NOT NULL,
+  totalFat REAL NOT NULL,
+  totalCarbs REAL NOT NULL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  date INTEGER NOT NULL
+);
