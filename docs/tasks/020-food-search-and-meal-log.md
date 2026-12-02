@@ -1,6 +1,6 @@
 # 020 Food search and meal log
 
-Status: Ready
+Status: In progress
 
 Depends: 009, 010, 013, 017
 
@@ -11,7 +11,12 @@ Migration queue: step 4, after 017. This migration creates `MealLog`, `MealFoodL
 Owns:
   - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/foodlog/`
   - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/foodlog/`
-  - `sharedLogic/src/commonMain/sqldelight/com/sarmad/mealin/db/Search.sq`
+  - `sharedLogic/src/androidHostTest/kotlin/com/sarmad/mealin/foodlog/`
+  - `sharedLogic/src/iosTest/kotlin/com/sarmad/mealin/foodlog/`
+  - `sharedLogic/src/commonMain/sqldelight/catalog/com/sarmad/mealin/db/Search.sq`
+  - `sharedLogic/src/commonMain/sqldelight/user/com/sarmad/mealin/db/MealLog.sq`
+  - `sharedLogic/src/commonMain/sqldelight/user/migrations/2.sqm`
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/db/CatalogSchemaTest.kt`
   - the meal-log and recents migration only
 
 Does not touch:
