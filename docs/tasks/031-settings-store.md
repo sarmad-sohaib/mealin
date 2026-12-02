@@ -1,6 +1,6 @@
 # 031 Settings store
 
-Status: In progress
+Status: Done
 
 Depends: 017
 

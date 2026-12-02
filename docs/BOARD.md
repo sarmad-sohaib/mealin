@@ -12,7 +12,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## In progress
 
-- [031 Settings store](031-settings-store.md) — Depends: 017
+None.
 
 ## Blocked
 
@@ -56,4 +56,5 @@ Pick work from `docs/tasks/README.md`.
 - [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
 - [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
 - [028 Recipes](028-recipes.md) — Depends: 013
+- [031 Settings store](031-settings-store.md) — Depends: 017
 
