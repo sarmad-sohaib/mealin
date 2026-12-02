@@ -1,6 +1,6 @@
 # 019 iOS onboarding
 
-Status: Ready
+Status: In progress
 
 Depends: 004, 015, 016, 017
 
@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/Onboarding/`
   - the onboarding route registration in `iosApp/iosApp/Navigation/MealNav.swift`
   - the onboarding keys in `iosApp/iosApp/Localizable.strings`
+  - `iosApp/iosAppUITests/OnboardingScreenTest.swift`
 
 Does not touch:
   - `androidApp/`
