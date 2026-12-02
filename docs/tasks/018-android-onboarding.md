@@ -1,6 +1,6 @@
 # 018 Android onboarding
 
-Status: Ready
+Status: In progress
 
 Depends: 003, 015, 016, 017
 
