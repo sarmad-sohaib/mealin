@@ -7,7 +7,6 @@ The Android onboarding screen renders `OnboardingState` and sends `OnboardingInt
 ## Committed
 
 - `8178fab` Status is In progress. `./scripts/regenerate-board.sh` regenerated `docs/BOARD.md`.
-
-The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 015 put `WaterScreenActivity`. This commit adds those paths to Owns before the test.
+- `3acd59c` Owns now includes the onboarding `androidTest` and debug host paths, and `androidApp/src/debug/AndroidManifest.xml`. The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 015 put `WaterScreenActivity`.
 
 Status stays In progress.
