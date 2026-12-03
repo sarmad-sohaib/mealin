@@ -6,6 +6,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
+- [021 Android food search and log](021-android-food-search.md) — Depends: 003, 015, 016, 018, 020
 - [022 iOS food search and log](022-ios-food-search.md) — Depends: 004, 015, 016, 019, 020
 - [023 Home day store](023-home-day-store.md) — Depends: 014, 020
 - [024 Weight and weigh-in](024-weight-and-weigh-in.md) — Depends: 008, 011, 013, 020
@@ -13,11 +14,10 @@ Pick work from `docs/tasks/README.md`.
 
 ## In progress
 
-- [018 Android onboarding](018-android-onboarding.md) — Depends: 003, 015, 016, 017
+None.
 
 ## Blocked
 
-- [021 Android food search and log](021-android-food-search.md) — Depends: 003, 015, 016, 018, 020
 - [023a Android home](023a-android-home.md) — Depends: 003, 015, 016, 023, 028a
 - [023b iOS home](023b-ios-home.md) — Depends: 004, 015, 016, 023, 028b
 - [025 Activity log](025-activity-log.md) — Depends: 009, 012, 024
@@ -52,6 +52,7 @@ Pick work from `docs/tasks/README.md`.
 - [015 Android water screen](015-android-water-screen.md) — Depends: 003, 014
 - [016 iOS water screen](016-ios-water-screen.md) — Depends: 004, 014
 - [017 Onboarding store](017-onboarding-store.md) — Depends: 011, 013, 014
+- [018 Android onboarding](018-android-onboarding.md) — Depends: 003, 015, 016, 017
 - [019 iOS onboarding](019-ios-onboarding.md) — Depends: 004, 015, 016, 017
 - [020 Food search and meal log](020-food-search-and-meal-log.md) — Depends: 009, 010, 013, 017
 - [028 Recipes](028-recipes.md) — Depends: 013
