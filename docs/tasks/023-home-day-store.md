@@ -1,6 +1,6 @@
 # 023 Home day store
 
-Status: Blocked
+Status: Ready
 
 Depends: 014, 020
 

@@ -1,6 +1,6 @@
 # 030 Food recognizer
 
-Status: Blocked
+Status: Ready
 
 Depends: 020
 

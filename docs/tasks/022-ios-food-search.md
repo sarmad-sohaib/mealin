@@ -1,6 +1,6 @@
 # 022 iOS food search and log
 
-Status: Blocked
+Status: Ready
 
 Depends: 004, 015, 016, 019, 020
 
