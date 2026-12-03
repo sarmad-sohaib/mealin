@@ -1,6 +1,6 @@
 # 018 Android onboarding
 
-Status: Ready
+Status: In progress
 
 Depends: 003, 015, 016, 017
 
@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/onboarding/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/onboarding/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/onboarding/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/onboarding/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_onboarding.xml`
   - the onboarding route registration inside `MealNavHost.kt`
 
