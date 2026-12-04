@@ -1,0 +1,62 @@
+import Foundation
+import SharedLogic
+
+// Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
+// Calories: docs/decisions/2026-12-05-ios-food-screen-shows-logged-calories.md
+// The screen shows FoodLogState. Nothing here calls getCalculatedCalories.
+
+final class FixedFoodSearchRepository: NSObject, FoodSearchRepository {
+    func search(query: String, offset: Int32, limit: Int32) -> [FoodSearchHit] {
+        [fixtureFoodHit()]
+    }
+}
+
+final class FixedMealLogRepository: NSObject, MealLogRepository {
+    func logMeal(
+        mealType: String,
+        foodId: Int64,
+        servingId: Int64,
+        quantity: Float,
+        atEpochMillis: Int64,
+        date: Int32,
+    ) -> LoggedFood_ {
+        fixtureLoggedFood()
+    }
+
+    func loggedFood(foodLogId: Int64) -> LoggedFood_? {
+        nil
+    }
+}
+
+func makeFoodLogStore() -> FoodLogStore {
+    FoodLogStore(
+        search: FixedFoodSearchRepository(),
+        meals: FixedMealLogRepository(),
+        clock: SystemClockKt.systemClock(),
+    )
+}
+
+func fedFoodLogState() -> FoodLogState {
+    FoodLogState(
+        results: [fixtureFoodHit()],
+        logged: fixtureLoggedFood(),
+    )
+}
+
+private func fixtureFoodHit() -> FoodSearchHit {
+    FoodSearchHit(id: 2, name: "Banana")
+}
+
+private func fixtureLoggedFood() -> LoggedFood_ {
+    LoggedFood_(
+        mealId: 0,
+        foodLogId: 0,
+        foodId: 2,
+        servingId: 3,
+        quantity: 1,
+        calories: 89,
+        protein: 1.09,
+        fat: 0.33,
+        carbohydrates: 22.84,
+    )
+}

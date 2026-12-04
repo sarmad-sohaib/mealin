@@ -22,3 +22,11 @@
 "onboarding_step_units" = "Units";
 "onboarding_step_weeks" = "Weeks";
 "onboarding_step_finished" = "Finished";
+
+/* Food search and log. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+
+"food_title" = "Food";
+"food_query" = "Food name";
+"food_search" = "Search";
+"food_log" = "Log food";
+"food_kcal" = "%d kcal";
