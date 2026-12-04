@@ -8,7 +8,8 @@ The Android food screen renders `FoodLogState` and sends `FoodLogIntent`. A sear
 
 - `9e3deb5` Status is In progress. `./scripts/regenerate-board.sh` regenerated `docs/BOARD.md`.
 - `2128b6a` Owns now includes the food `androidTest` and debug host paths, and `androidApp/src/debug/AndroidManifest.xml`. The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 015 put `WaterScreenActivity`.
+- `039ef6e` A food row shows `LoggedFood.calories`. The log control copies `foodId`, `servingId`, and `quantity` from that logged food. The meal type is `breakfast`. Regenerated `docs/decisions/INDEX.md`.
 
-`FoodSearchHit` has no calorie field. `docs/decisions/2026-12-05-food-row-shows-logged-calories.md` records that the row shows `LoggedFood.calories` and that the log control copies `foodId`, `servingId`, and `quantity` from that logged food, with meal type `breakfast`.
+The UI test is `androidApp/src/androidTest/kotlin/com/sarmad/mealin/foodlog/FoodScreenTest.kt`. No screen in that commit.
 
 Status stays In progress.
