@@ -201,12 +201,13 @@ class WeighInTest {
             targetWeight = 200L,
             activityLevel = "MOSTLY_SEATED",
         )
-        val store = WeightStore(
-            repository = SqlDelightWeightRepository(database),
-            clock = FixedClock(weighInInstant),
+        val repository = SqlDelightWeightRepository(database)
+        val inserted = WeightStore(
+            repository = repository,
+            clock = FixedClock(dayStart),
         )
 
-        store.apply(
+        inserted.apply(
             WeightIntent.WeighIn(
                 weightLb = 70,
                 goalId = 2L,
@@ -214,10 +215,14 @@ class WeighInTest {
             ),
         )
 
-        assertEquals(WeighInResult.Success, store.state.value.result)
-        assertEquals(2L, store.state.value.loggedGoalId)
+        assertEquals(WeighInResult.Success, inserted.state.value.result)
+        assertEquals(2L, inserted.state.value.loggedGoalId)
 
-        store.apply(
+        val updated = WeightStore(
+            repository = repository,
+            clock = FixedClock(weighInInstant),
+        )
+        updated.apply(
             WeightIntent.WeighIn(
                 weightLb = 75,
                 goalId = 1L,
@@ -225,16 +230,16 @@ class WeighInTest {
             ),
         )
 
-        assertEquals(WeighInResult.Success, store.state.value.result)
-        assertEquals(1L, store.state.value.loggedGoalId)
-        assertEquals(weighInInstant.toEpochMilliseconds(), store.state.value.loggedAtEpochMillis)
+        assertEquals(WeighInResult.Success, updated.state.value.result)
+        assertEquals(1L, updated.state.value.loggedGoalId)
+        assertEquals(weighInInstant.toEpochMilliseconds(), updated.state.value.loggedAtEpochMillis)
         val logs = logRows(driver)
         assertEquals(1, logs.size)
         assertEquals(1L, logs[0].goalId)
         assertEquals(75L, logs[0].weight)
         assertEquals(weighInDate.toLong(), logs[0].date)
         assertEquals(weighInInstant.toEpochMilliseconds(), logs[0].updatedAt)
-        assertEquals(weighInInstant.toEpochMilliseconds(), logs[0].createdAt)
+        assertEquals(dayStart.toEpochMilliseconds(), logs[0].createdAt)
         driver.close()
     }
 
@@ -402,6 +407,8 @@ class WeighInTest {
         driver.close()
     }
 }
+
+private val dayStart = Instant.parse("2026-11-30T00:00:00Z")
 
 private val weighInInstant = Instant.parse("2026-11-30T15:00:00Z")
 
