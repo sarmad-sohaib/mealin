@@ -7,14 +7,13 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [021 Android food search and log](021-android-food-search.md) — Depends: 003, 015, 016, 018, 020
-- [022 iOS food search and log](022-ios-food-search.md) — Depends: 004, 015, 016, 019, 020
 - [023 Home day store](023-home-day-store.md) — Depends: 014, 020
 - [024 Weight and weigh-in](024-weight-and-weigh-in.md) — Depends: 008, 011, 013, 020
 - [030 Food recognizer](030-food-recognizer.md) — Depends: 020
 
 ## In progress
 
-None.
+- [022 iOS food search and log](022-ios-food-search.md) — Depends: 004, 015, 016, 019, 020
 
 ## Blocked
 

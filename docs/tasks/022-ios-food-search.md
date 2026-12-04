@@ -1,6 +1,6 @@
 # 022 iOS food search and log
 
-Status: Ready
+Status: In progress
 
 Depends: 004, 015, 016, 019, 020
 
@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/FoodLog/`
   - the food route registration in `iosApp/iosApp/Navigation/MealNav.swift`
   - the food keys in `Localizable.strings`
+  - `iosApp/iosAppUITests/FoodLogScreenTest.swift`
 
 Does not touch:
   - `androidApp/`
