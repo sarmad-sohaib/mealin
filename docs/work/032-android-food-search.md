@@ -6,4 +6,8 @@ The Android food screen renders `FoodLogState` and sends `FoodLogIntent`. A sear
 
 ## Committed
 
+- `9e3deb5` Status is In progress. `./scripts/regenerate-board.sh` regenerated `docs/BOARD.md`.
+
+The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 015 put `WaterScreenActivity`. This commit adds those paths to Owns before the test.
+
 Status stays In progress.

@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/foodlog/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/foodlog/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/foodlog/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/foodlog/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_food.xml`
   - the food route registration in `MealNavHost.kt`
 
