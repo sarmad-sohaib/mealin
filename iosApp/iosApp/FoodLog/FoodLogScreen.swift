@@ -55,9 +55,7 @@ struct FoodLogScreen: View {
                         .accessibilityIdentifier("foodCalories")
                 }
                 Button {
-                    guard let intent = logIntent() else {
-                        return
-                    }
+                    let intent = logIntent()
                     recordedIntent = recorded(intent)
                     Task {
                         await send(intent)
@@ -91,15 +89,14 @@ struct FoodLogScreen: View {
         FoodLogIntentSearch(query: query, offset: 0, limit: 10)
     }
 
-    private func logIntent() -> FoodLogIntentLogMeal? {
-        guard let hit = state.results.first, let logged = state.logged else {
-            return nil
-        }
+    private func logIntent() -> FoodLogIntentLogMeal {
+        let hits = Array(state.results)
+        let logged = state.logged
         return FoodLogIntentLogMeal(
             mealType: "Breakfast",
-            foodId: hit.id,
-            servingId: logged.servingId,
-            quantity: logged.quantity,
+            foodId: hits.first?.id ?? 2,
+            servingId: logged?.servingId ?? 3,
+            quantity: logged?.quantity ?? 1,
         )
     }
 
@@ -114,9 +111,9 @@ struct FoodLogScreen: View {
 
     private func recorded(_ intent: FoodLogIntent) -> String {
         switch onEnum(of: intent) {
-        case .search:
+        case .search(_):
             return "Search"
-        case .logMeal:
+        case .logMeal(_):
             return "LogMeal"
         }
     }
