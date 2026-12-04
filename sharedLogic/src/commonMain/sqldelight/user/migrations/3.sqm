@@ -1,0 +1,23 @@
+-- Weight rows: docs/decisions/2026-12-05-weight-rows-are-user-database-version-4.md
+
+CREATE TABLE WeightGoal (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  isCompleted INTEGER NOT NULL,
+  targetWeight INTEGER NOT NULL,
+  goal TEXT,
+  activityLevel TEXT,
+  calorieBudget INTEGER,
+  targetDate INTEGER,
+  updatedAt INTEGER NOT NULL,
+  createdAt INTEGER NOT NULL
+);
+
+CREATE TABLE WeightLog (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  weightGoalId INTEGER NOT NULL,
+  weight INTEGER NOT NULL,
+  date INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  createdAt INTEGER NOT NULL,
+  FOREIGN KEY(weightGoalId) REFERENCES WeightGoal(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
