@@ -10,13 +10,25 @@ The Android food screen renders `FoodLogState` and sends `FoodLogIntent`. A sear
 - `2128b6a` Owns now includes the food `androidTest` and debug host paths, and `androidApp/src/debug/AndroidManifest.xml`. The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 015 put `WaterScreenActivity`.
 - `039ef6e` A food row shows `LoggedFood.calories`. The log control copies `foodId`, `servingId`, and `quantity` from that logged food. The meal type is `breakfast`. Regenerated `docs/decisions/INDEX.md`.
 - `a38f690` The UI test is `androidApp/src/androidTest/kotlin/com/sarmad/mealin/foodlog/FoodScreenTest.kt`. No screen in that commit.
-- The screen, `strings_food.xml`, the debug host activity, the debug manifest entry, and the food route in `MealNavHost`.
+- `220b140` The screen, `strings_food.xml`, the debug host activity, the debug manifest entry, and the food route in `MealNavHost`.
 
 Status stays In progress.
 
 ## Checks
 
 `./gradlew :androidApp:compileDebugAndroidTestKotlin` failed on `a38f690`, before the screen existed. `:androidApp:compileDebugAndroidTestKotlin` failed. The compiler reported unresolved `FoodScreenActivity`, `FoodScreenLaunch`, `food_kcal`, and `food_log`. BUILD FAILED in 1m 41s.
+
+`./gradlew :androidApp:testDebugUnitTest` is green on `220b140`. BUILD SUCCESSFUL in 1m 17s. `SharedUICommonTest` has 1 test, 0 failures.
+
+`./gradlew :androidApp:assembleDebug` is green on `220b140`. BUILD SUCCESSFUL in 2m 11s.
+
+`ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest` is green on `220b140`. BUILD SUCCESSFUL in 9m 57s. The runner printed `Starting 3 tests on MealIn_Unlocked(AVD)` and `Finished 3 tests on MealIn_Unlocked(AVD)`. 3 tests, 0 failures. `FoodScreenTest.showsBananaCaloriesAndSendsLogIntent` passed. `OnboardingScreenTest.showsFinishedBudgetAndSendsNextIntent` passed. `WaterScreenTest.showsConsumedMillilitresAndSendsLogIntent` passed. Before the runner started, it printed `ShellCommandUnresponsiveException getting properties for device emulator-5554`. The three tests then finished.
+
+## Device
+
+`device_open` for host `local` and device `MealIn_Unlocked` returned serial `emulator-5554`, name `MealIn_Unlocked`, Android 16. The Gradle test above ran on that emulator.
+
+After the test, the screen was the launcher. `agent-device open com.sarmad.mealin --activity com.sarmad.mealin.foodlog.FoodScreenActivity --relaunch` failed. Quoted error: `Error (APP_NOT_INSTALLED): No package found matching "com.sarmad.mealin".` `apps --platform android` found no user apps. `apps --all` did not list `com.sarmad.mealin`. `agent-device install com.sarmad.mealin androidApp/build/outputs/apk/debug/androidApp-debug.apk` then printed `Installed: com.sarmad.mealin`, and the launcher showed MealIn. The same open failed again. Quoted error: `Error (COMMAND_FAILED): adb exited with code 1.` The diagnostics log says `adb exited with code 1` and nothing else. A second open of that activity failed with the same error. This session did not use adb, simctl, idb, ssh, or another session. The food screen had already been shown by `FoodScreenTest` on `MealIn_Unlocked`. No Firebase App Distribution. No TestFlight.
 
 ## Local choices
 
