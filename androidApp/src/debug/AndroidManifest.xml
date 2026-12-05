@@ -8,6 +8,9 @@
         <activity
             android:name="com.sarmad.mealin.onboarding.OnboardingScreenActivity"
             android:exported="true" />
+        <activity
+            android:name="com.sarmad.mealin.foodlog.FoodScreenActivity"
+            android:exported="true" />
     </application>
 
 </manifest>
