@@ -1,0 +1,153 @@
+-- Weight rows: docs/decisions/2026-12-05-weight-rows-are-user-database-version-4.md
+
+CREATE TABLE WeightGoal (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  isCompleted INTEGER NOT NULL,
+  targetWeight INTEGER NOT NULL,
+  goal TEXT,
+  activityLevel TEXT,
+  calorieBudget INTEGER,
+  targetDate INTEGER,
+  updatedAt INTEGER NOT NULL,
+  createdAt INTEGER NOT NULL
+);
+
+CREATE TABLE WeightLog (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  weightGoalId INTEGER NOT NULL,
+  weight INTEGER NOT NULL,
+  date INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  createdAt INTEGER NOT NULL,
+  FOREIGN KEY(weightGoalId) REFERENCES WeightGoal(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+insertGoal:
+INSERT INTO WeightGoal(
+  isCompleted,
+  targetWeight,
+  goal,
+  activityLevel,
+  calorieBudget,
+  targetDate,
+  updatedAt,
+  createdAt
+)
+VALUES (
+  :isCompleted,
+  :targetWeight,
+  :goal,
+  :activityLevel,
+  :calorieBudget,
+  :targetDate,
+  :updatedAt,
+  :createdAt
+);
+
+insertLog:
+INSERT INTO WeightLog(
+  weightGoalId,
+  weight,
+  date,
+  updatedAt,
+  createdAt
+)
+VALUES (
+  :goalId,
+  :weightLb,
+  :date,
+  :updatedAt,
+  :createdAt
+);
+
+mostRecentTimestamp:
+SELECT updatedAt
+FROM WeightLog
+ORDER BY updatedAt DESC
+LIMIT 1;
+
+dayId:
+SELECT id
+FROM WeightLog
+WHERE date(updatedAt / 1000, 'unixepoch') = date(CAST(:atEpochMillis AS INTEGER) / 1000, 'unixepoch')
+LIMIT 1;
+
+updateWeight:
+UPDATE WeightLog
+SET
+  weight = :weightLb,
+  weightGoalId = :goalId,
+  updatedAt = :atEpochMillis
+WHERE date(updatedAt / 1000, 'unixepoch') = date(:atEpochMillis / 1000, 'unixepoch');
+
+goalIdOnLatestLog:
+SELECT weightGoalId
+FROM WeightLog
+ORDER BY id DESC
+LIMIT 1;
+
+latestGoalId:
+SELECT id
+FROM WeightGoal
+ORDER BY id DESC
+LIMIT 1;
+
+completeGoal:
+UPDATE WeightGoal
+SET isCompleted = 1
+WHERE id = :goalId;
+
+switchToMaintain:
+INSERT INTO WeightGoal(
+  targetWeight,
+  goal,
+  activityLevel,
+  calorieBudget,
+  targetDate,
+  updatedAt,
+  createdAt,
+  isCompleted
+)
+SELECT
+  COALESCE((SELECT weight FROM WeightLog ORDER BY id DESC LIMIT 1), 0),
+  'MaintainWeight',
+  activityLevel,
+  (SELECT calorieBudget FROM UserPreference ORDER BY id LIMIT 1),
+  :targetDate,
+  :updatedAt,
+  :createdAt,
+  0
+FROM WeightGoal
+WHERE id = (
+  SELECT id
+  FROM WeightGoal
+  ORDER BY id DESC
+  LIMIT 1
+);
+
+latestGoal:
+SELECT
+  id,
+  isCompleted,
+  targetWeight,
+  goal,
+  activityLevel,
+  calorieBudget,
+  targetDate,
+  updatedAt,
+  createdAt
+FROM WeightGoal
+ORDER BY id DESC
+LIMIT 1;
+
+heightCm:
+SELECT heightCm
+FROM UserProfile
+ORDER BY id
+LIMIT 1;
+
+currentWeightLb:
+SELECT weight
+FROM WeightLog
+ORDER BY id DESC
+LIMIT 1;
