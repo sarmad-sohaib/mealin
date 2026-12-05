@@ -11,6 +11,9 @@
         <activity
             android:name="com.sarmad.mealin.foodlog.FoodScreenActivity"
             android:exported="true" />
+        <activity
+            android:name="com.sarmad.mealin.recipes.RecipeScreenActivity"
+            android:exported="true" />
     </application>
 
 </manifest>

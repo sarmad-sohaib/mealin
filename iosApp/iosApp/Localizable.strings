@@ -30,3 +30,11 @@
 "food_search" = "Search";
 "food_log" = "Log food";
 "food_kcal" = "%d kcal";
+
+/* Recipes. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+
+"recipes_title" = "Recipes";
+"recipes_query" = "Recipe name";
+"recipes_load_list" = "Load recipes";
+"recipes_load_filters" = "Load filters";
+"recipes_load_detail" = "Open recipe";
