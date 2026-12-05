@@ -1,0 +1,9 @@
+# 042 Android home
+
+Task 023a. The work log is `docs/work/042-android-home.md`. `docs/work/041-lets-go-chunk.md` is not in this checkout.
+
+The Android home screen renders `HomeDayState` and sends `HomeDayIntent`. Eaten, burned, and remaining are printed from that state. The screen does not subtract calories and does not add burned into remaining. Breakfast, lunch, dinner, snacks, and water come from that same state. Copy is in `strings_home.xml`. Decisions: `docs/decisions/2026-11-27-screen-store-in-shared-logic.md`, `docs/decisions/2026-11-27-strings-stay-in-the-apps.md`, `docs/decisions/2026-12-02-nav-host-shows-one-named-route.md`, `docs/decisions/2026-11-30-tests-on-devices-not-stores.md`, and `docs/decisions/2026-12-05-home-day-reads-through-ports.md`.
+
+## Committed
+
+Status stays In progress.

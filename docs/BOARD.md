@@ -6,13 +6,12 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [023a Android home](023a-android-home.md) — Depends: 003, 015, 016, 023, 028a
 - [023b iOS home](023b-ios-home.md) — Depends: 004, 015, 016, 023, 028b
 - [026 Custom food and custom meals](026-custom-food-and-meals.md) — Depends: 020, 025
 
 ## In progress
 
-None.
+- [023a Android home](023a-android-home.md) — Depends: 003, 015, 016, 023, 028a
 
 ## Blocked
 
