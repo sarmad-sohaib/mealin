@@ -7,7 +7,8 @@ The Android home screen renders `HomeDayState` and sends `HomeDayIntent`. Eaten,
 ## Committed
 
 - `0709327` Status is In progress. `./scripts/regenerate-board.sh` regenerated `docs/BOARD.md`.
+- `b61b1a8` Owns now includes the home `androidTest` and debug host paths, and `androidApp/src/debug/AndroidManifest.xml`. The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 028a put `RecipeScreenActivity`.
 
-The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 028a put `RecipeScreenActivity`. This commit adds those paths to Owns before the test.
+The UI test is `androidApp/src/androidTest/kotlin/com/sarmad/mealin/home/HomeScreenTest.kt`. No screen in that commit.
 
 Status stays In progress.
