@@ -7,12 +7,11 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [025 Activity log](025-activity-log.md) — Depends: 009, 012, 024
-- [028a Android recipes](028a-android-recipes.md) — Depends: 003, 015, 016, 021, 028
 - [028b iOS recipes](028b-ios-recipes.md) — Depends: 004, 015, 016, 022, 028
 
 ## In progress
 
-None.
+- [028a Android recipes](028a-android-recipes.md) — Depends: 003, 015, 016, 021, 028
 
 ## Blocked
 
