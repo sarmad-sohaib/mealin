@@ -1,6 +1,6 @@
 # 023 Home day store
 
-Status: In progress
+Status: Done
 
 Depends: 014, 020
 

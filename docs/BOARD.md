@@ -13,7 +13,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## In progress
 
-- [023 Home day store](023-home-day-store.md) — Depends: 014, 020
+None.
 
 ## Blocked
 
@@ -54,6 +54,7 @@ Pick work from `docs/tasks/README.md`.
 - [020 Food search and meal log](020-food-search-and-meal-log.md) — Depends: 009, 010, 013, 017
 - [021 Android food search and log](021-android-food-search.md) — Depends: 003, 015, 016, 018, 020
 - [022 iOS food search and log](022-ios-food-search.md) — Depends: 004, 015, 016, 019, 020
+- [023 Home day store](023-home-day-store.md) — Depends: 014, 020
 - [028 Recipes](028-recipes.md) — Depends: 013
 - [031 Settings store](031-settings-store.md) — Depends: 017
 
