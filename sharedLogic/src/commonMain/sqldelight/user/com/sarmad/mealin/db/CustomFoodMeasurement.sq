@@ -1,0 +1,46 @@
+-- Custom food rows: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
+
+CREATE TABLE CustomFoodMeasurement (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  unitName TEXT NOT NULL,
+  unitNamePlural TEXT,
+  quantity REAL,
+  gramWeight REAL,
+  abbreviation TEXT,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+insertServing:
+INSERT INTO CustomFoodMeasurement(
+  foodId,
+  unitName,
+  unitNamePlural,
+  quantity,
+  gramWeight,
+  abbreviation
+)
+VALUES (
+  :foodId,
+  :unitName,
+  :unitNamePlural,
+  :quantity,
+  :gramWeight,
+  :abbreviation
+);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+servingsForFood:
+SELECT
+  id,
+  foodId,
+  unitName,
+  unitNamePlural,
+  quantity,
+  gramWeight,
+  abbreviation
+FROM CustomFoodMeasurement
+WHERE foodId = :foodId
+ORDER BY id;

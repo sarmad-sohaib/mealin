@@ -37,7 +37,8 @@ class CatalogSchemaTest {
         // Meal rows: docs/decisions/2026-12-02-food-search-and-meal-rows.md
         // Weight rows: docs/decisions/2026-12-05-weight-rows-are-user-database-version-4.md
         // Activity log: docs/decisions/2026-12-05-activity-log-rows-are-user-database-version-5.md
-        // Schema.create builds version 5. Migration 1 is still this empty step.
+        // Custom food: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
+        // Schema.create builds version 6. Migration 1 is still this empty step.
         UserDatabase.Schema.migrate(
             driver = driver,
             oldVersion = 0,
@@ -45,13 +46,21 @@ class CatalogSchemaTest {
         )
         val names = tableNames(driver)
 
-        assertEquals(5L, UserDatabase.Schema.version)
+        assertEquals(6L, UserDatabase.Schema.version)
         assertTrue("UserProfile" !in names)
         assertTrue("UserPreference" !in names)
         assertTrue("WaterLog" !in names)
         assertTrue("MealFoodLog" !in names)
         assertTrue("WeightLog" !in names)
         assertTrue("activityLog" !in names)
+        assertTrue("CustomFood" !in names)
+        assertTrue("CustomFoodMeasurement" !in names)
+        assertTrue("CustomNutrientMacros" !in names)
+        assertTrue("CustomNutrientMinerals" !in names)
+        assertTrue("CustomNutrientVitamins" !in names)
+        assertTrue("CustomNutrientFattyAcids" !in names)
+        assertTrue("CustomMeal" !in names)
+        assertTrue("CustomMealFood" !in names)
         driver.close()
     }
 }
