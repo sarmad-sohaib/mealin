@@ -5,6 +5,7 @@ private enum MealRoute {
     case onboarding
     case food
     case recipes
+    case home
 }
 
 struct MealNav: View {
@@ -22,6 +23,8 @@ struct MealNav: View {
             FoodRoute()
         case .recipes:
             RecipeRoute()
+        case .home:
+            HomeRoute()
         case nil:
             NavigationStack {
                 WaterScreen(store: store)
@@ -39,6 +42,9 @@ struct MealNav: View {
         }
         if arguments.contains("-RecipeFixture") {
             return .recipes
+        }
+        if arguments.contains("-HomeFixture") {
+            return .home
         }
         return nil
     }
@@ -70,6 +76,16 @@ private struct RecipeRoute: View {
     var body: some View {
         NavigationStack {
             RecipeScreen(store: store)
+        }
+    }
+}
+
+private struct HomeRoute: View {
+    @State private var store = makeHomeStore()
+
+    var body: some View {
+        NavigationStack {
+            HomeScreen(store: store)
         }
     }
 }
