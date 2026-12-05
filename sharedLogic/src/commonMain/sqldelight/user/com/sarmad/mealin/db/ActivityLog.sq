@@ -1,0 +1,55 @@
+-- Activity log rows: docs/decisions/2026-12-05-activity-log-rows-are-user-database-version-5.md
+
+CREATE TABLE activityLog (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  activityId INTEGER NOT NULL,
+  activityLevelId INTEGER NOT NULL,
+  durationMinutes INTEGER NOT NULL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL
+);
+
+CREATE INDEX activityLog_activityId ON activityLog(activityId);
+
+CREATE INDEX activityLog_activityLevelId ON activityLog(activityLevelId);
+
+insertLog:
+INSERT INTO activityLog(
+  activityId,
+  activityLevelId,
+  durationMinutes,
+  createdAt,
+  updatedAt
+)
+VALUES (
+  :activityId,
+  :activityLevelId,
+  :durationMinutes,
+  :createdAt,
+  :updatedAt
+);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+logsOnDay:
+SELECT
+  id,
+  activityId,
+  activityLevelId,
+  durationMinutes,
+  createdAt,
+  updatedAt
+FROM activityLog
+WHERE date(createdAt / 1000, 'unixepoch') = date(CAST(:atEpochMillis AS INTEGER) / 1000, 'unixepoch');
+
+deleteLoggedActivity:
+DELETE FROM activityLog
+WHERE activityId = :activityId
+  AND date(createdAt / 1000, 'unixepoch') = date(CAST(:createdAt AS INTEGER) / 1000, 'unixepoch');
+
+weightLogs:
+SELECT
+  weight,
+  createdAt
+FROM WeightLog;

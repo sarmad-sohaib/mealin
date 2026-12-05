@@ -8,11 +8,10 @@ Pick work from `docs/tasks/README.md`.
 
 - [023a Android home](023a-android-home.md) — Depends: 003, 015, 016, 023, 028a
 - [023b iOS home](023b-ios-home.md) — Depends: 004, 015, 016, 023, 028b
-- [025 Activity log](025-activity-log.md) — Depends: 009, 012, 024
 
 ## In progress
 
-None.
+- [025 Activity log](025-activity-log.md) — Depends: 009, 012, 024
 
 ## Blocked
 

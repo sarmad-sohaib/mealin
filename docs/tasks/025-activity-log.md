@@ -1,6 +1,6 @@
 # 025 Activity log
 
-Status: Ready
+Status: In progress
 
 Depends: 009, 012, 024
 
@@ -11,7 +11,12 @@ Migration queue: step 6, after 024. This migration creates `activityLog` only. A
 Owns:
   - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/activitylog/`
   - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/activitylog/`
+  - `sharedLogic/src/androidHostTest/kotlin/com/sarmad/mealin/activitylog/`
+  - `sharedLogic/src/iosTest/kotlin/com/sarmad/mealin/activitylog/`
   - the activity-log migration only
+  - `sharedLogic/src/commonMain/sqldelight/catalog/com/sarmad/mealin/db/Activity.sq`
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/db/CatalogSchemaTest.kt`
+  - the schema-version assertion in `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/weight/WeighInTest.kt`
   - the `DayBurn` argument passed into the home store at its production call site, and no other line in that file
 
 Does not touch:

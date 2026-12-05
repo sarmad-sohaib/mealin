@@ -1,0 +1,53 @@
+-- Activity log rows: docs/decisions/2026-12-05-activity-log-rows-are-user-database-version-5.md
+-- ActivitiesDao.getAllActivities and getActivityLevelsForActivity.
+
+catalogActivities:
+SELECT
+  a.id,
+  a.activityName,
+  ac.name AS categoryName,
+  a.defaultDurationMinutes,
+  a.equipmentNeeded,
+  a.activityImpactLevel,
+  a.indoor,
+  a.outdoor,
+  a.minimumDurationMinutes,
+  a.muscleGroupsTargeted,
+  a.notes,
+  i.image AS imageData
+FROM activities a
+LEFT JOIN activityCategories ac ON a.categoryId = ac.id
+LEFT JOIN Image i ON a.imageId = i.id
+ORDER BY
+  CASE ac.name
+    WHEN 'cardio' THEN 1
+    WHEN 'sports' THEN 2
+    WHEN 'strength' THEN 3
+    WHEN 'flexibility' THEN 4
+    WHEN 'balance' THEN 5
+    ELSE 6
+  END,
+  a.activityName;
+
+levelsForActivity:
+SELECT
+  id,
+  activityId,
+  level,
+  description,
+  mets
+FROM activityLevels
+WHERE activityId = :activityId;
+
+metsForLevel:
+SELECT mets
+FROM activityLevels
+WHERE id = :levelId;
+
+activityForSummary:
+SELECT
+  a.activityName,
+  i.image AS imageData
+FROM activities a
+LEFT JOIN Image i ON a.imageId = i.id
+WHERE a.id = :activityId;
