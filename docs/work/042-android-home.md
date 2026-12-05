@@ -10,12 +10,25 @@ The Android home screen renders `HomeDayState` and sends `HomeDayIntent`. Eaten,
 - `b61b1a8` Owns now includes the home `androidTest` and debug host paths, and `androidApp/src/debug/AndroidManifest.xml`. The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 028a put `RecipeScreenActivity`.
 
 - `705dad1` The UI test is `androidApp/src/androidTest/kotlin/com/sarmad/mealin/home/HomeScreenTest.kt`. No screen in that commit.
+- `bf53fe8` The screen, `strings_home.xml`, the debug host activity, the debug manifest entry, and the home route in `MealNavHost`.
 
 Status stays In progress.
 
 ## Checks
 
 `./gradlew :androidApp:compileDebugAndroidTestKotlin --offline` failed on `705dad1`, before the screen existed. `:androidApp:compileDebugAndroidTestKotlin` failed. The compiler reported unresolved `HomeScreenActivity`, `HomeScreenLaunch`, `home_eaten`, `home_burned`, `home_remaining`, `home_breakfast`, `home_lunch`, `home_dinner`, `home_snacks`, `home_water`, and `home_show_day`. BUILD FAILED in 12s.
+
+`./gradlew :androidApp:testDebugUnitTest` is green. BUILD SUCCESSFUL in 11s. `SharedUICommonTest` has 1 test, 0 failures.
+
+`./gradlew :androidApp:assembleDebug` is green. BUILD SUCCESSFUL in 4s.
+
+`ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest` is green. The run after the screen citation comment is BUILD SUCCESSFUL in 42s. The runner printed `Starting 5 tests on MealIn_Unlocked(AVD) - 16` and `Finished 5 tests on MealIn_Unlocked(AVD) - 16`. 5 tests, 0 failures. The first run's result file recorded `HomeScreenTest.showsEatenBurnedRemainingAndSendsDayAndMealShortcut` at 7.516 seconds. `FoodScreenTest.showsBananaCaloriesAndSendsLogIntent`, `OnboardingScreenTest.showsFinishedBudgetAndSendsNextIntent`, `RecipeScreenTest.showsListTitleSendsFilterIntentAndShowsDetailTitle`, and `WaterScreenTest.showsConsumedMillilitresAndSendsLogIntent` passed.
+
+## Device
+
+`device_open` for host `local` and device `emulator-5554` returned serial `emulator-5554`, name `MealIn_Unlocked`, Android 16. The Gradle test above ran on that emulator.
+
+After the test, `agent-device open com.sarmad.mealin --activity com.sarmad.mealin.home.HomeScreenActivity --relaunch` failed. Quoted error: `Error (DEVICE_IN_USE): Device is already in use by session "t3-ab3923932798ebbda2c1de19". Not dispatched.` The next step was to wait. `open com.sarmad.mealin --activity com.sarmad.mealin.home.HomeScreenActivity --relaunch --wait 90000` waited and failed again: `Error (DEVICE_IN_USE): Device is already in use by session "t3-ab3923932798ebbda2c1de19". Not dispatched. Next: Waited 90005ms for this device and it stayed busy.` This session did not reuse or close `t3-ab3923932798ebbda2c1de19`. `device_screenshot` for `emulator-5554` showed the launcher. The home screen had already been shown by `HomeScreenTest` on `MealIn_Unlocked`. No Firebase App Distribution. No TestFlight.
 
 ## Local choices
 

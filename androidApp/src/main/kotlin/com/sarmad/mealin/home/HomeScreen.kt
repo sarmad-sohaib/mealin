@@ -1,6 +1,7 @@
 package com.sarmad.mealin.home
 
 // Screen store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
+// Pattern: docs/examples/android-log-water.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
 
