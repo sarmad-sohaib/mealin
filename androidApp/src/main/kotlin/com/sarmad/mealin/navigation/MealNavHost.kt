@@ -19,7 +19,11 @@ import com.sarmad.mealin.onboarding.OnboardingRepository
 import com.sarmad.mealin.onboarding.OnboardingScreen
 import com.sarmad.mealin.onboarding.OnboardingStore
 import com.sarmad.mealin.onboarding.SavedProfile
+import com.sarmad.mealin.recipes.RecipeScreen
+import com.sarmad.mealin.recipes.RecipeStore
 import com.sarmad.mealin.seam.AppLocale
+import com.sarmad.mealin.seam.androidHttpEngine
+import com.sarmad.mealin.seam.mealHttpClient
 import com.sarmad.mealin.water.WaterContainer
 import com.sarmad.mealin.water.WaterRepository
 import com.sarmad.mealin.water.WaterScreen
@@ -32,6 +36,7 @@ enum class MealRoute {
     Water,
     Onboarding,
     Food,
+    Recipes,
 }
 
 @Composable
@@ -44,6 +49,10 @@ fun MealNavHost(
     }
     if (route == MealRoute.Food) {
         FoodRoute()
+        return
+    }
+    if (route == MealRoute.Recipes) {
+        RecipesRoute()
         return
     }
     val waterStore = remember {
@@ -150,6 +159,26 @@ private class ClosedMealLog : MealLogRepository {
     )
 
     override fun loggedFood(foodLogId: Long): LoggedFood? = null
+}
+
+@Composable
+private fun RecipesRoute() {
+    val recipeStore = remember {
+        RecipeStore(
+            baseUrl = "https://example.test",
+            http = mealHttpClient(androidHttpEngine()),
+        )
+    }
+    val state by recipeStore.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    RecipeScreen(
+        state = state,
+        onIntent = { intent ->
+            scope.launch {
+                recipeStore.apply(intent)
+            }
+        },
+    )
 }
 
 private class ClosedOnboardingRepository : OnboardingRepository {
