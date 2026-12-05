@@ -12,7 +12,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## In progress
 
-- [030 Food recognizer](030-food-recognizer.md) — Depends: 020
+None.
 
 ## Blocked
 
@@ -55,5 +55,6 @@ Pick work from `docs/tasks/README.md`.
 - [023 Home day store](023-home-day-store.md) — Depends: 014, 020
 - [024 Weight and weigh-in](024-weight-and-weigh-in.md) — Depends: 008, 011, 013, 020
 - [028 Recipes](028-recipes.md) — Depends: 013
+- [030 Food recognizer](030-food-recognizer.md) — Depends: 020
 - [031 Settings store](031-settings-store.md) — Depends: 017
 

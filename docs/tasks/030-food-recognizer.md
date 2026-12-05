@@ -1,6 +1,6 @@
 # 030 Food recognizer
 
-Status: In progress
+Status: Done
 
 Depends: 020
 
