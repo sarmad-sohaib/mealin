@@ -273,7 +273,7 @@ class ActivityLogTest {
         val secondId = fixture.repository.insert(
             activityId = 1L,
             activityLevelId = 1L,
-            durationMinutes = 30,
+            durationMinutes = 3,
             atEpochMillis = laterSameDay,
         )
         fixture.repository.insert(
@@ -296,7 +296,7 @@ class ActivityLogTest {
         )
         val second = activityCalories(
             mets = 1.0,
-            durationMinutes = 30,
+            durationMinutes = 3,
             activityAtMillis = laterSameDay,
             weightLogs = weights,
         )
@@ -306,7 +306,7 @@ class ActivityLogTest {
         assertEquals(1L, firstId)
         assertEquals(2L, secondId)
         assertEquals(2, summary.logged.size)
-        assertEquals(90L, summary.totalWorkoutDuration)
+        assertEquals(63L, summary.totalWorkoutDuration)
         assertEquals(
             (first.roundToInt() + second.roundToInt()).toLong(),
             summary.totalCaloriesBurned,
