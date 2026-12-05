@@ -1,6 +1,6 @@
 # 028a Android recipes
 
-Status: In progress
+Status: Done
 
 Depends: 003, 015, 016, 021, 028
 
