@@ -1,6 +1,6 @@
 # 025 Activity log
 
-Status: Ready
+Status: In progress
 
 Depends: 009, 012, 024
 
