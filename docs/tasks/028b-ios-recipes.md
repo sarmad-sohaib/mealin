@@ -1,6 +1,6 @@
 # 028b iOS recipes
 
-Status: Blocked
+Status: Ready
 
 Depends: 004, 015, 016, 022, 028
 
