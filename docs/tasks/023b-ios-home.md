@@ -1,6 +1,6 @@
 # 023b iOS home
 
-Status: Blocked
+Status: Ready
 
 Depends: 004, 015, 016, 023, 028b
 
