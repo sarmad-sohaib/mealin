@@ -1,6 +1,6 @@
 # 023a Android home
 
-Status: Ready
+Status: In progress
 
 Depends: 003, 015, 016, 023, 028a
 
@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/home/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/home/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/home/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/home/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_home.xml`
   - the home route registration in `MealNavHost.kt`
 

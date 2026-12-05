@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_eaten">Eaten %1$d</string>
+    <string name="home_burned">Burned %1$d</string>
+    <string name="home_remaining">Remaining %1$d</string>
+    <string name="home_breakfast">Breakfast %1$d</string>
+    <string name="home_lunch">Lunch %1$d</string>
+    <string name="home_dinner">Dinner %1$d</string>
+    <string name="home_snacks">Snacks %1$d</string>
+    <string name="home_water">Water %1$d ml</string>
+    <string name="home_show_day">Show day</string>
+</resources>
