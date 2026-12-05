@@ -37,6 +37,12 @@ Why. `commonTest` cannot set `hostCatalogOpener`. The shared assertion is `asser
 
 Other ways. Call task 009's `assertInstalledCatalogMatchesTheExport`. That re-runs the checksum and food checks, and the task says to prefer a new test. Add an `expect`/`actual` opener. A new `expect`/`actual` fails the fitness test.
 
+### The catalog list query is not named `activities`
+
+Why. A query named `activities` is generated as the `activities` table row. That row has `categoryId` and `imageId`, not `categoryName` and `imageData`. `:sharedLogic:compileAndroidMain` failed on that constructor. The query is `catalogActivities`, so the generated row keeps the joined category name and the image.
+
+Other ways. Select `a.*` and look up the category in Kotlin. That splits one catalog read into a query per row. Cast the table row. The table row does not contain the joined columns.
+
 ### A missing level MET contributes 0
 
 Why. `activityCalories` takes a `Double`. `activityLevels.mets` is nullable, and the exported catalog has no null MET. Adding 0 does not change the day's sum. The tests insert the level they burn.

@@ -19,7 +19,7 @@ class SqlDelightActivityLogRepository(
     private val user: UserDatabase,
 ) : ActivityLogRepository {
     override fun activities(): List<CatalogActivity> {
-        return catalog.activityQueries.activities().executeAsList().map { row ->
+        return catalog.activityQueries.catalogActivities().executeAsList().map { row ->
             CatalogActivity(
                 id = row.id,
                 name = row.activityName.orEmpty(),

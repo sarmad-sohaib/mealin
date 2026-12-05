@@ -1,7 +1,7 @@
 -- Activity log rows: docs/decisions/2026-12-05-activity-log-rows-are-user-database-version-5.md
 -- ActivitiesDao.getAllActivities and getActivityLevelsForActivity.
 
-activities:
+catalogActivities:
 SELECT
   a.id,
   a.activityName,
