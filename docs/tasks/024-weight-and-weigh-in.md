@@ -1,6 +1,6 @@
 # 024 Weight and weigh-in
 
-Status: Ready
+Status: In progress
 
 Depends: 008, 011, 013, 020
 
@@ -12,6 +12,7 @@ Owns:
   - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/weight/`
   - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/weight/`
   - the weight migration only
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/db/CatalogSchemaTest.kt`
 
 Does not touch:
   - the meal-log migration and `Search.sq`

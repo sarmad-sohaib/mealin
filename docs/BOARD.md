@@ -6,14 +6,13 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [024 Weight and weigh-in](024-weight-and-weigh-in.md) — Depends: 008, 011, 013, 020
 - [028a Android recipes](028a-android-recipes.md) — Depends: 003, 015, 016, 021, 028
 - [028b iOS recipes](028b-ios-recipes.md) — Depends: 004, 015, 016, 022, 028
 - [030 Food recognizer](030-food-recognizer.md) — Depends: 020
 
 ## In progress
 
-None.
+- [024 Weight and weigh-in](024-weight-and-weigh-in.md) — Depends: 008, 011, 013, 020
 
 ## Blocked
 
