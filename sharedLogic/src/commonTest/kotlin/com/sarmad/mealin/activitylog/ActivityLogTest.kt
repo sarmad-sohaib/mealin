@@ -349,7 +349,7 @@ class ActivityLogTest {
         val after = tableNames(driver)
 
         assertTrue("activityLog" in after)
-        assertEquals(5L, UserDatabase.Schema.version)
+        assertEquals(6L, UserDatabase.Schema.version)
         driver.close()
     }
 }
