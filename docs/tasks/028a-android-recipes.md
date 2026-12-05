@@ -1,6 +1,6 @@
 # 028a Android recipes
 
-Status: Ready
+Status: In progress
 
 Depends: 003, 015, 016, 021, 028
 
@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/recipes/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/recipes/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/recipes/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/recipes/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_recipes.xml`
   - the recipe route registration in `MealNavHost.kt`
 
