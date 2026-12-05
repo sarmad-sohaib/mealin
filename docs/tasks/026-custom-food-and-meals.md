@@ -1,6 +1,6 @@
 # 026 Custom food and custom meals
 
-Status: Blocked
+Status: Ready
 
 Depends: 020, 025
 
