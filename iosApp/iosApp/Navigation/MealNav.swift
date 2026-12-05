@@ -3,6 +3,7 @@ import SharedLogic
 
 private enum MealRoute {
     case onboarding
+    case food
 }
 
 struct MealNav: View {
@@ -16,6 +17,8 @@ struct MealNav: View {
         switch selectedRoute {
         case .onboarding:
             OnboardingRoute()
+        case .food:
+            FoodRoute()
         case nil:
             NavigationStack {
                 WaterScreen(store: store)
@@ -24,8 +27,12 @@ struct MealNav: View {
     }
 
     private var selectedRoute: MealRoute? {
-        if ProcessInfo.processInfo.arguments.contains("-OnboardingFixture") {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-OnboardingFixture") {
             return .onboarding
+        }
+        if arguments.contains("-FoodFixture") {
+            return .food
         }
         return nil
     }
@@ -37,6 +44,16 @@ private struct OnboardingRoute: View {
     var body: some View {
         NavigationStack {
             OnboardingScreen(store: store)
+        }
+    }
+}
+
+private struct FoodRoute: View {
+    @State private var store = makeFoodLogStore()
+
+    var body: some View {
+        NavigationStack {
+            FoodLogScreen(store: store)
         }
     }
 }

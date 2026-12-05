@@ -9,6 +9,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.sarmad.mealin.foodlog.FoodLogStore
+import com.sarmad.mealin.foodlog.FoodScreen
+import com.sarmad.mealin.foodlog.FoodSearchHit
+import com.sarmad.mealin.foodlog.FoodSearchRepository
+import com.sarmad.mealin.foodlog.LoggedFood
+import com.sarmad.mealin.foodlog.MealLogRepository
 import com.sarmad.mealin.onboarding.OnboardingRepository
 import com.sarmad.mealin.onboarding.OnboardingScreen
 import com.sarmad.mealin.onboarding.OnboardingStore
@@ -25,6 +31,7 @@ import kotlinx.coroutines.launch
 enum class MealRoute {
     Water,
     Onboarding,
+    Food,
 }
 
 @Composable
@@ -33,6 +40,10 @@ fun MealNavHost(
 ) {
     if (route == MealRoute.Onboarding) {
         OnboardingRoute()
+        return
+    }
+    if (route == MealRoute.Food) {
+        FoodRoute()
         return
     }
     val waterStore = remember {
@@ -87,6 +98,58 @@ private fun OnboardingRoute() {
             }
         },
     )
+}
+
+@Composable
+private fun FoodRoute() {
+    val foodStore = remember {
+        FoodLogStore(
+            search = ClosedFoodSearch(),
+            meals = ClosedMealLog(),
+            clock = Clock.System,
+        )
+    }
+    val state by foodStore.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    FoodScreen(
+        state = state,
+        onIntent = { intent ->
+            scope.launch {
+                foodStore.apply(intent)
+            }
+        },
+    )
+}
+
+private class ClosedFoodSearch : FoodSearchRepository {
+    override fun search(
+        query: String,
+        offset: Int,
+        limit: Int,
+    ): List<FoodSearchHit> = emptyList()
+}
+
+private class ClosedMealLog : MealLogRepository {
+    override fun logMeal(
+        mealType: String,
+        foodId: Long,
+        servingId: Long,
+        quantity: Float,
+        atEpochMillis: Long,
+        date: Int,
+    ): LoggedFood = LoggedFood(
+        mealId = 0L,
+        foodLogId = 0L,
+        foodId = foodId,
+        servingId = servingId,
+        quantity = quantity,
+        calories = 0f,
+        protein = 0f,
+        fat = 0f,
+        carbohydrates = 0f,
+    )
+
+    override fun loggedFood(foodLogId: Long): LoggedFood? = null
 }
 
 private class ClosedOnboardingRepository : OnboardingRepository {
