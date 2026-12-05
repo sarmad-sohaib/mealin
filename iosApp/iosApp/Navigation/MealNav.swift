@@ -4,6 +4,7 @@ import SharedLogic
 private enum MealRoute {
     case onboarding
     case food
+    case recipes
 }
 
 struct MealNav: View {
@@ -19,6 +20,8 @@ struct MealNav: View {
             OnboardingRoute()
         case .food:
             FoodRoute()
+        case .recipes:
+            RecipeRoute()
         case nil:
             NavigationStack {
                 WaterScreen(store: store)
@@ -33,6 +36,9 @@ struct MealNav: View {
         }
         if arguments.contains("-FoodFixture") {
             return .food
+        }
+        if arguments.contains("-RecipeFixture") {
+            return .recipes
         }
         return nil
     }
@@ -54,6 +60,16 @@ private struct FoodRoute: View {
     var body: some View {
         NavigationStack {
             FoodLogScreen(store: store)
+        }
+    }
+}
+
+private struct RecipeRoute: View {
+    @State private var store = makeRecipeStore()
+
+    var body: some View {
+        NavigationStack {
+            RecipeScreen(store: store)
         }
     }
 }
