@@ -1,6 +1,6 @@
 # 025 Activity log
 
-Status: Blocked
+Status: Ready
 
 Depends: 009, 012, 024
 

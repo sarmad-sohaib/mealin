@@ -1,6 +1,6 @@
 # 024 Weight and weigh-in
 
-Status: In progress
+Status: Done
 
 Depends: 008, 011, 013, 020
 
