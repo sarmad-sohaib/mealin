@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/home/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/home/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/home/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/home/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_home.xml`
   - the home route registration in `MealNavHost.kt`
 
