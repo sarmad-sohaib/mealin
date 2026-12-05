@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/Home/`
   - the home route registration in `MealNav.swift`
   - the home keys in `Localizable.strings`
+  - `iosApp/iosAppUITests/HomeScreenTest.swift`
 
 Does not touch:
   - `androidApp/`
