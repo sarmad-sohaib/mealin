@@ -9,13 +9,25 @@ The Android recipe screen renders `RecipeState` and sends `RecipeIntent`. A list
 - `edce341` Status is In progress. `./scripts/regenerate-board.sh` regenerated `docs/BOARD.md`.
 - `ab05790` Owns now includes the recipe `androidTest` and debug host paths, and `androidApp/src/debug/AndroidManifest.xml`. The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 015 put `WaterScreenActivity`.
 - `aad8e0e` The UI test is `androidApp/src/androidTest/kotlin/com/sarmad/mealin/recipes/RecipeScreenTest.kt`. No screen in that commit.
-- The screen, `strings_recipes.xml`, the debug host activity, the debug manifest entry, and the recipe route in `MealNavHost`.
+- `a853ee8` The screen, `strings_recipes.xml`, the debug host activity, the debug manifest entry, and the recipe route in `MealNavHost`.
 
 Status stays In progress.
 
 ## Checks
 
 `./gradlew :androidApp:compileDebugAndroidTestKotlin` failed on `aad8e0e`, before the screen existed. `:androidApp:compileDebugAndroidTestKotlin` failed. The compiler reported unresolved `RecipeScreenActivity`, `RecipeScreenLaunch`, and `recipes_load_filters`. BUILD FAILED in 27s.
+
+`./gradlew :androidApp:testDebugUnitTest` is green on `a853ee8`. BUILD SUCCESSFUL in 4s. `SharedUICommonTest` has 1 test, 0 failures.
+
+`./gradlew :androidApp:assembleDebug` is green on `a853ee8`. BUILD SUCCESSFUL in 5s.
+
+`ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest` is green on `a853ee8`. BUILD SUCCESSFUL in 39s. The runner printed `Starting 4 tests on MealIn_Unlocked(AVD) - 16` and `Finished 4 tests on MealIn_Unlocked(AVD) - 16`. 4 tests, 0 failures. `RecipeScreenTest.showsListTitleSendsFilterIntentAndShowsDetailTitle` passed. `FoodScreenTest.showsBananaCaloriesAndSendsLogIntent` passed. `OnboardingScreenTest.showsFinishedBudgetAndSendsNextIntent` passed. `WaterScreenTest.showsConsumedMillilitresAndSendsLogIntent` passed.
+
+## Device
+
+`device_open` for host `local` and device `emulator-5554` returned serial `emulator-5554`, name `MealIn_Unlocked`, Android 16. The Gradle test above ran on that emulator.
+
+After the test, `agent-device open com.sarmad.mealin --activity com.sarmad.mealin.recipes.RecipeScreenActivity --relaunch` failed. Quoted error: `Error (DEVICE_IN_USE): Device is already in use by session "t3-ab3923932798ebbda2c1de19". Not dispatched.` The next step was to wait. `open com.sarmad.mealin --activity com.sarmad.mealin.recipes.RecipeScreenActivity --relaunch --wait 90000` waited and failed again: `Error (DEVICE_IN_USE): Device is already in use by session "t3-ab3923932798ebbda2c1de19". Not dispatched. Next: Waited 90019ms for this device and it stayed busy.` This session did not reuse or close `t3-ab3923932798ebbda2c1de19`. `device_screenshot` for `emulator-5554` showed the launcher. The recipe screen had already been shown by `RecipeScreenTest` on `MealIn_Unlocked`. No Firebase App Distribution. No TestFlight.
 
 ## Local choices
 
