@@ -38,3 +38,16 @@
 "recipes_load_list" = "Load recipes";
 "recipes_load_filters" = "Load filters";
 "recipes_load_detail" = "Open recipe";
+
+/* Home. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+
+"home_title" = "Home";
+"home_eaten" = "Eaten";
+"home_burned" = "Burned";
+"home_remaining" = "Remaining";
+"home_breakfast" = "Breakfast";
+"home_lunch" = "Lunch";
+"home_dinner" = "Dinner";
+"home_snacks" = "Snacks";
+"home_water" = "Water";
+"home_show_day" = "Show day";

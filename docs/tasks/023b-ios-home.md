@@ -1,6 +1,6 @@
 # 023b iOS home
 
-Status: Ready
+Status: In progress
 
 Depends: 004, 015, 016, 023, 028b
 
@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/Home/`
   - the home route registration in `MealNav.swift`
   - the home keys in `Localizable.strings`
+  - `iosApp/iosAppUITests/HomeScreenTest.swift`
 
 Does not touch:
   - `androidApp/`
