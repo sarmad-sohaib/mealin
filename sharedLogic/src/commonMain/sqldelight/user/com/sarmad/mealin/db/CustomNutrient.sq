@@ -1,0 +1,217 @@
+-- Custom food rows: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
+
+CREATE TABLE CustomNutrientMacros (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  carbs REAL NOT NULL,
+  fat REAL NOT NULL,
+  fiber REAL,
+  starch REAL,
+  cholesterol REAL,
+  sugars REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE CustomNutrientMinerals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  calcium REAL,
+  iron REAL,
+  magnesium REAL,
+  potassium REAL,
+  zinc REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE CustomNutrientVitamins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  vitaminA REAL,
+  vitaminB12 REAL,
+  vitaminB6 REAL,
+  vitaminC REAL,
+  vitaminD REAL,
+  vitaminE REAL,
+  vitaminK REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE CustomNutrientFattyAcids (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  omega3 REAL,
+  omega6 REAL,
+  saturatedFats REAL,
+  monounsaturatedFats REAL,
+  polyunsaturatedFats REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+insertMacros:
+INSERT INTO CustomNutrientMacros(
+  foodId,
+  calories,
+  protein,
+  carbs,
+  fat,
+  fiber,
+  starch,
+  cholesterol,
+  sugars,
+  createdAt,
+  updatedAt
+)
+VALUES (
+  :foodId,
+  :calories,
+  :protein,
+  :carbs,
+  :fat,
+  :fiber,
+  :starch,
+  :cholesterol,
+  :sugars,
+  :createdAt,
+  :updatedAt
+);
+
+insertMinerals:
+INSERT INTO CustomNutrientMinerals(
+  foodId,
+  calcium,
+  iron,
+  magnesium,
+  potassium,
+  zinc,
+  createdAt,
+  updatedAt
+)
+VALUES (
+  :foodId,
+  :calcium,
+  :iron,
+  :magnesium,
+  :potassium,
+  :zinc,
+  :createdAt,
+  :updatedAt
+);
+
+insertVitamins:
+INSERT INTO CustomNutrientVitamins(
+  foodId,
+  vitaminA,
+  vitaminB12,
+  vitaminB6,
+  vitaminC,
+  vitaminD,
+  vitaminE,
+  vitaminK,
+  createdAt,
+  updatedAt
+)
+VALUES (
+  :foodId,
+  :vitaminA,
+  :vitaminB12,
+  :vitaminB6,
+  :vitaminC,
+  :vitaminD,
+  :vitaminE,
+  :vitaminK,
+  :createdAt,
+  :updatedAt
+);
+
+insertFattyAcids:
+INSERT INTO CustomNutrientFattyAcids(
+  foodId,
+  omega3,
+  omega6,
+  saturatedFats,
+  monounsaturatedFats,
+  polyunsaturatedFats,
+  createdAt,
+  updatedAt
+)
+VALUES (
+  :foodId,
+  :omega3,
+  :omega6,
+  :saturatedFats,
+  :monounsaturatedFats,
+  :polyunsaturatedFats,
+  :createdAt,
+  :updatedAt
+);
+
+macrosForFood:
+SELECT
+  id,
+  foodId,
+  calories,
+  protein,
+  carbs,
+  fat,
+  fiber,
+  starch,
+  cholesterol,
+  sugars,
+  createdAt,
+  updatedAt
+FROM CustomNutrientMacros
+WHERE foodId = :foodId;
+
+mineralsForFood:
+SELECT
+  id,
+  foodId,
+  calcium,
+  iron,
+  magnesium,
+  potassium,
+  zinc,
+  createdAt,
+  updatedAt
+FROM CustomNutrientMinerals
+WHERE foodId = :foodId;
+
+vitaminsForFood:
+SELECT
+  id,
+  foodId,
+  vitaminA,
+  vitaminB12,
+  vitaminB6,
+  vitaminC,
+  vitaminD,
+  vitaminE,
+  vitaminK,
+  createdAt,
+  updatedAt
+FROM CustomNutrientVitamins
+WHERE foodId = :foodId;
+
+fattyAcidsForFood:
+SELECT
+  id,
+  foodId,
+  omega3,
+  omega6,
+  saturatedFats,
+  monounsaturatedFats,
+  polyunsaturatedFats,
+  createdAt,
+  updatedAt
+FROM CustomNutrientFattyAcids
+WHERE foodId = :foodId;
