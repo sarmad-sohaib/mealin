@@ -1,6 +1,6 @@
 # 028b iOS recipes
 
-Status: Ready
+Status: In progress
 
 Depends: 004, 015, 016, 022, 028
 
@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/Recipes/`
   - the recipe route registration in `MealNav.swift`
   - the recipe keys in `Localizable.strings`
+  - `iosApp/iosAppUITests/RecipeScreenTest.swift`
 
 Does not touch:
   - `androidApp/`
