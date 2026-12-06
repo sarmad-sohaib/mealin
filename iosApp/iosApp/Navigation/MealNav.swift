@@ -7,6 +7,7 @@ private enum MealRoute {
     case recipes
     case home
     case settings
+    case bookmarks
 }
 
 struct MealNav: View {
@@ -28,6 +29,8 @@ struct MealNav: View {
             HomeRoute()
         case .settings:
             SettingsRoute()
+        case .bookmarks:
+            BookmarkRoute()
         case nil:
             NavigationStack {
                 WaterScreen(store: store)
@@ -51,6 +54,9 @@ struct MealNav: View {
         }
         if arguments.contains("-SettingsFixture") {
             return .settings
+        }
+        if arguments.contains("-BookmarkFixture") {
+            return .bookmarks
         }
         return nil
     }
@@ -102,6 +108,16 @@ private struct SettingsRoute: View {
     var body: some View {
         NavigationStack {
             SettingsScreen(store: store)
+        }
+    }
+}
+
+private struct BookmarkRoute: View {
+    @State private var store = makeBookmarkStore()
+
+    var body: some View {
+        NavigationStack {
+            BookmarkScreen(store: store)
         }
     }
 }

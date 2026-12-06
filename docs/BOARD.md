@@ -6,13 +6,12 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [029b iOS bookmarks](029b-ios-bookmarks.md) — Depends: 004, 015, 016, 029, 031b
 - [030a Android camera](030a-android-camera.md) — Depends: 003, 015, 016, 029a, 030
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
 
 ## In progress
 
-None.
+- [029b iOS bookmarks](029b-ios-bookmarks.md) — Depends: 004, 015, 016, 029, 031b
 
 ## Blocked
 

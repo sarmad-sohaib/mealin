@@ -65,3 +65,40 @@
 "settings_gender" = "%@";
 "settings_activity" = "%@";
 "settings_set_water_unit" = "SetWaterUnit";
+
+/* Bookmarks. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+/* docs/decisions/2026-12-06-ios-bookmark-shows-the-stub-then-the-detail.md */
+
+"bookmark_title" = "Bookmarks";
+"bookmark_bookmark" = "Bookmark";
+"bookmark_id" = "%d";
+"bookmark_bookmarked" = "%@";
+"bookmark_name" = "%@";
+"bookmark_image" = "%@";
+"bookmark_category" = "%@";
+"bookmark_time" = "%d";
+"bookmark_procedure" = "%@";
+"bookmark_note" = "%@";
+"bookmark_diet" = "%@";
+"bookmark_serving_size" = "%@";
+"bookmark_servings" = "%@";
+"bookmark_calories" = "%d";
+"bookmark_calories_from_fat" = "%d";
+"bookmark_total_fat" = "%d";
+"bookmark_saturated_fat" = "%d";
+"bookmark_cholesterol" = "%d";
+"bookmark_sodium" = "%d";
+"bookmark_total_carbohydrates" = "%d";
+"bookmark_dietary_fiber" = "%d";
+"bookmark_sugars" = "%d";
+"bookmark_protein" = "%d";
+"bookmark_vitamin_a" = "%d";
+"bookmark_vitamin_c" = "%d";
+"bookmark_calcium" = "%d";
+"bookmark_iron" = "%d";
+"bookmark_ingredient" = "%@";
+"bookmark_country" = "%@";
+"bookmark_categories" = "%@";
+"bookmark_difficulty" = "%d";
+"bookmark_created" = "%lld";
+"bookmark_updated" = "%lld";
