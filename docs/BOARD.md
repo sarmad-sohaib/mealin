@@ -9,11 +9,10 @@ Pick work from `docs/tasks/README.md`.
 - [027 Barcode](027-barcode.md) — Depends: 020, 026
 - [029 Bookmark store](029-bookmark-store.md) — Depends: 026, 028
 - [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
-- [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 
 ## In progress
 
-None.
+- [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 
 ## Blocked
 
