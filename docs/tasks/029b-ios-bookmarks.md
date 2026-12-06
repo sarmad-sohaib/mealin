@@ -1,6 +1,6 @@
 # 029b iOS bookmarks
 
-Status: Ready
+Status: In progress
 
 Depends: 004, 015, 016, 029, 031b
 
@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/Bookmark/`
   - the bookmark route registration in `MealNav.swift`
   - the bookmark keys in `Localizable.strings`
+  - `iosApp/iosAppUITests/BookmarkScreenTest.swift`
 
 Does not touch:
   - `androidApp/`
