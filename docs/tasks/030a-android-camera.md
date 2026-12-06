@@ -1,6 +1,6 @@
 # 030a Android camera
 
-Status: Ready
+Status: In progress
 
 Depends: 003, 015, 016, 029a, 030
 
