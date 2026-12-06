@@ -6,4 +6,8 @@ The Android settings screen renders `SettingsState` and sends `SettingsIntent`. 
 
 ## Committed
 
+- `9f8235c` Status is In progress. `./scripts/regenerate-board.sh` regenerated `docs/BOARD.md`.
+
+The UI test cannot live in the original Owns paths. `connectedDebugAndroidTest` runs `androidTest`, and the host activity lives in the debug app, the same place task 023a put `HomeScreenActivity`. This commit adds those paths to Owns before the test.
+
 Status stays In progress.

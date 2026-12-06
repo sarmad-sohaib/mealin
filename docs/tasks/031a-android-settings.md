@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/settings/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/settings/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/settings/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/settings/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_settings.xml`
   - the settings route registration in `MealNavHost.kt`
 
