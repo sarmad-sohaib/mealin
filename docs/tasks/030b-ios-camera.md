@@ -1,6 +1,6 @@
 # 030b iOS camera
 
-Status: Ready
+Status: In progress
 
 Depends: 004, 015, 016, 029b, 030
 
@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/Camera/`
   - the camera route registration in `MealNav.swift`
   - the camera keys in `Localizable.strings`
+  - `iosApp/iosAppUITests/CameraScreenTest.swift`
 
 Does not touch:
   - `androidApp/`

@@ -7,13 +7,12 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [030a Android camera](030a-android-camera.md) — Depends: 003, 015, 016, 029a, 030
-- [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
 - [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
 
 ## In progress
 
-None.
+- [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
 
 ## Blocked
 
