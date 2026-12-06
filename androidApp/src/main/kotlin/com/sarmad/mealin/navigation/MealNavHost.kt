@@ -5,12 +5,17 @@ package com.sarmad.mealin.navigation
 // Routes: docs/decisions/2026-12-02-nav-host-shows-one-named-route.md
 // Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
 // Settings: docs/decisions/2026-12-06-settings-screen-shows-the-water-unit-code.md
+// Bookmarks: docs/decisions/2026-12-06-bookmark-screen-shows-the-opened-row.md
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.sarmad.mealin.bookmark.Bookmark
+import com.sarmad.mealin.bookmark.BookmarkRepository
+import com.sarmad.mealin.bookmark.BookmarkScreen
+import com.sarmad.mealin.bookmark.BookmarkStore
 import com.sarmad.mealin.budget.OnboardingGoal
 import com.sarmad.mealin.foodlog.FoodLogStore
 import com.sarmad.mealin.foodlog.FoodScreen
@@ -52,6 +57,7 @@ enum class MealRoute {
     Recipes,
     Home,
     Settings,
+    Bookmarks,
 }
 
 @Composable
@@ -76,6 +82,10 @@ fun MealNavHost(
     }
     if (route == MealRoute.Settings) {
         SettingsRoute()
+        return
+    }
+    if (route == MealRoute.Bookmarks) {
+        BookmarksRoute()
         return
     }
     val waterStore = remember {
@@ -263,6 +273,45 @@ private fun SettingsRoute() {
             }
         },
     )
+}
+
+@Composable
+private fun BookmarksRoute() {
+    val bookmarkStore = remember {
+        BookmarkStore(
+            bookmarks = ClosedBookmarkRepository(),
+            recipes = RecipeStore(
+                baseUrl = "https://example.test",
+                http = mealHttpClient(androidHttpEngine()),
+            ),
+            clock = Clock.System,
+        )
+    }
+    val state by bookmarkStore.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    BookmarkScreen(
+        state = state,
+        onIntent = { intent ->
+            scope.launch {
+                bookmarkStore.apply(intent)
+            }
+        },
+    )
+}
+
+private class ClosedBookmarkRepository : BookmarkRepository {
+    override fun upsert(bookmark: Bookmark) = Unit
+
+    override fun bookmark(id: Int): Bookmark? = null
+
+    override fun bookmarks(): List<Bookmark> = emptyList()
+
+    override fun bookmarkedIds(): Set<Int> = emptySet()
+
+    override fun setBookmarked(
+        id: Int,
+        isBookmarked: Boolean,
+    ) = Unit
 }
 
 private class ClosedSettingsRepository : SettingsRepository {
