@@ -1,6 +1,6 @@
 # 031a Android settings
 
-Status: Blocked
+Status: Ready
 
 Depends: 003, 015, 016, 023a, 031
 
