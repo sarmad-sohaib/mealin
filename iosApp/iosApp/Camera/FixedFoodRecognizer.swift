@@ -2,7 +2,7 @@ import SharedLogic
 
 // Recognizer: docs/decisions/2026-12-05-recognizer-posts-one-recorded-body.md
 // Screen: docs/decisions/2026-12-06-ios-camera-shows-the-recognizer-food-name.md
-// There is no camera store and no production host.
+// The camera route passes this recognizer into CameraStore.
 // This returns the foods result FoodRecognizerTest builds.
 // It does not parse recorded.json and it does not recompute calories.
 // SKIE names the suspend witnesses __describe and __scan.
@@ -16,6 +16,10 @@ final class FixedFoodRecognizer: FoodRecognizer {
     func __scan(photo: KotlinByteArray) async throws -> any RecognizerResult {
         recordedFoods()
     }
+}
+
+func makeCameraStore() -> CameraStore {
+    CameraStore(recognizer: FixedFoodRecognizer())
 }
 
 func fixturePhoto() -> KotlinByteArray {

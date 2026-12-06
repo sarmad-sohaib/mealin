@@ -1,22 +1,24 @@
 import SwiftUI
 import SharedLogic
 
-// Suspend call: docs/decisions/2026-11-28-skie-collects-the-store.md
+// Collect: docs/decisions/2026-11-28-skie-collects-the-store.md
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
-// No store: docs/decisions/2026-12-06-ios-camera-shows-the-recognizer-food-name.md
+// Store: docs/decisions/2026-12-07-ios-camera-collects-the-camera-store.md
 // No expect/actual: docs/decisions/2026-11-27-expect-actual-catalog-copy.md
 // Pattern: docs/examples/ios-log-water.md
-// The food name is Foods.combinedName.
-// The view does not parse JSON and does not recompute calories.
+// The food name is already on CameraState.
 
 struct CameraScreen: View {
-    private let recognizer: FoodRecognizer
-    @State private var prompt = ""
-    @State private var foodName = ""
+    private let store: CameraStore
+    @State private var state: CameraState
+    @State private var prompt: String
     @State private var recordedIntent = ""
 
-    init(recognizer: FoodRecognizer) {
-        self.recognizer = recognizer
+    init(store: CameraStore) {
+        self.store = store
+        let initial = store.state.value
+        _state = State(initialValue: initial)
+        _prompt = State(initialValue: initial.prompt)
     }
 
     var body: some View {
@@ -31,7 +33,7 @@ struct CameraScreen: View {
                     let text = prompt
                     recordedIntent = "Describe \(text)"
                     Task {
-                        await describe(text)
+                        await send(CameraIntentDescribe(prompt: text))
                     }
                 } label: {
                     Text("camera_analyze")
@@ -43,7 +45,7 @@ struct CameraScreen: View {
                     let photo = fixturePhoto()
                     recordedIntent = recordedPhoto(photo)
                     Task {
-                        await scan(photo)
+                        await send(CameraIntentScan(photo: photo))
                     }
                 } label: {
                     Text("camera_scan")
@@ -51,7 +53,7 @@ struct CameraScreen: View {
                 }
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("cameraScan")
-                Text(verbatim: placed(foodName))
+                Text(verbatim: foodName(state))
                     .font(.title2)
                     .frame(maxWidth: .infinity, minHeight: 18, alignment: .leading)
                     .accessibilityIdentifier("cameraFoodName")
@@ -64,30 +66,28 @@ struct CameraScreen: View {
             .accessibilityElement(children: .contain)
         }
         .navigationTitle("camera_title")
-    }
-
-    private func describe(_ prompt: String) async {
-        do {
-            let result = try await recognizer.describe(prompt: prompt)
-            foodName = combinedName(result)
-        } catch {
-            foodName = ""
+        .task {
+            for await next in store.state {
+                state = next
+            }
         }
     }
 
-    private func scan(_ photo: KotlinByteArray) async {
+    private func send(_ intent: CameraIntent) async {
         do {
-            let result = try await recognizer.scan(photo: photo)
-            foodName = combinedName(result)
+            try await store.apply(intent: intent)
         } catch {
-            foodName = ""
+            return
         }
     }
 
-    private func combinedName(_ result: RecognizerResult) -> String {
+    private func foodName(_ state: CameraState) -> String {
+        guard let result = state.result else {
+            return ""
+        }
         switch onEnum(of: result) {
         case .foods(let foods):
-            return foods.combinedName
+            return placed(foods.combinedName)
         case .failed:
             return ""
         }

@@ -129,9 +129,11 @@ private struct BookmarkRoute: View {
 }
 
 private struct CameraRoute: View {
+    @State private var store = makeCameraStore()
+
     var body: some View {
         NavigationStack {
-            CameraScreen(recognizer: FixedFoodRecognizer())
+            CameraScreen(store: store)
         }
     }
 }
