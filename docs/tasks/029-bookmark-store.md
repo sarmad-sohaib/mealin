@@ -1,6 +1,6 @@
 # 029 Bookmark store
 
-Status: Ready
+Status: In progress
 
 Depends: 026, 028
 
@@ -12,6 +12,10 @@ Owns:
   - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/bookmark/`
   - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/bookmark/`
   - the bookmark migration only
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/db/CatalogSchemaTest.kt`
+  - the schema-version assertion in `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/weight/WeighInTest.kt`
+  - the schema-version assertion in `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/activitylog/ActivityLogTest.kt`
+  - the schema-version assertion in `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/customfood/CustomFoodTest.kt`
 
 Does not touch:
   - the recipe client setup
