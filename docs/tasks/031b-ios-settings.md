@@ -1,6 +1,6 @@
 # 031b iOS settings
 
-Status: Blocked
+Status: Ready
 
 Depends: 004, 015, 016, 023b, 031
 
