@@ -6,9 +6,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [027 Barcode](027-barcode.md) — Depends: 020, 026
 - [029 Bookmark store](029-bookmark-store.md) — Depends: 026, 028
-- [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 
 ## In progress
 
@@ -51,9 +49,11 @@ Pick work from `docs/tasks/README.md`.
 - [024 Weight and weigh-in](024-weight-and-weigh-in.md) — Depends: 008, 011, 013, 020
 - [025 Activity log](025-activity-log.md) — Depends: 009, 012, 024
 - [026 Custom food and custom meals](026-custom-food-and-meals.md) — Depends: 020, 025
+- [027 Barcode](027-barcode.md) — Depends: 020, 026
 - [028 Recipes](028-recipes.md) — Depends: 013
 - [028a Android recipes](028a-android-recipes.md) — Depends: 003, 015, 016, 021, 028
 - [028b iOS recipes](028b-ios-recipes.md) — Depends: 004, 015, 016, 022, 028
 - [030 Food recognizer](030-food-recognizer.md) — Depends: 020
 - [031 Settings store](031-settings-store.md) — Depends: 017
+- [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 

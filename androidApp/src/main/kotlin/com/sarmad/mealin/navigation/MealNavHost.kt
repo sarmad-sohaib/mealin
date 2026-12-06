@@ -4,6 +4,7 @@ package com.sarmad.mealin.navigation
 // Composition root: docs/decisions/2026-11-27-constructor-injection.md
 // Routes: docs/decisions/2026-12-02-nav-host-shows-one-named-route.md
 // Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
+// Settings: docs/decisions/2026-12-06-settings-screen-shows-the-water-unit-code.md
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,6 +33,10 @@ import com.sarmad.mealin.recipes.RecipeStore
 import com.sarmad.mealin.seam.AppLocale
 import com.sarmad.mealin.seam.androidHttpEngine
 import com.sarmad.mealin.seam.mealHttpClient
+import com.sarmad.mealin.settings.SettingsProfile
+import com.sarmad.mealin.settings.SettingsRepository
+import com.sarmad.mealin.settings.SettingsScreen
+import com.sarmad.mealin.settings.SettingsStore
 import com.sarmad.mealin.water.WaterContainer
 import com.sarmad.mealin.water.WaterRepository
 import com.sarmad.mealin.water.WaterScreen
@@ -46,6 +51,7 @@ enum class MealRoute {
     Food,
     Recipes,
     Home,
+    Settings,
 }
 
 @Composable
@@ -66,6 +72,10 @@ fun MealNavHost(
     }
     if (route == MealRoute.Home) {
         HomeRoute()
+        return
+    }
+    if (route == MealRoute.Settings) {
+        SettingsRoute()
         return
     }
     val waterStore = remember {
@@ -234,6 +244,49 @@ private class ClosedDayBudget : DayBudget {
     override fun calorieBudget(date: Int): Int = 0
 
     override fun weightGoal(): OnboardingGoal? = null
+}
+
+@Composable
+private fun SettingsRoute() {
+    val settingsStore = remember {
+        SettingsStore(
+            repository = ClosedSettingsRepository(),
+        )
+    }
+    val state by settingsStore.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    SettingsScreen(
+        state = state,
+        onIntent = { intent ->
+            scope.launch {
+                settingsStore.apply(intent)
+            }
+        },
+    )
+}
+
+private class ClosedSettingsRepository : SettingsRepository {
+    override fun profile(): SettingsProfile? = null
+
+    override fun setWeightUnit(unit: String) = Unit
+
+    override fun setWaterUnit(unit: String) = Unit
+
+    override fun setHeightUnit(unit: String) = Unit
+
+    override fun setLanguageCode(languageCode: String) = Unit
+
+    override fun updateGender(gender: String) = Unit
+
+    override fun updateHeight(heightCm: Int) = Unit
+
+    override fun updateAge(ageYears: Int) = Unit
+
+    override fun replaceProfile(
+        heightCm: Int,
+        ageYears: Int,
+        gender: String,
+    ) = Unit
 }
 
 private class ClosedOnboardingRepository : OnboardingRepository {
