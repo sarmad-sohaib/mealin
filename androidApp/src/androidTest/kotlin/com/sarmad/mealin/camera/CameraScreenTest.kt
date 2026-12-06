@@ -1,5 +1,7 @@
 package com.sarmad.mealin.camera
 
+// Screen store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
+// expect/actual: docs/decisions/2026-11-27-expect-actual-catalog-copy.md
 // Recognizer name: docs/decisions/2026-12-06-camera-screen-shows-the-recognizer-name.md
 // The food name is already on the recognizer result.
 // This test does not parse JSON and it does not recompute calories.

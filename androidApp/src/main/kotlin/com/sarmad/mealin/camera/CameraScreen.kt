@@ -1,8 +1,10 @@
 package com.sarmad.mealin.camera
 
-// Recognizer name: docs/decisions/2026-12-06-camera-screen-shows-the-recognizer-name.md
+// Screen store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
+// expect/actual: docs/decisions/2026-11-27-expect-actual-catalog-copy.md
 // Pattern: docs/examples/android-log-water.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
+// Recognizer name: docs/decisions/2026-12-06-camera-screen-shows-the-recognizer-name.md
 // There is no camera store. The screen shows combinedName and sends the prompt or the photo bytes.
 
 import androidx.compose.foundation.layout.Arrangement
