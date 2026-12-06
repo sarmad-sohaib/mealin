@@ -6,7 +6,6 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
 - [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
 
@@ -54,6 +53,7 @@ None.
 - [029a Android bookmarks](029a-android-bookmarks.md) — Depends: 003, 015, 016, 029, 031a
 - [029b iOS bookmarks](029b-ios-bookmarks.md) — Depends: 004, 015, 016, 029, 031b
 - [030 Food recognizer](030-food-recognizer.md) — Depends: 020
+- [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
 - [031 Settings store](031-settings-store.md) — Depends: 017
 - [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 - [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
