@@ -7,11 +7,10 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [029 Bookmark store](029-bookmark-store.md) — Depends: 026, 028
-- [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 
 ## In progress
 
-None.
+- [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 
 ## Blocked
 

@@ -51,3 +51,17 @@
 "home_snacks" = "Snacks";
 "home_water" = "Water";
 "home_show_day" = "Show day";
+
+/* Settings. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+/* docs/decisions/2026-12-06-ios-settings-shows-the-water-unit-code.md */
+
+"settings_title" = "Settings";
+"settings_weight_unit" = "%@";
+"settings_water_unit" = "%@";
+"settings_height_unit" = "%@";
+"settings_language" = "%@";
+"settings_height" = "%d";
+"settings_age" = "%d";
+"settings_gender" = "%@";
+"settings_activity" = "%@";
+"settings_set_water_unit" = "SetWaterUnit";
