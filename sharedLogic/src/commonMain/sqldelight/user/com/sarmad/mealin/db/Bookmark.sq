@@ -1,0 +1,124 @@
+-- Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
+
+CREATE TABLE Bookmark (
+  id INTEGER PRIMARY KEY NOT NULL,
+  isBookmarked INTEGER NOT NULL,
+  title TEXT,
+  imageUrl TEXT,
+  category TEXT,
+  time INTEGER,
+  procedures TEXT,
+  notes TEXT,
+  dietType TEXT,
+  servingSize TEXT,
+  servingsPerRecipe TEXT,
+  calories INTEGER,
+  caloriesFromFat INTEGER,
+  totalFat INTEGER,
+  saturatedFat INTEGER,
+  cholesterol INTEGER,
+  sodium INTEGER,
+  totalCarbohydrates INTEGER,
+  dietaryFiber INTEGER,
+  sugars INTEGER,
+  protein INTEGER,
+  vitaminA INTEGER,
+  vitaminC INTEGER,
+  calcium INTEGER,
+  iron INTEGER,
+  ingredients TEXT,
+  countries TEXT,
+  categories TEXT,
+  difficulty INTEGER,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL
+);
+
+upsertBookmark:
+INSERT OR REPLACE INTO Bookmark(
+  id,
+  isBookmarked,
+  title,
+  imageUrl,
+  category,
+  time,
+  procedures,
+  notes,
+  dietType,
+  servingSize,
+  servingsPerRecipe,
+  calories,
+  caloriesFromFat,
+  totalFat,
+  saturatedFat,
+  cholesterol,
+  sodium,
+  totalCarbohydrates,
+  dietaryFiber,
+  sugars,
+  protein,
+  vitaminA,
+  vitaminC,
+  calcium,
+  iron,
+  ingredients,
+  countries,
+  categories,
+  difficulty,
+  createdAt,
+  updatedAt
+)
+VALUES (
+  :id,
+  :isBookmarked,
+  :title,
+  :imageUrl,
+  :category,
+  :time,
+  :procedures,
+  :notes,
+  :dietType,
+  :servingSize,
+  :servingsPerRecipe,
+  :calories,
+  :caloriesFromFat,
+  :totalFat,
+  :saturatedFat,
+  :cholesterol,
+  :sodium,
+  :totalCarbohydrates,
+  :dietaryFiber,
+  :sugars,
+  :protein,
+  :vitaminA,
+  :vitaminC,
+  :calcium,
+  :iron,
+  :ingredients,
+  :countries,
+  :categories,
+  :difficulty,
+  :createdAt,
+  :updatedAt
+);
+
+bookmarkById:
+SELECT *
+FROM Bookmark
+WHERE id = :id;
+
+bookmarked:
+SELECT *
+FROM Bookmark
+WHERE isBookmarked = 1
+ORDER BY createdAt DESC, id DESC;
+
+bookmarkedIds:
+SELECT id
+FROM Bookmark
+WHERE isBookmarked = 1;
+
+setBookmarked:
+UPDATE Bookmark
+SET isBookmarked = :isBookmarked
+WHERE id = :id;

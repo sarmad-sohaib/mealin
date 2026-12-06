@@ -24,8 +24,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -35,172 +37,203 @@ private const val recipeDetailJson =
 
 private val bookmarkInstant = Instant.parse("2026-12-06T12:00:00Z")
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class BookmarkStoreTest {
 
     @Test
     fun collectorSeesTheStubBeforeDetailReplacesIt() = runTest {
-        val stubSeen = CompletableDeferred<Bookmark>()
+        val seen = mutableListOf<Bookmark>()
+        lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
             assertEquals("example.test", request.url.host)
             assertEquals("/recipes/42", request.url.encodedPath)
             assertEquals(true, request.url.parameters.isEmpty())
-            val stub = stubSeen.await()
+            yield()
+            val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
                 id = 42,
                 title = "Listed oats",
             )
+            assertEquals(listOf("Listed oats"), seen.map { bookmark -> bookmark.title })
             respond(
                 content = recipeDetailJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
         }
-        val opened = openBookmarks(engine)
-        val seen = watch(
+        opened = openBookmarks(engine)
+        val collector = watch(
             store = opened.store,
             id = 42,
-            title = "Listed oats",
-            stubSeen = stubSeen,
+            seen = seen,
         )
 
-        opened.store.apply(
-            BookmarkIntent.Bookmark(
-                id = 42,
-                title = "Listed oats",
-            ),
-        )
-        advanceUntilIdle()
+        try {
+            opened.store.apply(
+                BookmarkIntent.Bookmark(
+                    id = 42,
+                    title = "Listed oats",
+                ),
+            )
+            advanceUntilIdle()
 
-        assertEquals(listOf("Listed oats", "Oat bowl"), seen.map { bookmark -> bookmark.title })
-        assertOatDetail(seen.last())
-        assertOatDetail(opened.store.state.value.opened ?: error("opened bookmark is missing"))
-        assertEquals(listOf(42), opened.store.state.value.bookmarks.map { bookmark -> bookmark.id })
-        assertEquals(setOf(42), opened.store.state.value.bookmarkedIds)
-        assertNull(opened.store.state.value.error)
-        opened.close()
+            assertEquals(listOf("Listed oats", "Oat bowl"), seen.map { bookmark -> bookmark.title })
+            assertOatDetail(seen.last())
+            assertOatDetail(opened.store.state.value.opened ?: error("opened bookmark is missing"))
+            assertEquals(listOf(42), opened.store.state.value.bookmarks.map { bookmark -> bookmark.id })
+            assertEquals(setOf(42), opened.store.state.value.bookmarkedIds)
+            assertNull(opened.store.state.value.error)
+        } finally {
+            collector.cancel()
+            opened.close()
+        }
     }
 
     @Test
     fun stubTitleIsNullWhenTheListHadNone() = runTest {
-        val stubSeen = CompletableDeferred<Bookmark>()
+        val seen = mutableListOf<Bookmark>()
+        lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
             assertEquals("/recipes/42", request.url.encodedPath)
-            val stub = stubSeen.await()
+            yield()
+            val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
                 id = 42,
                 title = null,
             )
+            assertEquals(listOf(null), seen.map { bookmark -> bookmark.title })
             respond(
                 content = recipeDetailJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
         }
-        val opened = openBookmarks(engine)
-        val seen = watch(
+        opened = openBookmarks(engine)
+        val collector = watch(
             store = opened.store,
             id = 42,
-            title = null,
-            stubSeen = stubSeen,
+            seen = seen,
         )
 
-        opened.store.apply(
-            BookmarkIntent.Bookmark(
-                id = 42,
-                title = null,
-            ),
-        )
-        advanceUntilIdle()
+        try {
+            opened.store.apply(
+                BookmarkIntent.Bookmark(
+                    id = 42,
+                    title = null,
+                ),
+            )
+            advanceUntilIdle()
 
-        assertEquals(listOf(null, "Oat bowl"), seen.map { bookmark -> bookmark.title })
-        assertOatDetail(seen.last())
-        assertNull(opened.store.state.value.error)
-        opened.close()
+            assertEquals(listOf(null, "Oat bowl"), seen.map { bookmark -> bookmark.title })
+            assertOatDetail(seen.last())
+            assertNull(opened.store.state.value.error)
+        } finally {
+            collector.cancel()
+            opened.close()
+        }
     }
 
     @Test
     fun failedDetailLeavesTheStubAndAnErrorCode() = runTest {
-        val stubSeen = CompletableDeferred<Bookmark>()
+        val seen = mutableListOf<Bookmark>()
+        lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
             assertEquals("/recipes/42", request.url.encodedPath)
-            val stub = stubSeen.await()
+            yield()
+            val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
                 id = 42,
                 title = "Oat bowl",
             )
+            assertEquals(listOf("Oat bowl"), seen.map { bookmark -> bookmark.title })
             respond(
                 content = "",
                 status = HttpStatusCode.InternalServerError,
                 headers = jsonHeaders(),
             )
         }
-        val opened = openBookmarks(engine)
-        val seen = watch(
+        opened = openBookmarks(engine)
+        val collector = watch(
             store = opened.store,
             id = 42,
-            title = "Oat bowl",
-            stubSeen = stubSeen,
+            seen = seen,
         )
 
-        opened.store.apply(
-            BookmarkIntent.Bookmark(
+        try {
+            opened.store.apply(
+                BookmarkIntent.Bookmark(
+                    id = 42,
+                    title = "Oat bowl",
+                ),
+            )
+            advanceUntilIdle()
+
+            val row = opened.store.state.value.bookmarks.single()
+            assertStub(
+                bookmark = row,
                 id = 42,
                 title = "Oat bowl",
-            ),
-        )
-        advanceUntilIdle()
-
-        val row = opened.store.state.value.bookmarks.single()
-        assertStub(
-            bookmark = row,
-            id = 42,
-            title = "Oat bowl",
-        )
-        assertEquals(listOf("Oat bowl"), seen.map { bookmark -> bookmark.title })
-        assertEquals(SeamError.Transport, opened.store.state.value.error)
-        assertEquals(setOf(42), opened.store.state.value.bookmarkedIds)
-        opened.close()
+            )
+            assertEquals(listOf("Oat bowl"), seen.map { bookmark -> bookmark.title })
+            assertEquals(SeamError.Transport, opened.store.state.value.error)
+            assertEquals(setOf(42), opened.store.state.value.bookmarkedIds)
+        } finally {
+            collector.cancel()
+            opened.close()
+        }
     }
 
     @Test
     fun detailForAnotherIdLeavesTheStub() = runTest {
-        val stubSeen = CompletableDeferred<Bookmark>()
+        val seen = mutableListOf<Bookmark>()
+        lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
             assertEquals("/recipes/7", request.url.encodedPath)
-            stubSeen.await()
+            yield()
+            val stub = opened.store.state.value.opened ?: error("stub is missing")
+            assertStub(
+                bookmark = stub,
+                id = 7,
+                title = "Soup",
+            )
+            assertEquals(listOf("Soup"), seen.map { bookmark -> bookmark.title })
             respond(
                 content = recipeDetailJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
         }
-        val opened = openBookmarks(engine)
-        watch(
+        opened = openBookmarks(engine)
+        val collector = watch(
             store = opened.store,
             id = 7,
-            title = "Soup",
-            stubSeen = stubSeen,
+            seen = seen,
         )
 
-        opened.store.apply(
-            BookmarkIntent.Bookmark(
+        try {
+            opened.store.apply(
+                BookmarkIntent.Bookmark(
+                    id = 7,
+                    title = "Soup",
+                ),
+            )
+
+            val row = opened.store.state.value.opened ?: error("opened bookmark is missing")
+            assertStub(
+                bookmark = row,
                 id = 7,
                 title = "Soup",
-            ),
-        )
-
-        val row = opened.store.state.value.opened ?: error("opened bookmark is missing")
-        assertStub(
-            bookmark = row,
-            id = 7,
-            title = "Soup",
-        )
-        assertEquals(SeamError.Unreadable, opened.store.state.value.error)
-        assertEquals(setOf(7), opened.store.state.value.bookmarkedIds)
-        opened.close()
+            )
+            assertEquals(listOf("Soup"), seen.map { bookmark -> bookmark.title })
+            assertEquals(SeamError.Unreadable, opened.store.state.value.error)
+            assertEquals(setOf(7), opened.store.state.value.bookmarkedIds)
+        } finally {
+            collector.cancel()
+            opened.close()
+        }
     }
 
     @Test
@@ -314,22 +347,16 @@ class BookmarkStoreTest {
 private fun TestScope.watch(
     store: BookmarkStore,
     id: Int,
-    title: String?,
-    stubSeen: CompletableDeferred<Bookmark>,
-): MutableList<Bookmark> {
-    val seen = mutableListOf<Bookmark>()
-    backgroundScope.launch {
+    seen: MutableList<Bookmark>,
+): Job {
+    return launch {
         store.state.collect { state ->
             val row = state.opened?.takeIf { bookmark -> bookmark.id == id } ?: return@collect
             if (seen.lastOrNull() != row) {
                 seen += row
             }
-            if (row.procedures.isEmpty() && row.title == title && !stubSeen.isCompleted) {
-                stubSeen.complete(row)
-            }
         }
     }
-    return seen
 }
 
 private fun openBookmarks(
