@@ -5,9 +5,10 @@ package com.sarmad.mealin.bookmark
 // The title, image, time, and calories are already on the state.
 // This test does not parse recipe JSON and it does not recompute calories.
 
-import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,10 +39,10 @@ class BookmarkScreenTest {
         val calories = context.getString(R.string.bookmark_calories, checkNotNull(detail.calories))
 
         composeRule.onNodeWithText(stubTitle).assertIsDisplayed()
-        composeRule.onNodeWithText(detailTitle).assertDoesNotExist()
-        composeRule.onNodeWithText(image).assertDoesNotExist()
-        composeRule.onNodeWithText(time).assertDoesNotExist()
-        composeRule.onNodeWithText(calories).assertDoesNotExist()
+        composeRule.onAllNodesWithText(detailTitle).assertCountEquals(0)
+        composeRule.onAllNodesWithText(image).assertCountEquals(0)
+        composeRule.onAllNodesWithText(time).assertCountEquals(0)
+        composeRule.onAllNodesWithText(calories).assertCountEquals(0)
         composeRule.onNodeWithText(context.getString(R.string.bookmark_action)).performClick()
 
         check(
@@ -58,7 +59,7 @@ class BookmarkScreenTest {
         BookmarkScreenLaunch.state.value = bookmarkState(detail)
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(stubTitle).assertDoesNotExist()
+        composeRule.onAllNodesWithText(stubTitle).assertCountEquals(0)
         composeRule.onNodeWithText(detailTitle).assertIsDisplayed()
         composeRule.onNodeWithText(image).assertIsDisplayed()
         composeRule.onNodeWithText(time).assertIsDisplayed()
