@@ -1,6 +1,6 @@
 # 031a Android settings
 
-Status: Ready
+Status: In progress
 
 Depends: 003, 015, 016, 023a, 031
 
