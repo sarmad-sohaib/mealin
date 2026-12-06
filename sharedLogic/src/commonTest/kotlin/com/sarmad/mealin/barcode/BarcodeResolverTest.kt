@@ -121,7 +121,8 @@ class BarcodeResolverTest {
         assertEquals(0.5f, nutrients.fattyAcids.omega6)
         assertEquals(0.5f, nutrients.fattyAcids.saturatedFats)
         assertEquals(0.5475f, nutrients.fattyAcids.monounsaturatedFats)
-        assertEquals(0.2025f, nutrients.fattyAcids.polyunsaturatedFats)
+        // (1.5 - 0.5 - 0.25) * 0.27, the legacy fatty-acid split.
+        assertEquals(0.20250002f, nutrients.fattyAcids.polyunsaturatedFats)
         assertEquals(89.0, opened.catalog.foodQueries.foodById(id = 2L).executeAsOne())
         assertNull(opened.catalog.foodQueries.foodById(id = 100_001L).executeAsOneOrNull())
         opened.close()
