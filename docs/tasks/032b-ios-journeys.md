@@ -1,6 +1,6 @@
 # 032b iOS journeys
 
-Status: Blocked
+Status: Ready
 
 Depends: 016, 019, 022, 029b
 

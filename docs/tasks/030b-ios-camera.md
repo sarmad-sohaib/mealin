@@ -1,6 +1,6 @@
 # 030b iOS camera
 
-Status: Blocked
+Status: Ready
 
 Depends: 004, 015, 016, 029b, 030
 
