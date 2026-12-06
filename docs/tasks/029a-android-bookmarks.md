@@ -1,6 +1,6 @@
 # 029a Android bookmarks
 
-Status: Ready
+Status: In progress
 
 Depends: 003, 015, 016, 029, 031a
 
