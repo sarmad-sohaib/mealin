@@ -1,6 +1,6 @@
 # 026 Custom food and custom meals
 
-Status: Ready
+Status: In progress
 
 Depends: 020, 025
 
@@ -12,6 +12,9 @@ Owns:
   - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/customfood/`
   - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/customfood/`
   - the custom-food migration only
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/db/CatalogSchemaTest.kt`
+  - the schema-version assertion in `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/weight/WeighInTest.kt`
+  - the schema-version assertion in `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/activitylog/ActivityLogTest.kt`
 
 Does not touch:
   - `Search.sq` and the meal-log migration

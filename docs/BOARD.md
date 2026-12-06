@@ -6,13 +6,12 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [026 Custom food and custom meals](026-custom-food-and-meals.md) — Depends: 020, 025
 - [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 - [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 
 ## In progress
 
-None.
+- [026 Custom food and custom meals](026-custom-food-and-meals.md) — Depends: 020, 025
 
 ## Blocked
 

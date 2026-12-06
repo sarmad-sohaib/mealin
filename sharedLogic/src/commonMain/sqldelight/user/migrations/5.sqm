@@ -1,0 +1,109 @@
+-- Custom food rows: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
+
+CREATE TABLE CustomFood (
+  id INTEGER PRIMARY KEY NOT NULL CHECK (id >= 100001),
+  userId INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  imageId INTEGER,
+  brand TEXT,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  carbs REAL NOT NULL,
+  fat REAL NOT NULL,
+  category TEXT,
+  upcCode TEXT,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL
+);
+
+CREATE TABLE CustomFoodMeasurement (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  unitName TEXT NOT NULL,
+  unitNamePlural TEXT,
+  quantity REAL,
+  gramWeight REAL,
+  abbreviation TEXT,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE TABLE CustomNutrientMacros (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  carbs REAL NOT NULL,
+  fat REAL NOT NULL,
+  fiber REAL,
+  starch REAL,
+  cholesterol REAL,
+  sugars REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE CustomNutrientMinerals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  calcium REAL,
+  iron REAL,
+  magnesium REAL,
+  potassium REAL,
+  zinc REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE CustomNutrientVitamins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  vitaminA REAL,
+  vitaminB12 REAL,
+  vitaminB6 REAL,
+  vitaminC REAL,
+  vitaminD REAL,
+  vitaminE REAL,
+  vitaminK REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE CustomNutrientFattyAcids (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  foodId INTEGER NOT NULL,
+  omega3 REAL,
+  omega6 REAL,
+  saturatedFats REAL,
+  monounsaturatedFats REAL,
+  polyunsaturatedFats REAL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  FOREIGN KEY(foodId) REFERENCES CustomFood(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+CREATE TABLE CustomMeal (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  mealName TEXT NOT NULL,
+  mealType TEXT NOT NULL,
+  isScan INTEGER NOT NULL,
+  imageId INTEGER
+);
+
+CREATE TABLE CustomMealFood (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  customMealId INTEGER NOT NULL,
+  foodId INTEGER NOT NULL,
+  servingID INTEGER NOT NULL,
+  quantity REAL NOT NULL,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  fat REAL NOT NULL,
+  carbohydrates REAL NOT NULL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  date INTEGER NOT NULL,
+  FOREIGN KEY(customMealId) REFERENCES CustomMeal(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);

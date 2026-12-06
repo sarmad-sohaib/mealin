@@ -1,0 +1,116 @@
+-- Custom food rows: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
+
+CREATE TABLE CustomMeal (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  mealName TEXT NOT NULL,
+  mealType TEXT NOT NULL,
+  isScan INTEGER NOT NULL,
+  imageId INTEGER
+);
+
+CREATE TABLE CustomMealFood (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  customMealId INTEGER NOT NULL,
+  foodId INTEGER NOT NULL,
+  servingID INTEGER NOT NULL,
+  quantity REAL NOT NULL,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  fat REAL NOT NULL,
+  carbohydrates REAL NOT NULL,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL,
+  date INTEGER NOT NULL,
+  FOREIGN KEY(customMealId) REFERENCES CustomMeal(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+
+insertMeal:
+INSERT INTO CustomMeal(
+  mealName,
+  mealType,
+  isScan,
+  imageId
+)
+VALUES (
+  :mealName,
+  :mealType,
+  :isScan,
+  :imageId
+);
+
+insertMealFood:
+INSERT INTO CustomMealFood(
+  customMealId,
+  foodId,
+  servingID,
+  quantity,
+  calories,
+  protein,
+  fat,
+  carbohydrates,
+  createdAt,
+  updatedAt,
+  date
+)
+VALUES (
+  :customMealId,
+  :foodId,
+  :servingId,
+  :quantity,
+  :calories,
+  :protein,
+  :fat,
+  :carbohydrates,
+  :createdAt,
+  :updatedAt,
+  :date
+);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+mealById:
+SELECT
+  id,
+  mealName,
+  mealType,
+  isScan,
+  imageId
+FROM CustomMeal
+WHERE id = :id;
+
+meals:
+SELECT
+  id,
+  mealName,
+  mealType,
+  isScan,
+  imageId
+FROM CustomMeal
+ORDER BY id;
+
+foodsForMeal:
+SELECT
+  id,
+  customMealId,
+  foodId,
+  servingID AS servingId,
+  quantity,
+  calories,
+  protein,
+  fat,
+  carbohydrates,
+  createdAt,
+  updatedAt,
+  date
+FROM CustomMealFood
+WHERE customMealId = :customMealId
+ORDER BY id;
+
+deleteMealFoods:
+DELETE FROM CustomMealFood
+WHERE customMealId = :customMealId;
+
+deleteMeal:
+DELETE FROM CustomMeal
+WHERE id = :id;

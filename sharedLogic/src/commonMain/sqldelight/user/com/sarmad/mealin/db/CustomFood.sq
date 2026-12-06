@@ -1,0 +1,67 @@
+-- Custom food rows: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
+
+CREATE TABLE CustomFood (
+  id INTEGER PRIMARY KEY NOT NULL CHECK (id >= 100001),
+  userId INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  imageId INTEGER,
+  brand TEXT,
+  calories REAL NOT NULL,
+  protein REAL NOT NULL,
+  carbs REAL NOT NULL,
+  fat REAL NOT NULL,
+  category TEXT,
+  upcCode TEXT,
+  createdAt INTEGER NOT NULL,
+  updatedAt INTEGER NOT NULL
+);
+
+insertFood:
+INSERT INTO CustomFood(
+  id,
+  userId,
+  name,
+  imageId,
+  brand,
+  calories,
+  protein,
+  carbs,
+  fat,
+  category,
+  upcCode,
+  createdAt,
+  updatedAt
+)
+VALUES (
+  :id,
+  :userId,
+  :name,
+  :imageId,
+  :brand,
+  :calories,
+  :protein,
+  :carbs,
+  :fat,
+  :category,
+  :upcCode,
+  :createdAt,
+  :updatedAt
+);
+
+foodById:
+SELECT
+  id,
+  userId,
+  name,
+  imageId,
+  brand,
+  calories,
+  protein,
+  carbs,
+  fat,
+  category,
+  upcCode,
+  createdAt,
+  updatedAt
+FROM CustomFood
+WHERE id = :id;
