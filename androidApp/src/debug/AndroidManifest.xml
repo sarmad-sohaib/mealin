@@ -23,6 +23,9 @@
         <activity
             android:name="com.sarmad.mealin.bookmark.BookmarkScreenActivity"
             android:exported="true" />
+        <activity
+            android:name="com.sarmad.mealin.camera.CameraScreenActivity"
+            android:exported="true" />
     </application>
 
 </manifest>

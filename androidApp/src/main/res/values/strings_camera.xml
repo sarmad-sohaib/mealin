@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_describe">Describe</string>
+    <string name="camera_scan">Scan</string>
+    <string name="camera_analyze">Analyze</string>
+    <string name="camera_food_name">%1$s</string>
+</resources>

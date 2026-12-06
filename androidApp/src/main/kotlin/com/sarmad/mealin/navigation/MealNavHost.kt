@@ -6,17 +6,23 @@ package com.sarmad.mealin.navigation
 // Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
 // Settings: docs/decisions/2026-12-06-settings-screen-shows-the-water-unit-code.md
 // Bookmarks: docs/decisions/2026-12-06-bookmark-screen-shows-the-opened-row.md
+// Camera: docs/decisions/2026-12-06-camera-screen-shows-the-recognizer-name.md
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.sarmad.mealin.bookmark.Bookmark
 import com.sarmad.mealin.bookmark.BookmarkRepository
 import com.sarmad.mealin.bookmark.BookmarkScreen
 import com.sarmad.mealin.bookmark.BookmarkStore
 import com.sarmad.mealin.budget.OnboardingGoal
+import com.sarmad.mealin.camera.CameraIntent
+import com.sarmad.mealin.camera.CameraScreen
+import com.sarmad.mealin.camera.CameraState
 import com.sarmad.mealin.foodlog.FoodLogStore
 import com.sarmad.mealin.foodlog.FoodScreen
 import com.sarmad.mealin.foodlog.FoodSearchHit
@@ -35,6 +41,8 @@ import com.sarmad.mealin.onboarding.OnboardingStore
 import com.sarmad.mealin.onboarding.SavedProfile
 import com.sarmad.mealin.recipes.RecipeScreen
 import com.sarmad.mealin.recipes.RecipeStore
+import com.sarmad.mealin.recognizer.FoodRecognizer
+import com.sarmad.mealin.recognizer.HttpFoodRecognizer
 import com.sarmad.mealin.seam.AppLocale
 import com.sarmad.mealin.seam.androidHttpEngine
 import com.sarmad.mealin.seam.mealHttpClient
@@ -58,6 +66,7 @@ enum class MealRoute {
     Home,
     Settings,
     Bookmarks,
+    Camera,
 }
 
 @Composable
@@ -86,6 +95,10 @@ fun MealNavHost(
     }
     if (route == MealRoute.Bookmarks) {
         BookmarksRoute()
+        return
+    }
+    if (route == MealRoute.Camera) {
+        CameraRoute()
         return
     }
     val waterStore = remember {
@@ -294,6 +307,34 @@ private fun BookmarksRoute() {
         onIntent = { intent ->
             scope.launch {
                 bookmarkStore.apply(intent)
+            }
+        },
+    )
+}
+
+@Composable
+private fun CameraRoute() {
+    val recognizer: FoodRecognizer = remember {
+        HttpFoodRecognizer(
+            baseUrl = "https://example.test",
+            http = mealHttpClient(androidHttpEngine()),
+        )
+    }
+    var state by remember { mutableStateOf(CameraState()) }
+    val scope = rememberCoroutineScope()
+    CameraScreen(
+        state = state,
+        onIntent = { intent ->
+            scope.launch {
+                val result = when (intent) {
+                    is CameraIntent.Describe -> recognizer.describe(prompt = intent.prompt)
+                    is CameraIntent.Scan -> recognizer.scan(photo = intent.photo)
+                }
+                state = CameraState(
+                    prompt = state.prompt,
+                    photo = state.photo,
+                    result = result,
+                )
             }
         },
     )
