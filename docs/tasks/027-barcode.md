@@ -1,6 +1,6 @@
 # 027 Barcode
 
-Status: Blocked
+Status: Ready
 
 Depends: 020, 026
 

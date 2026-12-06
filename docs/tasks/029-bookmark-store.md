@@ -1,6 +1,6 @@
 # 029 Bookmark store
 
-Status: Blocked
+Status: Ready
 
 Depends: 026, 028
 
