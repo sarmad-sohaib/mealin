@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/camera/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/camera/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/camera/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/camera/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_camera.xml`
   - the camera route registration in `MealNavHost.kt`
 
