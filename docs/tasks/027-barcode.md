@@ -1,6 +1,6 @@
 # 027 Barcode
 
-Status: In progress
+Status: Done
 
 Depends: 020, 026
 
