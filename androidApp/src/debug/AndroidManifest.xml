@@ -14,6 +14,9 @@
         <activity
             android:name="com.sarmad.mealin.recipes.RecipeScreenActivity"
             android:exported="true" />
+        <activity
+            android:name="com.sarmad.mealin.home.HomeScreenActivity"
+            android:exported="true" />
     </application>
 
 </manifest>
