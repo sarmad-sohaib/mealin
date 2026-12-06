@@ -1,6 +1,6 @@
 # 031b iOS settings
 
-Status: In progress
+Status: Done
 
 Depends: 004, 015, 016, 023b, 031
 
