@@ -1,6 +1,6 @@
 # 031b iOS settings
 
-Status: Ready
+Status: Done
 
 Depends: 004, 015, 016, 023b, 031
 
@@ -12,6 +12,7 @@ Owns:
   - `iosApp/iosApp/Settings/`
   - the settings route registration in `MealNav.swift`
   - the settings keys in `Localizable.strings`
+  - `iosApp/iosAppUITests/SettingsScreenTest.swift`
 
 Does not touch:
   - `androidApp/`

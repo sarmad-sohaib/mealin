@@ -1,6 +1,6 @@
 # 031a Android settings
 
-Status: Ready
+Status: Done
 
 Depends: 003, 015, 016, 023a, 031
 
@@ -11,6 +11,9 @@ Migration queue: no
 Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/settings/`
   - `androidApp/src/test/kotlin/com/sarmad/mealin/settings/`
+  - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/settings/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/settings/`
+  - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_settings.xml`
   - the settings route registration in `MealNavHost.kt`
 
