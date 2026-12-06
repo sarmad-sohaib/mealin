@@ -1,6 +1,6 @@
 # 029a Android bookmarks
 
-Status: Blocked
+Status: Ready
 
 Depends: 003, 015, 016, 029, 031a
 

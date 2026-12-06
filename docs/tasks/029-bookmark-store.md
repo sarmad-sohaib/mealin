@@ -1,6 +1,6 @@
 # 029 Bookmark store
 
-Status: In progress
+Status: Done
 
 Depends: 026, 028
 
