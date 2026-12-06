@@ -167,7 +167,7 @@ class CustomFoodTest {
         assertTrue("CustomNutrientFattyAcids" in after)
         assertTrue("CustomMeal" in after)
         assertTrue("CustomMealFood" in after)
-        assertEquals(6L, UserDatabase.Schema.version)
+        assertEquals(7L, UserDatabase.Schema.version)
         driver.close()
     }
 }

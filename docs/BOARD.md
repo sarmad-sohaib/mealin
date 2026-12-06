@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [029 Bookmark store](029-bookmark-store.md) — Depends: 026, 028
+None.
 
 ## In progress
 
-None.
+- [029 Bookmark store](029-bookmark-store.md) — Depends: 026, 028
 
 ## Blocked
 

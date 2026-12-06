@@ -403,7 +403,7 @@ class WeighInTest {
 
         assertTrue("WeightLog" in after)
         assertTrue("WeightGoal" in after)
-        assertEquals(6L, UserDatabase.Schema.version)
+        assertEquals(7L, UserDatabase.Schema.version)
         driver.close()
     }
 }

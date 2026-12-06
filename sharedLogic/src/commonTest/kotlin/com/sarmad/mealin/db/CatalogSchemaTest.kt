@@ -38,7 +38,8 @@ class CatalogSchemaTest {
         // Weight rows: docs/decisions/2026-12-05-weight-rows-are-user-database-version-4.md
         // Activity log: docs/decisions/2026-12-05-activity-log-rows-are-user-database-version-5.md
         // Custom food: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
-        // Schema.create builds version 6. Migration 1 is still this empty step.
+        // Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
+        // Schema.create builds version 7. Migration 1 is still this empty step.
         UserDatabase.Schema.migrate(
             driver = driver,
             oldVersion = 0,
@@ -46,7 +47,7 @@ class CatalogSchemaTest {
         )
         val names = tableNames(driver)
 
-        assertEquals(6L, UserDatabase.Schema.version)
+        assertEquals(7L, UserDatabase.Schema.version)
         assertTrue("UserProfile" !in names)
         assertTrue("UserPreference" !in names)
         assertTrue("WaterLog" !in names)
@@ -61,6 +62,7 @@ class CatalogSchemaTest {
         assertTrue("CustomNutrientFattyAcids" !in names)
         assertTrue("CustomMeal" !in names)
         assertTrue("CustomMealFood" !in names)
+        assertTrue("Bookmark" !in names)
         driver.close()
     }
 }
