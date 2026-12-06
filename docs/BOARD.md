@@ -6,7 +6,8 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [029a Android bookmarks](029a-android-bookmarks.md) — Depends: 003, 015, 016, 029, 031a
+- [030a Android camera](030a-android-camera.md) — Depends: 003, 015, 016, 029a, 030
+- [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
 
 ## In progress
 
@@ -14,9 +15,7 @@ Pick work from `docs/tasks/README.md`.
 
 ## Blocked
 
-- [030a Android camera](030a-android-camera.md) — Depends: 003, 015, 016, 029a, 030
 - [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
-- [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
 - [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
 
 ## Done
@@ -52,6 +51,7 @@ Pick work from `docs/tasks/README.md`.
 - [028a Android recipes](028a-android-recipes.md) — Depends: 003, 015, 016, 021, 028
 - [028b iOS recipes](028b-ios-recipes.md) — Depends: 004, 015, 016, 022, 028
 - [029 Bookmark store](029-bookmark-store.md) — Depends: 026, 028
+- [029a Android bookmarks](029a-android-bookmarks.md) — Depends: 003, 015, 016, 029, 031a
 - [030 Food recognizer](030-food-recognizer.md) — Depends: 020
 - [031 Settings store](031-settings-store.md) — Depends: 017
 - [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
