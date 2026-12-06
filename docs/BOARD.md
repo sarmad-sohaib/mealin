@@ -6,8 +6,8 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [023a Android home](023a-android-home.md) — Depends: 003, 015, 016, 023, 028a
 - [026 Custom food and custom meals](026-custom-food-and-meals.md) — Depends: 020, 025
+- [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 
 ## In progress
 
@@ -21,7 +21,6 @@ Pick work from `docs/tasks/README.md`.
 - [029b iOS bookmarks](029b-ios-bookmarks.md) — Depends: 004, 015, 016, 029, 031b
 - [030a Android camera](030a-android-camera.md) — Depends: 003, 015, 016, 029a, 030
 - [030b iOS camera](030b-ios-camera.md) — Depends: 004, 015, 016, 029b, 030
-- [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 - [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
 - [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
@@ -49,6 +48,7 @@ Pick work from `docs/tasks/README.md`.
 - [021 Android food search and log](021-android-food-search.md) — Depends: 003, 015, 016, 018, 020
 - [022 iOS food search and log](022-ios-food-search.md) — Depends: 004, 015, 016, 019, 020
 - [023 Home day store](023-home-day-store.md) — Depends: 014, 020
+- [023a Android home](023a-android-home.md) — Depends: 003, 015, 016, 023, 028a
 - [024 Weight and weigh-in](024-weight-and-weigh-in.md) — Depends: 008, 011, 013, 020
 - [025 Activity log](025-activity-log.md) — Depends: 009, 012, 024
 - [028 Recipes](028-recipes.md) — Depends: 013

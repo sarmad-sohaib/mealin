@@ -3,18 +3,26 @@ package com.sarmad.mealin.navigation
 // Screen store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
 // Composition root: docs/decisions/2026-11-27-constructor-injection.md
 // Routes: docs/decisions/2026-12-02-nav-host-shows-one-named-route.md
+// Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.sarmad.mealin.budget.OnboardingGoal
 import com.sarmad.mealin.foodlog.FoodLogStore
 import com.sarmad.mealin.foodlog.FoodScreen
 import com.sarmad.mealin.foodlog.FoodSearchHit
 import com.sarmad.mealin.foodlog.FoodSearchRepository
 import com.sarmad.mealin.foodlog.LoggedFood
 import com.sarmad.mealin.foodlog.MealLogRepository
+import com.sarmad.mealin.home.DayBudget
+import com.sarmad.mealin.home.DayMeals
+import com.sarmad.mealin.home.HomeDayStore
+import com.sarmad.mealin.home.HomeScreen
+import com.sarmad.mealin.home.LoggedDay
+import com.sarmad.mealin.home.ZeroDayBurn
 import com.sarmad.mealin.onboarding.OnboardingRepository
 import com.sarmad.mealin.onboarding.OnboardingScreen
 import com.sarmad.mealin.onboarding.OnboardingStore
@@ -37,6 +45,7 @@ enum class MealRoute {
     Onboarding,
     Food,
     Recipes,
+    Home,
 }
 
 @Composable
@@ -53,6 +62,10 @@ fun MealNavHost(
     }
     if (route == MealRoute.Recipes) {
         RecipesRoute()
+        return
+    }
+    if (route == MealRoute.Home) {
+        HomeRoute()
         return
     }
     val waterStore = remember {
@@ -179,6 +192,48 @@ private fun RecipesRoute() {
             }
         },
     )
+}
+
+@Composable
+private fun HomeRoute() {
+    val homeStore = remember {
+        HomeDayStore(
+            meals = ClosedDayMeals(),
+            water = ClosedWaterRepository(),
+            budget = ClosedDayBudget(),
+            burn = ZeroDayBurn,
+            clock = Clock.System,
+        )
+    }
+    val state by homeStore.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    HomeScreen(
+        state = state,
+        onIntent = { intent ->
+            scope.launch {
+                homeStore.apply(intent)
+            }
+        },
+        onMealShortcut = {},
+    )
+}
+
+private class ClosedDayMeals : DayMeals {
+    override fun forDate(date: Int): LoggedDay {
+        return LoggedDay(
+            eaten = 0,
+            breakfast = 0,
+            lunch = 0,
+            dinner = 0,
+            snacks = 0,
+        )
+    }
+}
+
+private class ClosedDayBudget : DayBudget {
+    override fun calorieBudget(date: Int): Int = 0
+
+    override fun weightGoal(): OnboardingGoal? = null
 }
 
 private class ClosedOnboardingRepository : OnboardingRepository {
