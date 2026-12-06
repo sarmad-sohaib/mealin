@@ -24,10 +24,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.yield
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -44,18 +44,18 @@ class BookmarkStoreTest {
     fun collectorSeesTheStubBeforeDetailReplacesIt() = runTest {
         val seen = mutableListOf<Bookmark>()
         lateinit var opened: OpenedBookmarks
+        val gate = ResponseGate()
         val engine = MockEngine { request ->
             assertEquals("example.test", request.url.host)
             assertEquals("/recipes/42", request.url.encodedPath)
             assertEquals(true, request.url.parameters.isEmpty())
-            yield()
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
                 id = 42,
                 title = "Listed oats",
             )
-            assertEquals(listOf("Listed oats"), seen.map { bookmark -> bookmark.title })
+            gate.pause()
             respond(
                 content = recipeDetailJson,
                 status = HttpStatusCode.OK,
@@ -70,12 +70,19 @@ class BookmarkStoreTest {
         )
 
         try {
-            opened.store.apply(
-                BookmarkIntent.Bookmark(
-                    id = 42,
-                    title = "Listed oats",
-                ),
-            )
+            val bookmarking = launch {
+                opened.store.apply(
+                    BookmarkIntent.Bookmark(
+                        id = 42,
+                        title = "Listed oats",
+                    ),
+                )
+            }
+            gate.untilPaused()
+            advanceUntilIdle()
+            assertEquals(listOf("Listed oats"), seen.map { bookmark -> bookmark.title })
+            gate.resume()
+            bookmarking.join()
             advanceUntilIdle()
 
             assertEquals(listOf("Listed oats", "Oat bowl"), seen.map { bookmark -> bookmark.title })
@@ -94,16 +101,16 @@ class BookmarkStoreTest {
     fun stubTitleIsNullWhenTheListHadNone() = runTest {
         val seen = mutableListOf<Bookmark>()
         lateinit var opened: OpenedBookmarks
+        val gate = ResponseGate()
         val engine = MockEngine { request ->
             assertEquals("/recipes/42", request.url.encodedPath)
-            yield()
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
                 id = 42,
                 title = null,
             )
-            assertEquals(listOf(null), seen.map { bookmark -> bookmark.title })
+            gate.pause()
             respond(
                 content = recipeDetailJson,
                 status = HttpStatusCode.OK,
@@ -118,12 +125,19 @@ class BookmarkStoreTest {
         )
 
         try {
-            opened.store.apply(
-                BookmarkIntent.Bookmark(
-                    id = 42,
-                    title = null,
-                ),
-            )
+            val bookmarking = launch {
+                opened.store.apply(
+                    BookmarkIntent.Bookmark(
+                        id = 42,
+                        title = null,
+                    ),
+                )
+            }
+            gate.untilPaused()
+            advanceUntilIdle()
+            assertEquals(listOf(null), seen.map { bookmark -> bookmark.title })
+            gate.resume()
+            bookmarking.join()
             advanceUntilIdle()
 
             assertEquals(listOf(null, "Oat bowl"), seen.map { bookmark -> bookmark.title })
@@ -322,6 +336,24 @@ class BookmarkStoreTest {
         assertTrue("Bookmark" in names)
         assertEquals(7L, UserDatabase.Schema.version)
         driver.close()
+    }
+}
+
+private class ResponseGate {
+    private val entered = CompletableDeferred<Unit>()
+    private val release = CompletableDeferred<Unit>()
+
+    suspend fun pause() {
+        entered.complete(Unit)
+        release.await()
+    }
+
+    suspend fun untilPaused() {
+        entered.await()
+    }
+
+    fun resume() {
+        release.complete(Unit)
     }
 }
 
