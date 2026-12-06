@@ -5,7 +5,7 @@ package com.sarmad.mealin.camera
 // Pattern: docs/examples/android-log-water.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // Recognizer name: docs/decisions/2026-12-06-camera-screen-shows-the-recognizer-name.md
-// There is no camera store. The screen shows combinedName and sends the prompt or the photo bytes.
+// The screen shows CameraState and sends CameraIntent. The route calls CameraStore.apply.
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

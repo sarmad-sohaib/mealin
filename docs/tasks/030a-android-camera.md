@@ -16,9 +16,11 @@ Owns:
   - `androidApp/src/debug/AndroidManifest.xml`
   - `androidApp/src/main/res/values/strings_camera.xml`
   - the camera route registration in `MealNavHost.kt`
+  - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/camera/`
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/camera/`
 
 Does not touch:
-  - `sharedLogic/`
+  - `sharedLogic/` except the camera store
   - `iosApp/`
   - the recognizer parser
 
@@ -30,6 +32,7 @@ Decisions:
   - `docs/decisions/2026-11-27-screen-store-in-shared-logic.md`
   - `docs/decisions/2026-11-27-expect-actual-catalog-copy.md`
   - `docs/examples/android-log-water.md`
+  - `docs/decisions/2026-12-07-camera-screen-collects-a-shared-store.md`
 
 Outcome:
 The camera and the describe field live in the Android app. A test supplies bytes or text, the screen sends that intent, and a returned state shows the food name from the recognizer result. The screen does not parse JSON. The camera API stays in `androidApp`. No new `expect`/`actual`.
