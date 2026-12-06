@@ -62,6 +62,7 @@ class CatalogSchemaTest {
         assertTrue("CustomNutrientFattyAcids" !in names)
         assertTrue("CustomMeal" !in names)
         assertTrue("CustomMealFood" !in names)
+        assertTrue("Bookmark" !in names)
         driver.close()
     }
 }

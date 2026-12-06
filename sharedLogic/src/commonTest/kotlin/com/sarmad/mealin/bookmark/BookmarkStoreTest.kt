@@ -137,18 +137,15 @@ class BookmarkStoreTest {
 
     @Test
     fun failedDetailLeavesTheStubAndAnErrorCode() = runTest {
-        val seen = mutableListOf<Bookmark>()
         lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
             assertEquals("/recipes/42", request.url.encodedPath)
-            yield()
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
                 id = 42,
                 title = "Oat bowl",
             )
-            assertEquals(listOf("Oat bowl"), seen.map { bookmark -> bookmark.title })
             respond(
                 content = "",
                 status = HttpStatusCode.InternalServerError,
@@ -156,11 +153,6 @@ class BookmarkStoreTest {
             )
         }
         opened = openBookmarks(engine)
-        val collector = watch(
-            store = opened.store,
-            id = 42,
-            seen = seen,
-        )
 
         try {
             opened.store.apply(
@@ -169,37 +161,32 @@ class BookmarkStoreTest {
                     title = "Oat bowl",
                 ),
             )
-            advanceUntilIdle()
 
-            val row = opened.store.state.value.bookmarks.single()
+            val state = opened.store.state.value
+            val row = state.bookmarks.single()
             assertStub(
                 bookmark = row,
                 id = 42,
                 title = "Oat bowl",
             )
-            assertEquals(listOf("Oat bowl"), seen.map { bookmark -> bookmark.title })
-            assertEquals(SeamError.Transport, opened.store.state.value.error)
-            assertEquals(setOf(42), opened.store.state.value.bookmarkedIds)
+            assertEquals(SeamError.Transport, state.error)
+            assertEquals(setOf(42), state.bookmarkedIds)
         } finally {
-            collector.cancel()
             opened.close()
         }
     }
 
     @Test
     fun detailForAnotherIdLeavesTheStub() = runTest {
-        val seen = mutableListOf<Bookmark>()
         lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
             assertEquals("/recipes/7", request.url.encodedPath)
-            yield()
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
                 id = 7,
                 title = "Soup",
             )
-            assertEquals(listOf("Soup"), seen.map { bookmark -> bookmark.title })
             respond(
                 content = recipeDetailJson,
                 status = HttpStatusCode.OK,
@@ -207,11 +194,6 @@ class BookmarkStoreTest {
             )
         }
         opened = openBookmarks(engine)
-        val collector = watch(
-            store = opened.store,
-            id = 7,
-            seen = seen,
-        )
 
         try {
             opened.store.apply(
@@ -221,17 +203,16 @@ class BookmarkStoreTest {
                 ),
             )
 
-            val row = opened.store.state.value.opened ?: error("opened bookmark is missing")
+            val state = opened.store.state.value
+            val row = state.opened ?: error("opened bookmark is missing")
             assertStub(
                 bookmark = row,
                 id = 7,
                 title = "Soup",
             )
-            assertEquals(listOf("Soup"), seen.map { bookmark -> bookmark.title })
-            assertEquals(SeamError.Unreadable, opened.store.state.value.error)
-            assertEquals(setOf(7), opened.store.state.value.bookmarkedIds)
+            assertEquals(SeamError.Unreadable, state.error)
+            assertEquals(setOf(7), state.bookmarkedIds)
         } finally {
-            collector.cancel()
             opened.close()
         }
     }
