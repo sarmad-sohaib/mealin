@@ -102,3 +102,12 @@
 "bookmark_difficulty" = "%d";
 "bookmark_created" = "%lld";
 "bookmark_updated" = "%lld";
+
+/* Camera. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+/* docs/decisions/2026-12-06-ios-camera-shows-the-recognizer-food-name.md */
+
+"camera_title" = "Scan";
+"camera_describe" = "Describe";
+"camera_analyze" = "Analyze";
+"camera_scan" = "Scan";
+"camera_food_name" = "%@";
