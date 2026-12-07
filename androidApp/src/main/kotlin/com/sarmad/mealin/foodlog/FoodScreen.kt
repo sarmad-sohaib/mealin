@@ -14,9 +14,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
@@ -35,6 +41,30 @@ fun FoodScreen(
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        var query by remember { mutableStateOf("") }
+        TextField(
+            value = query,
+            onValueChange = { updated ->
+                query = updated
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("food-query"),
+        )
+        Button(
+            onClick = {
+                onIntent(
+                    FoodLogIntent.Search(
+                        query = query,
+                        offset = 0,
+                        limit = 10,
+                    ),
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.food_search))
+        }
         state.results.forEach { hit ->
             key(hit.id) {
                 FoodRow(
@@ -45,13 +75,15 @@ fun FoodScreen(
         }
         Button(
             onClick = {
-                val logged = state.logged ?: return@Button
+                val logged = state.logged
+                val hit = state.results.firstOrNull()
+                val foodId = logged?.foodId ?: hit?.id ?: return@Button
                 onIntent(
                     FoodLogIntent.LogMeal(
                         mealType = "breakfast",
-                        foodId = logged.foodId,
-                        servingId = logged.servingId,
-                        quantity = logged.quantity,
+                        foodId = foodId,
+                        servingId = logged?.servingId ?: 3L,
+                        quantity = logged?.quantity ?: 1f,
                     ),
                 )
             },

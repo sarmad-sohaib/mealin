@@ -5,4 +5,5 @@
     <string name="bookmark_time">%1$d</string>
     <string name="bookmark_calories">%1$d kcal</string>
     <string name="bookmark_action">Bookmark</string>
+    <string name="bookmark_open">Listed oats</string>
 </resources>

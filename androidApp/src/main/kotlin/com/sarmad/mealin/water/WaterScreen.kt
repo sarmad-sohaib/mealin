@@ -26,6 +26,7 @@ fun WaterScreen(
     state: WaterState,
     onIntent: (WaterIntent) -> Unit,
     modifier: Modifier = Modifier,
+    onOpen: (String) -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -56,6 +57,24 @@ fun WaterScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(text = stringResource(R.string.water_log))
+        }
+        Button(
+            onClick = { onOpen("onboarding") },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.water_open_onboarding))
+        }
+        Button(
+            onClick = { onOpen("food") },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.water_open_food))
+        }
+        Button(
+            onClick = { onOpen("bookmarks") },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.water_open_bookmarks))
         }
     }
 }

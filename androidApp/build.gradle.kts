@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.compose.ui)
 
     implementation(libs.compose.uiToolingPreview)
+    implementation(libs.ktor.client.mock)
     debugImplementation(libs.compose.uiTooling)
 
     testImplementation(libs.kotlin.testJunit)
