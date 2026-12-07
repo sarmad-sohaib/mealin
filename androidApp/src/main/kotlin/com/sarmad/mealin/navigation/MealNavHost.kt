@@ -3,11 +3,13 @@ package com.sarmad.mealin.navigation
 // Screen store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
 // Composition root: docs/decisions/2026-11-27-constructor-injection.md
 // Routes: docs/decisions/2026-12-02-nav-host-shows-one-named-route.md
+// First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
 // Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
 // Settings: docs/decisions/2026-12-06-settings-screen-shows-the-water-unit-code.md
 // Bookmarks: docs/decisions/2026-12-06-bookmark-screen-shows-the-opened-row.md
 // Camera: docs/decisions/2026-12-07-camera-screen-collects-a-shared-store.md
 
+import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import com.sarmad.mealin.bookmark.Bookmark
 import com.sarmad.mealin.bookmark.BookmarkRepository
 import com.sarmad.mealin.bookmark.BookmarkScreen
@@ -57,6 +60,7 @@ import com.sarmad.mealin.settings.SettingsProfile
 import com.sarmad.mealin.settings.SettingsRepository
 import com.sarmad.mealin.settings.SettingsScreen
 import com.sarmad.mealin.settings.SettingsStore
+import com.sarmad.mealin.start.StartRoute
 import com.sarmad.mealin.water.SqlDelightWaterRepository
 import com.sarmad.mealin.water.WaterContainer
 import com.sarmad.mealin.water.WaterRepository
@@ -77,12 +81,19 @@ enum class MealRoute {
     Camera,
 }
 
+const val MealRouteExtra = "mealRoute"
+
 @Composable
 fun MealNavHost(
     databases: InstalledDatabases,
-    route: MealRoute = MealRoute.Water,
+    route: MealRoute? = null,
 ) {
-    var current by remember { mutableStateOf(route) }
+    val opened = route ?: waterRouteFromIntent()
+    if (opened == null) {
+        StartRoute(databases = databases)
+        return
+    }
+    var current by remember { mutableStateOf(opened) }
     if (current == MealRoute.Onboarding) {
         OnboardingRoute()
         return
@@ -138,6 +149,16 @@ fun MealNavHost(
             }
         },
     )
+}
+
+@Composable
+private fun waterRouteFromIntent(): MealRoute? {
+    val activity = LocalContext.current as? Activity ?: return null
+    return if (activity.intent?.getStringExtra(MealRouteExtra) == "water") {
+        MealRoute.Water
+    } else {
+        null
+    }
 }
 
 private class ClosedWaterRepository : WaterRepository {

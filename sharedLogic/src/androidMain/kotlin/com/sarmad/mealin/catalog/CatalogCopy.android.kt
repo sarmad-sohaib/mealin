@@ -200,13 +200,13 @@ private class AndroidSdkCatalogStatement(
         } as Array<String>
     }
 
-    private fun objectArgs(): Array<Any>? {
+    private fun objectArgs(): Array<Any?>? {
         if (values.isEmpty()) {
             return null
         }
         val count = values.keys.maxOrNull() ?: 0
         return Array(count) { offset ->
-            values[offset + 1] ?: error("Android write bindings do not accept null")
+            values[offset + 1]
         }
     }
 }

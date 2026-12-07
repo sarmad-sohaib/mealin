@@ -68,6 +68,7 @@ final class FirstLaunchTest: XCTestCase {
     private func launchFresh() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments.append("-FreshInstall")
+        app.launchEnvironment["MEALIN_UI_TEST"] = "1"
         app.launch()
         return app
     }

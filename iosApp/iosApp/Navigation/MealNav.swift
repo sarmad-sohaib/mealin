@@ -2,6 +2,7 @@ import SwiftUI
 import SharedLogic
 
 private enum MealRoute {
+    case water
     case onboarding
     case food
     case recipes
@@ -14,15 +15,24 @@ private enum MealRoute {
 struct MealNav: View {
     private let store: WaterStore
     private let databases: InstalledDatabases
+    private let io: Kotlinx_coroutines_coreCoroutineDispatcher
     @State private var opened: MealRoute?
 
-    init(store: WaterStore, databases: InstalledDatabases) {
+    init(store: WaterStore, databases: InstalledDatabases, io: Kotlinx_coroutines_coreCoroutineDispatcher) {
         self.store = store
         self.databases = databases
+        self.io = io
+        _opened = State(initialValue: MealNav.argumentRoute())
     }
 
     var body: some View {
-        switch selectedRoute {
+        switch opened {
+        case .water:
+            NavigationStack {
+                WaterScreen(store: store) { name in
+                    opened = route(named: name)
+                }
+            }
         case .onboarding:
             OnboardingRoute()
         case .food:
@@ -38,19 +48,8 @@ struct MealNav: View {
         case .camera:
             CameraRoute()
         case nil:
-            NavigationStack {
-                WaterScreen(store: store) { name in
-                    opened = route(named: name)
-                }
-            }
+            StartRoute(databases: databases, io: io)
         }
-    }
-
-    private var selectedRoute: MealRoute? {
-        if let route = argumentRoute {
-            return route
-        }
-        return opened
     }
 
     private func route(named name: String) -> MealRoute? {
@@ -66,8 +65,11 @@ struct MealNav: View {
         }
     }
 
-    private var argumentRoute: MealRoute? {
+    private static func argumentRoute() -> MealRoute? {
         let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-WaterFixture") || arguments.contains("-OpenWater") {
+            return .water
+        }
         if arguments.contains("-OnboardingFixture") {
             return .onboarding
         }

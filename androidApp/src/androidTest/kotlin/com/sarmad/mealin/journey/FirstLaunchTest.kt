@@ -70,12 +70,13 @@ class FirstLaunchTest {
         composeRule.onNodeWithText(context.getString(R.string.start_losing, 1800)).assertIsDisplayed()
 
         composeRule.onNodeWithText(context.getString(R.string.start_high)).performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("start-calories").assertTextEquals("2400")
+        waitForTag(tag = "start-calories", value = "2400")
         composeRule.onNodeWithText(context.getString(R.string.start_gaining, 2400)).assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription(context.getString(R.string.start_minus)).performClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            textOrEmpty(tag = "start-calories") != "2400" && textOrEmpty(tag = "start-calories").isNotEmpty()
+        }
         val chosen = text(tag = "start-calories")
         assertNotEquals("2400", chosen)
         composeRule.onNodeWithText("maintaining weight", substring = true).assertIsDisplayed()
@@ -104,8 +105,22 @@ class FirstLaunchTest {
         }
     }
 
+    private fun waitForTag(
+        tag: String,
+        value: String,
+    ) {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            textOrEmpty(tag = tag) == value
+        }
+    }
+
     private fun text(tag: String): String {
-        val node = composeRule.onNodeWithTag(tag).fetchSemanticsNode()
+        return textOrEmpty(tag = tag)
+    }
+
+    private fun textOrEmpty(tag: String): String {
+        val nodes = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes()
+        val node = nodes.firstOrNull() ?: return ""
         val value = node.config.getOrNull(SemanticsProperties.Text)
         return value?.joinToString(separator = "") { annotated -> annotated.text }.orEmpty()
     }

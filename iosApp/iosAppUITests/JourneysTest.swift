@@ -74,6 +74,7 @@ final class JourneysTest: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments.append("-OpenWater")
         app.launch()
         XCTAssertTrue(app.buttons["waterOpenOnboarding"].waitForExistence(timeout: 10))
         return app

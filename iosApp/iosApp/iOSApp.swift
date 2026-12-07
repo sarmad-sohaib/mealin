@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import SharedLogic
 
 @main
@@ -10,6 +11,12 @@ struct iOSApp: App {
     init() {
         let graph = AppGraph()
         self.graph = graph
+        if ProcessInfo.processInfo.environment["MEALIN_UI_TEST"] == "1" {
+            UIView.setAnimationsEnabled(false)
+        }
+        if ProcessInfo.processInfo.arguments.contains("-FreshInstall") {
+            clearInstalledUserDatabases()
+        }
         let installed = OpenInstalledDatabasesKt.openInstalledDatabases()
         databases = installed
         if ProcessInfo.processInfo.arguments.contains("-WaterFixture") {
@@ -28,7 +35,11 @@ struct iOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MealNav(store: water, databases: databases)
+            MealNav(
+                store: water,
+                databases: databases,
+                io: graph.shared.ioDispatcher,
+            )
         }
     }
 }
