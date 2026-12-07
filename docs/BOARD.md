@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-- [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
+None.
 
 ## Blocked
 
@@ -58,4 +58,5 @@ None.
 - [031a Android settings](031a-android-settings.md) — Depends: 003, 015, 016, 023a, 031
 - [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
+- [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
 

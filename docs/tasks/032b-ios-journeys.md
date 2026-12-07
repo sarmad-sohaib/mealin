@@ -1,6 +1,6 @@
 # 032b iOS journeys
 
-Status: In progress
+Status: Done
 
 Depends: 016, 019, 022, 029b
 
