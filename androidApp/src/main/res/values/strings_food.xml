@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="food_kcal">%1$.0f kcal</string>
+    <string name="food_search">Search</string>
     <string name="food_log">Log meal</string>
 </resources>

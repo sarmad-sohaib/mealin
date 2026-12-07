@@ -7,4 +7,7 @@
     <string name="water_log">Log water</string>
     <string name="water_container">%1$s</string>
     <string name="water_container_selected">Selected %1$s</string>
+    <string name="water_open_onboarding">Onboarding</string>
+    <string name="water_open_food">Food</string>
+    <string name="water_open_bookmarks">Bookmarks</string>
 </resources>
