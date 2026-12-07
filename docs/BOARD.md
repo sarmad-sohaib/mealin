@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [036 Goal](036-goal.md) — Depends: 035
+None.
 
 ## In progress
 
-None.
+- [036 Goal](036-goal.md) — Depends: 035
 
 ## Blocked
 
