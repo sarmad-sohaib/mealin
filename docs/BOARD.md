@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [035 Profile](035-body.md) — Depends: 034
+None.
 
 ## In progress
 
-None.
+- [035 Profile](035-body.md) — Depends: 034
 
 ## Blocked
 
