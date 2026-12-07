@@ -9,6 +9,9 @@ package com.sarmad.mealin.onboarding
 // The unread activity level is "low", from the legacy DAO default.
 
 import app.cash.sqldelight.db.QueryResult
+import com.sarmad.mealin.budget.OnboardingGoal
+import com.sarmad.mealin.budget.OnboardingSex
+import com.sarmad.mealin.budget.calorieBudget
 import app.cash.sqldelight.db.SqlDriver
 import com.sarmad.mealin.db.UserDatabase
 import com.sarmad.mealin.db.WaterDatabase
@@ -332,6 +335,119 @@ class OnboardingStoreTest {
         assertEquals(150, store.state.value.weightLb)
         assertEquals(false, store.state.value.saved)
         assertNull(repository.profile())
+        driver.close()
+    }
+
+    @Test
+    fun goalPagesKeepTheTargetAndBudgetOffTheDatabase() = runTest {
+        val driver = inMemorySqlDriver()
+        UserDatabase.Schema.create(driver)
+        val repository = SqlDelightOnboardingRepository(UserDatabase(driver))
+        val store = newStore(
+            repository = repository,
+            opening = OnboardingStep.Body,
+        )
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.ShowGoals)
+        assertEquals(OnboardingStep.MainGoal, store.state.value.step)
+        assertEquals("", store.state.value.goal)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.MainGoal, store.state.value.step)
+
+        assertEquals(25, store.state.value.bmiWhole)
+        assertEquals(5, store.state.value.bmiTenth)
+        assertEquals("overweight", store.state.value.bmiCategory)
+        assertEquals("overweight_lose", store.state.value.loseInsight)
+        assertEquals("overweight_gain", store.state.value.gainInsight)
+        assertEquals("overweight_shape", store.state.value.shapeInsight)
+
+        store.apply(OnboardingIntent.SetGoal(goal = "LooseWeight"))
+        assertEquals(146, store.state.value.displayedTargetWeight)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.TargetWeight, store.state.value.step)
+        assertEquals(146, store.state.value.displayedTargetWeight)
+        assertEquals(172, store.state.value.weightLb)
+        store.apply(OnboardingIntent.SetTargetDisplay(amount = 147))
+        assertEquals(147, store.state.value.displayedTargetWeight)
+        store.apply(
+            OnboardingIntent.SetUnits(
+                weightUnit = "kg",
+                waterUnit = "ml",
+                heightUnit = "cm",
+            ),
+        )
+        assertEquals(67, store.state.value.displayedTargetWeight)
+        store.apply(
+            OnboardingIntent.SetUnits(
+                weightUnit = "lb",
+                waterUnit = "ml",
+                heightUnit = "cm",
+            ),
+        )
+        assertEquals(147, store.state.value.displayedTargetWeight)
+
+        store.apply(OnboardingIntent.Back)
+        assertEquals(OnboardingStep.MainGoal, store.state.value.step)
+        store.apply(OnboardingIntent.SetGoal(goal = "GainWeight"))
+        store.apply(OnboardingIntent.Next)
+        assertEquals(179, store.state.value.displayedTargetWeight)
+        store.apply(OnboardingIntent.Back)
+        store.apply(OnboardingIntent.SetGoal(goal = "LooseWeight"))
+        store.apply(OnboardingIntent.Next)
+        assertEquals(146, store.state.value.displayedTargetWeight)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.Pace, store.state.value.step)
+        assertEquals(1, store.state.value.paceWhole)
+        assertEquals(65, store.state.value.paceFraction)
+        assertEquals(1, store.state.value.paceMinWhole)
+        assertEquals(10, store.state.value.paceMinFraction)
+        assertEquals(3, store.state.value.paceMaxWhole)
+        assertEquals(31, store.state.value.paceMaxFraction)
+        store.apply(OnboardingIntent.Back)
+        assertEquals(OnboardingStep.TargetWeight, store.state.value.step)
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.Achievable, store.state.value.step)
+        assertEquals(26, store.state.value.deltaWeight)
+        assertEquals(3, store.state.value.reachMonth)
+        assertEquals(27, store.state.value.reachDay)
+        assertEquals(
+            calorieBudget(
+                sex = OnboardingSex.Male,
+                weightLb = 172,
+                heightCm = 175,
+                ageYears = 26,
+                goal = OnboardingGoal.LooseWeight,
+                targetWeightLb = 146,
+                weeks = 16,
+            ),
+            store.state.value.calorieBudget,
+        )
+        assertEquals(1895, store.state.value.calorieBudget)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.PartThree, store.state.value.step)
+        assertEquals(false, store.state.value.saved)
+        assertNull(repository.profile())
+
+        val maintain = newStore(
+            repository = repository,
+            opening = OnboardingStep.Body,
+        )
+        maintain.apply(OnboardingIntent.Next)
+        maintain.apply(OnboardingIntent.ShowGoals)
+        maintain.apply(OnboardingIntent.SetGoal(goal = "MaintainWeight"))
+        assertEquals(172, maintain.state.value.displayedTargetWeight)
+        maintain.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.PartThree, maintain.state.value.step)
+        assertEquals(0, maintain.state.value.calorieBudget)
+        assertNull(repository.profile())
+
+        val pager = newStore(MemoryOnboardingRepository())
+        pager.apply(OnboardingIntent.ShowGoals)
+        pager.apply(OnboardingIntent.Back)
+        pager.apply(OnboardingIntent.SetTargetDisplay(amount = 140))
+        pager.apply(OnboardingIntent.SetPaceHundredths(hundredths = 120))
+        assertEquals(OnboardingStep.Gender, pager.state.value.step)
         driver.close()
     }
 }

@@ -86,6 +86,11 @@ fun OnboardingScreen(
             }
             OnboardingStep.Body,
             OnboardingStep.PartTwo,
+            OnboardingStep.MainGoal,
+            OnboardingStep.TargetWeight,
+            OnboardingStep.Pace,
+            OnboardingStep.Achievable,
+            OnboardingStep.PartThree,
             OnboardingStep.Finished,
             -> Unit
         }

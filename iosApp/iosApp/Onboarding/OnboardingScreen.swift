@@ -150,6 +150,14 @@ struct OnboardingScreen: View {
             return "Next"
         case .finish(_):
             return "Finish"
+        case .setTargetDisplay(_):
+            return "SetTargetDisplay"
+        case .setPaceHundredths(_):
+            return "SetPaceHundredths"
+        case .showGoals(_):
+            return "ShowGoals"
+        case .back(_):
+            return "Back"
         }
     }
 

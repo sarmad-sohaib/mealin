@@ -2,6 +2,7 @@ import SwiftUI
 import SharedLogic
 
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
+// Goal: docs/decisions/2026-12-07-goal-pages-stay-on-the-onboarding-store.md
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The numbers and unit codes are already on OnboardingState. This screen does not convert them.
 
@@ -47,6 +48,13 @@ struct ProfileScreen: View {
                     showBody = true
                 }
             }
+            .task(id: state.step.name) {
+                guard state.step.name == "PartTwo" else { return }
+                try? await Task.sleep(nanoseconds: profilePartBeatNanoseconds)
+                if !Task.isCancelled {
+                    send(OnboardingIntentShowGoals())
+                }
+            }
     }
 
     @ViewBuilder
@@ -58,6 +66,17 @@ struct ProfileScreen: View {
                 labelIdentifier: "profilePart",
                 titleIdentifier: "profilePartTitle",
             )
+        } else if state.step.name == "PartThree" {
+            partHeading(
+                label: String(localized: "goal_part"),
+                title: String(localized: "goal_part_title"),
+                labelIdentifier: "goalPart",
+                titleIdentifier: "goalPartTitle",
+            )
+        } else if goalStep(state.step.name) {
+            GoalScreen(state: state) { intent in
+                send(intent)
+            }
         } else if !showBody {
             partHeading(
                 label: String(localized: "start_part"),
@@ -410,6 +429,10 @@ struct ProfileScreen: View {
                 heightUnit: height,
             ),
         )
+    }
+
+    private func goalStep(_ name: String) -> Bool {
+        name == "MainGoal" || name == "TargetWeight" || name == "Pace" || name == "Achievable"
     }
 
     private func send(_ intent: OnboardingIntent) {
