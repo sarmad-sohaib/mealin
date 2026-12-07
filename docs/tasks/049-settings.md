@@ -23,7 +23,7 @@ Decisions:
   - `docs/product-plan.md`
 
 Outcome:
-Today opens settings. Settings opens personal info, language, weight settings, and water settings. A unit or language change shows on the next screen that uses it. Restart. The change remains. Android uses Material 3 Expressive. iOS uses SwiftUI with the same four destinations.
+Today opens settings. Settings opens personal info, language, height unit, weight unit, water settings, weight settings, and dark mode. A unit, language, or theme change shows on the next screen that uses it. Restart. The change remains. Android uses Material 3 Expressive in green. iOS 26 and later uses Liquid Glass. Earlier iOS uses solid green SwiftUI. The destinations match.
 
 Done when:
   - The failing journey is committed first.

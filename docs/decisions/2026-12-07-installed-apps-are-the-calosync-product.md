@@ -2,7 +2,7 @@
 
 ## Decision
 
-MealIn is the CaloSync rewrite. Android and iOS each open as one app the person can use from the first screen to the last. The app copies `catalog.db`, opens the user database, and keeps what the person logs. The screen order follows the live CaloSync path, recorded in `docs/calosync-onboarding.md`. A new install goes through the splash logo and intro. Language is not on that path. It stays in Settings. Start now walks one profile screen, the goal pages, activity, meals per day, meal quality, predicted weight, and the plan, then Today. Continue as a guest sets a calorie target and opens Today. The old five-page body pager and the trust step are not in that path. Home has Today, Activities, Add, Recipes, and Progress. Those screens open the same destinations CaloSync opens. Paywall, ads, and the notification-permission screen are not in the flow. One screen is visible at a time. The screens use the stores already in `:sharedLogic`. The UI is new: Material 3 Expressive on Android and SwiftUI on iOS, with the same steps in the same order. The old CaloSync layouts are not copied.
+MealIn is the CaloSync rewrite. Android and iOS each open as one app the person can use from the first screen to the last. The app copies `catalog.db`, opens the user database, and keeps what the person logs. The screen order follows the live CaloSync path, recorded in `docs/calosync-onboarding.md`. A new install goes through the splash logo and intro. Language is not on that path. It stays in Settings. Start now walks one profile screen, the goal pages, activity, meals per day, meal quality, predicted weight, and the plan, then Today. Continue as a guest sets a calorie target and opens Today. The old five-page body pager and the trust step are not in that path. Home has Today, Activities, Add, Recipes, and Progress. Those screens open the same destinations CaloSync opens. Paywall, ads, and the notification-permission screen are not in the flow. One screen is visible at a time. The screens use the stores already in `:sharedLogic`. The UI is new, and the color is green. Android is Material 3 Expressive. iOS 26 and later is SwiftUI Liquid Glass. Earlier iOS is solid green SwiftUI, without Liquid Glass. Motion is part of every screen. The same steps stay in the same order. The old CaloSync layouts are not copied.
 
 The food catalog from CaloSync is imported into the app. Search reads that database on the device. It does not call the network for a food name.
 
@@ -23,6 +23,7 @@ The task list built each rule and each screen on its own. The phone still opens 
 - `docs/decisions/2026-11-27-offline-catalog-and-logs.md`
 - `docs/PLAN.md` product list
 - The person, on 2026-12-07: a full CaloSync clone, new UI on Android and iOS, Remote Config and the other extras left out
+- The person, on 2026-12-07: green on both phones, Material 3 Expressive on Android, Liquid Glass on current iOS, solid green SwiftUI on older iOS, and smooth motion throughout
 - `docs/calosync-onboarding.md`, read from the shipping CalorieCounter screens on 2026-12-07
 
 ## Supersedes
