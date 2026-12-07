@@ -2,4 +2,30 @@
 <resources>
     <string name="onboarding_budget">%1$d</string>
     <string name="onboarding_next">Next</string>
+    <string name="profile_title">Set up your profile details</string>
+    <string name="profile_subtitle">We use this information to calculate basal metabolic rate</string>
+    <string name="profile_gender">Gender</string>
+    <string name="profile_age">Age</string>
+    <string name="profile_height">Height</string>
+    <string name="profile_weight">Weight</string>
+    <string name="profile_male">Male</string>
+    <string name="profile_female">Female</string>
+    <string name="profile_age_value">%1$d Years</string>
+    <string name="profile_height_cm">%1$d cm</string>
+    <string name="profile_height_ft">%1$d ft %2$d in</string>
+    <string name="profile_weight_lb">%1$d lb</string>
+    <string name="profile_weight_kg">%1$d kg</string>
+    <string name="profile_gender_title">How do you identify?</string>
+    <string name="profile_age_title">How old are you?</string>
+    <string name="profile_height_title">Height</string>
+    <string name="profile_weight_title">Set Weight</string>
+    <string name="profile_unit_cm">cm</string>
+    <string name="profile_unit_ft">ft</string>
+    <string name="profile_unit_lb">lb</string>
+    <string name="profile_unit_kg">kg</string>
+    <string name="profile_done">Done</string>
+    <string name="profile_plus">Plus</string>
+    <string name="profile_minus">Minus</string>
+    <string name="profile_part">PART 2</string>
+    <string name="profile_part_title">GOAL &amp; FOCUS</string>
 </resources>

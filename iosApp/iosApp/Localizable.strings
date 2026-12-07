@@ -138,3 +138,32 @@
 "start_gaining" = "%d Kcal/day goal is commonly used for gaining weight";
 "start_today" = "Today";
 
+/* Profile. docs/decisions/2026-12-07-profile-is-one-onboarding-step.md */
+
+"profile_title" = "Set up your profile details";
+"profile_subtitle" = "We use this information to calculate basal metabolic rate";
+"profile_gender" = "Gender";
+"profile_age" = "Age";
+"profile_height" = "Height";
+"profile_weight" = "Weight";
+"profile_male" = "Male";
+"profile_female" = "Female";
+"profile_age_value" = "%d Years";
+"profile_height_cm" = "%d cm";
+"profile_height_ft" = "%d ft %d in";
+"profile_weight_lb" = "%d lb";
+"profile_weight_kg" = "%d kg";
+"profile_gender_title" = "How do you identify?";
+"profile_age_title" = "How old are you?";
+"profile_height_title" = "Height";
+"profile_weight_title" = "Set Weight";
+"profile_unit_cm" = "cm";
+"profile_unit_ft" = "ft";
+"profile_unit_lb" = "lb";
+"profile_unit_kg" = "kg";
+"profile_done" = "Done";
+"profile_plus" = "Plus";
+"profile_minus" = "Minus";
+"profile_part" = "PART 2";
+"profile_part_title" = "GOAL & FOCUS";
+

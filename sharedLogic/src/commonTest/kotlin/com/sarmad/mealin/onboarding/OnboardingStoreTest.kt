@@ -217,12 +217,134 @@ class OnboardingStoreTest {
         waterDriver.close()
         driver.close()
     }
+
+    @Test
+    fun profileOpensOnCaloSyncDefaultsAndSwapsUntouchedValues() = runTest {
+        val store = newStore(
+            repository = MemoryOnboardingRepository(),
+            opening = OnboardingStep.Body,
+        )
+        val opened = store.state.value
+        assertEquals(OnboardingStep.Body, opened.step)
+        assertEquals("MALE", opened.gender)
+        assertEquals(26, opened.ageYears)
+        assertEquals(175, opened.heightCm)
+        assertEquals(5, opened.heightFeet)
+        assertEquals(9, opened.heightInches)
+        assertEquals(172, opened.weightLb)
+        assertEquals(78, opened.displayedWeightKg)
+        assertEquals("cm", opened.heightUnit)
+        assertEquals("lb", opened.weightUnit)
+        assertEquals(12, opened.minimumAge)
+        assertEquals(100, opened.maximumAge)
+        assertEquals(false, opened.saved)
+
+        store.apply(OnboardingIntent.SetGender(gender = "FEMALE"))
+        assertEquals("FEMALE", store.state.value.gender)
+        assertEquals(162, store.state.value.heightCm)
+        assertEquals(5, store.state.value.heightFeet)
+        assertEquals(4, store.state.value.heightInches)
+        assertEquals(139, store.state.value.weightLb)
+        assertEquals(63, store.state.value.displayedWeightKg)
+
+        store.apply(OnboardingIntent.SetGender(gender = "MALE"))
+        assertEquals(175, store.state.value.heightCm)
+        assertEquals(172, store.state.value.weightLb)
+
+        store.apply(OnboardingIntent.SetHeight(heightCm = 180))
+        store.apply(OnboardingIntent.SetWeightLb(weightLb = 200))
+        store.apply(OnboardingIntent.SetGender(gender = "FEMALE"))
+        assertEquals(180, store.state.value.heightCm)
+        assertEquals(200, store.state.value.weightLb)
+        assertEquals("FEMALE", store.state.value.gender)
+    }
+
+    @Test
+    fun profilePickersClampAndKilogramsStayPounds() = runTest {
+        val store = newStore(
+            repository = MemoryOnboardingRepository(),
+            opening = OnboardingStep.Body,
+        )
+        store.apply(OnboardingIntent.SetAge(ageYears = 4))
+        assertEquals(12, store.state.value.ageYears)
+        store.apply(OnboardingIntent.SetAge(ageYears = 400))
+        assertEquals(100, store.state.value.ageYears)
+        store.apply(OnboardingIntent.SetAge(ageYears = 40))
+        assertEquals(40, store.state.value.ageYears)
+
+        store.apply(OnboardingIntent.SetHeight(heightCm = 10))
+        assertEquals(120, store.state.value.heightCm)
+        store.apply(OnboardingIntent.SetHeight(heightCm = 900))
+        assertEquals(250, store.state.value.heightCm)
+
+        store.apply(OnboardingIntent.SetWeightLb(weightLb = 1))
+        assertEquals(30, store.state.value.weightLb)
+        assertEquals("lb", store.state.value.weightUnit)
+        store.apply(OnboardingIntent.SetWeightLb(weightLb = 900))
+        assertEquals(600, store.state.value.weightLb)
+
+        store.apply(OnboardingIntent.SetWeightKg(weightKg = 70f))
+        assertEquals(154, store.state.value.weightLb)
+        assertEquals(70, store.state.value.displayedWeightKg)
+        assertEquals("kg", store.state.value.weightUnit)
+
+        val choices = profileHeightChoices()
+        assertEquals(3, choices.first().feet)
+        assertEquals(11, choices.first().inches)
+        assertEquals(8, choices.last().feet)
+        assertEquals(2, choices.last().inches)
+        assertTrue(choices.none { choice -> choice.feet == 3 && choice.inches == 10 })
+        assertTrue(choices.none { choice -> choice.feet == 8 && choice.inches == 3 })
+        assertEquals(176, steppedProfileHeight(currentCm = 175, heightUnit = "cm", delta = 1))
+        val nextFeet = choices.first { choice -> choice.heightCm > 175 }
+        assertEquals(
+            nextFeet.heightCm,
+            steppedProfileHeight(currentCm = 175, heightUnit = "ft", delta = 1),
+        )
+
+        val pager = newStore(MemoryOnboardingRepository())
+        pager.apply(OnboardingIntent.SetHeight(heightCm = 10))
+        pager.apply(OnboardingIntent.SetAge(ageYears = 4))
+        assertEquals(10, pager.state.value.heightCm)
+        assertEquals(4, pager.state.value.ageYears)
+        assertEquals(OnboardingStep.Gender, pager.state.value.step)
+    }
+
+    @Test
+    fun profileNextKeepsAnswersOffTheDatabase() = runTest {
+        val driver = inMemorySqlDriver()
+        UserDatabase.Schema.create(driver)
+        val repository = SqlDelightOnboardingRepository(UserDatabase(driver))
+        val store = newStore(
+            repository = repository,
+            opening = OnboardingStep.Body,
+        )
+        store.apply(OnboardingIntent.SetGender(gender = "FEMALE"))
+        store.apply(OnboardingIntent.SetAge(ageYears = 40))
+        store.apply(OnboardingIntent.SetHeight(heightCm = 180))
+        store.apply(OnboardingIntent.SetWeightLb(weightLb = 150))
+        store.apply(OnboardingIntent.Next)
+
+        assertEquals(OnboardingStep.PartTwo, store.state.value.step)
+        assertEquals("FEMALE", store.state.value.gender)
+        assertEquals(40, store.state.value.ageYears)
+        assertEquals(180, store.state.value.heightCm)
+        assertEquals(150, store.state.value.weightLb)
+        assertEquals(false, store.state.value.saved)
+        assertNull(repository.profile())
+        driver.close()
+    }
 }
 
-private fun newStore(repository: OnboardingRepository): OnboardingStore {
+private fun newStore(
+    repository: OnboardingRepository,
+    opening: OnboardingStep = OnboardingStep.Gender,
+): OnboardingStore {
     return OnboardingStore(
         repository = repository,
         locale = AppLocale(languageTag = "en"),
+        clock = FixedClock(Instant.parse("2026-12-07T00:00:00Z")),
+        opening = opening,
     )
 }
 

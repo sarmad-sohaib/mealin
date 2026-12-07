@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.sarmad.mealin.db.InstalledDatabases
+import com.sarmad.mealin.onboarding.OnboardingStep
+import com.sarmad.mealin.onboarding.OnboardingStore
 import com.sarmad.mealin.onboarding.SqlDelightOnboardingRepository
 import com.sarmad.mealin.seam.AppLocale
 import java.util.Locale
@@ -27,14 +29,29 @@ fun StartRoute(databases: InstalledDatabases) {
             io = Dispatchers.IO,
         )
     }
+    val profileStore = remember(databases) {
+        OnboardingStore(
+            repository = SqlDelightOnboardingRepository(database = databases.user),
+            locale = AppLocale(languageTag = Locale.getDefault().toLanguageTag()),
+            clock = Clock.System,
+            opening = OnboardingStep.Body,
+        )
+    }
     val state by store.state.collectAsState()
+    val profileState by profileStore.state.collectAsState()
     val scope = rememberCoroutineScope()
     StartScreen(
         state = state,
+        profileState = profileState,
         reduceMotion = rememberReduceMotion(),
         onIntent = { intent ->
             scope.launch {
                 store.apply(intent)
+            }
+        },
+        onProfileIntent = { intent ->
+            scope.launch {
+                profileStore.apply(intent)
             }
         },
     )

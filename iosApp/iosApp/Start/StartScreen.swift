@@ -6,6 +6,7 @@ import SharedLogic
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
 // The number on screen is calorieTarget. This file does not add or clamp it.
+// Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 
 private let deepGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 private let brightGreen = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
@@ -13,12 +14,14 @@ private let splashBeatNanoseconds: UInt64 = 1_600_000_000
 
 struct StartScreen: View {
     private let store: StartStore
+    private let profileStore: OnboardingStore
     @State private var state: StartState
     @State private var splashBeatArmed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(store: StartStore) {
+    init(store: StartStore, profileStore: OnboardingStore) {
         self.store = store
+        self.profileStore = profileStore
         _state = State(initialValue: store.state.value)
     }
 
@@ -49,7 +52,7 @@ struct StartScreen: View {
         case "Intro":
             intro
         case "PartOne":
-            partOne
+            ProfileScreen(store: profileStore)
         case "Guest":
             guest
         default:
@@ -138,21 +141,6 @@ struct StartScreen: View {
             }
         }
         .padding(24)
-    }
-
-    private var partOne: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "start_part"))
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(brightGreen)
-                .accessibilityIdentifier("startPart")
-            Text(String(localized: "start_part_title"))
-                .font(.largeTitle.weight(.semibold))
-                .accessibilityIdentifier("startPartTitle")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(32)
-        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
     }
 
     private var guest: some View {
@@ -412,15 +400,17 @@ struct StartRoute: View {
     let databases: InstalledDatabases
     let io: Kotlinx_coroutines_coreCoroutineDispatcher
     @State private var store: StartStore
+    @State private var profileStore: OnboardingStore
 
     init(databases: InstalledDatabases, io: Kotlinx_coroutines_coreCoroutineDispatcher) {
         self.databases = databases
         self.io = io
         _store = State(initialValue: makeStartStore(databases: databases, io: io))
+        _profileStore = State(initialValue: makeProfileStore(databases: databases))
     }
 
     var body: some View {
-        StartScreen(store: store)
+        StartScreen(store: store, profileStore: profileStore)
     }
 }
 
@@ -434,5 +424,14 @@ private func makeStartStore(
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
         clock: SystemClockKt.systemClock(),
         io: io,
+    )
+}
+
+private func makeProfileStore(databases: InstalledDatabases) -> OnboardingStore {
+    OnboardingStore(
+        repository: SqlDelightOnboardingRepository(database: databases.user),
+        locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
+        clock: SystemClockKt.systemClock(),
+        opening: .body,
     )
 }

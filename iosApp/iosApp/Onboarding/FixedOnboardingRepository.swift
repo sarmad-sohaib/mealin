@@ -17,6 +17,8 @@ func makeOnboardingStore() -> OnboardingStore {
     OnboardingStore(
         repository: FixedOnboardingRepository(),
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
+        clock: SystemClockKt.systemClock(),
+        opening: .gender,
     )
 }
 
@@ -43,5 +45,19 @@ func fedOnboardingState(store: OnboardingStore, budget: Int32) -> OnboardingStat
         calorieBudget: budget,
         languageCode: current.languageCode,
         saved: current.saved,
+        gender: current.gender,
+        ageYears: current.ageYears,
+        weightLb: current.weightLb,
+        displayedWeightKg: current.displayedWeightKg,
+        heightFeet: current.heightFeet,
+        heightInches: current.heightInches,
+        heightUnit: current.heightUnit,
+        weightUnit: current.weightUnit,
+        minimumAge: current.minimumAge,
+        maximumAge: current.maximumAge,
+        heightCmMinimum: current.heightCmMinimum,
+        heightCmMaximum: current.heightCmMaximum,
+        weightMinimum: current.weightMinimum,
+        weightMaximum: current.weightMaximum,
     )
 }

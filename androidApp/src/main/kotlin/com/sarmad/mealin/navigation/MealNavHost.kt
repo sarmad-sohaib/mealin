@@ -183,6 +183,7 @@ private fun OnboardingRoute() {
             locale = AppLocale(
                 languageTag = Locale.getDefault().toLanguageTag(),
             ),
+            clock = Clock.System,
         )
     }
     val state by onboardingStore.state.collectAsState()
