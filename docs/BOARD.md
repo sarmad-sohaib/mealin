@@ -6,15 +6,14 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-None.
+- [037 Activity and the plan](037-plan.md) — Depends: 036
 
 ## In progress
 
-- [036 Goal](036-goal.md) — Depends: 035
+None.
 
 ## Blocked
 
-- [037 Activity and the plan](037-plan.md) — Depends: 036
 - [038 The five tabs](038-five-tabs.md) — Depends: 037
 - [039 Today](039-today.md) — Depends: 038
 - [040 Add food](040-add-food.md) — Depends: 039
@@ -75,4 +74,5 @@ None.
 - [033 Open the catalog and the user database](033-open-the-databases.md) — Depends: 032a, 032b
 - [034 First launch and return](034-first-launch.md) — Depends: 033
 - [035 Profile](035-body.md) — Depends: 034
+- [036 Goal](036-goal.md) — Depends: 035
 

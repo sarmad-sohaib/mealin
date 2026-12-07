@@ -1,6 +1,6 @@
 # 037 Activity and the plan
 
-Status: Blocked
+Status: Ready
 
 Depends: 036
 

@@ -1,6 +1,6 @@
 # 036 Goal
 
-Status: In progress
+Status: Done
 
 Depends: 035
 
