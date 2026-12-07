@@ -4,6 +4,8 @@ package com.sarmad.mealin.journey
 // The budget, the logged calories, and the recipe title are already on the store.
 // These tests do not recompute them.
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -11,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertEquals
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sarmad.mealin.MainActivity
@@ -18,6 +22,8 @@ import com.sarmad.mealin.R
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+
+private const val mediumBananaName = "Banana, Medium, 7\" - 7 7/8\" Long"
 
 @RunWith(AndroidJUnit4::class)
 class JourneysTest {
@@ -50,11 +56,32 @@ class JourneysTest {
     fun logsBananaFromWaterWhileRecipesStayOffline() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.onNodeWithText(context.getString(R.string.water_open_food)).performClick()
-        composeRule.onNodeWithTag("food-query").performTextInput("banana")
+        composeRule.onNodeWithTag("food-query").performTextInput("banana medium 7 8 long")
         composeRule.onNodeWithText(context.getString(R.string.food_search)).performClick()
-        composeRule.onNodeWithText("Banana").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 20_000) {
+            composeRule.onAllNodesWithText(mediumBananaName).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText(context.getString(R.string.food_log)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.food_kcal, 89f)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.food_kcal, 105f)).assertIsDisplayed()
+    }
+
+    @Test
+    fun loggedWaterIsStillThereAfterRestart() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val before = consumedLabel()
+        composeRule.onNodeWithText(context.getString(R.string.water_log)).performClick()
+        composeRule.waitForIdle()
+        val after = consumedLabel()
+        assertNotEquals(before, after)
+        composeRule.activityRule.scenario.recreate()
+        composeRule.waitForIdle()
+        assertEquals(after, consumedLabel())
+    }
+
+    private fun consumedLabel(): String {
+        val node = composeRule.onNodeWithTag("water-consumed").fetchSemanticsNode()
+        val text = node.config.getOrNull(SemanticsProperties.Text)
+        return text?.joinToString(separator = "") { annotated -> annotated.text }.orEmpty()
     }
 
     @Test
