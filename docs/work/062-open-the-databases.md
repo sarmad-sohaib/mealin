@@ -10,7 +10,7 @@ The journey searches `banana medium 7 8 long`. The first hit is `Banana, Medium,
 
 - `5469ff7` The product plan and task 033 set to In progress.
 - `bb3aff8` The failing journeys. No database opener in that commit.
-- The opener, the water and food wiring, and the scroll to Bookmarks.
+- `283bc21` The opener, the water and food wiring, and the scroll to Bookmarks.
 
 ## Checks
 
