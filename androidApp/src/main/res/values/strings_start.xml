@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_logo">MealIn</string>
+    <string name="start_welcome">Welcome!</string>
+    <string name="start_subtitle_lead">I am your personal coach.\nHere are some questions to tailor a </string>
+    <string name="start_personalized">personalized plan</string>
+    <string name="start_subtitle_tail"> for you.</string>
+    <string name="start_start_now">START NOW</string>
+    <string name="start_guest">Continue as a Guest</string>
+    <string name="start_part">PART 1</string>
+    <string name="start_part_title">KNOW YOUR BODY</string>
+    <string name="start_guest_title">What\'s your daily calories goal?</string>
+    <string name="start_guest_body">Set a daily calorie goal and try to reach it for better health</string>
+    <string name="start_low">Low</string>
+    <string name="start_medium">Medium</string>
+    <string name="start_high">High</string>
+    <string name="start_kcal_day">Kcal/day</string>
+    <string name="start_lets_go">Let\'s Go</string>
+    <string name="start_minus">Minus</string>
+    <string name="start_plus">Plus</string>
+    <string name="start_losing">%1$d Kcal/day goal is commonly used for losing weight</string>
+    <string name="start_maintaining">%1$d Kcal/day goal is commonly used for maintaining weight</string>
+    <string name="start_gaining">%1$d Kcal/day goal is commonly used for gaining weight</string>
+    <string name="start_today">Today</string>
+</resources>

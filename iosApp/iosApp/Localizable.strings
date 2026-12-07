@@ -111,3 +111,30 @@
 "camera_analyze" = "Analyze";
 "camera_scan" = "Scan";
 "camera_food_name" = "%@";
+
+/* First launch. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
+/* docs/decisions/2026-12-07-first-launch-is-a-start-store.md */
+
+"start_logo" = "MealIn";
+"start_welcome" = "Welcome!";
+"start_subtitle_lead" = "I am your personal coach.\nHere are some questions to tailor a ";
+"start_personalized" = "personalized plan";
+"start_subtitle_tail" = " for you.";
+"start_start_now" = "START NOW";
+"start_guest" = "Continue as a Guest";
+"start_part" = "PART 1";
+"start_part_title" = "KNOW YOUR BODY";
+"start_guest_title" = "What's your daily calories goal?";
+"start_guest_body" = "Set a daily calorie goal and try to reach it for better health";
+"start_low" = "Low";
+"start_medium" = "Medium";
+"start_high" = "High";
+"start_kcal_day" = "Kcal/day";
+"start_lets_go" = "Let's Go";
+"start_minus" = "Minus";
+"start_plus" = "Plus";
+"start_losing" = "%d Kcal/day goal is commonly used for losing weight";
+"start_maintaining" = "%d Kcal/day goal is commonly used for maintaining weight";
+"start_gaining" = "%d Kcal/day goal is commonly used for gaining weight";
+"start_today" = "Today";
+

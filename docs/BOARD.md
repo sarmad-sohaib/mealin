@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [034 First launch and return](034-first-launch.md) — Depends: 033
+None.
 
 ## In progress
 
-None.
+- [034 First launch and return](034-first-launch.md) — Depends: 033
 
 ## Blocked
 
