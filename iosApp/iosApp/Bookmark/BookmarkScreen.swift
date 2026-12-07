@@ -69,6 +69,20 @@ struct BookmarkScreen: View {
                 boxedLine("bookmarkDifficulty", String(localized: "bookmark_difficulty"), row?.difficulty)
                 longLine("bookmarkCreatedAt", String(localized: "bookmark_created"), row.map(\.createdAt))
                 longLine("bookmarkUpdatedAt", String(localized: "bookmark_updated"), row.map(\.updatedAt))
+                if row == nil {
+                    Button {
+                        let intent = BookmarkIntentBookmark(id: 42, title: "Listed oats")
+                        recordedIntent = recorded(intent)
+                        Task {
+                            await send(intent)
+                        }
+                    } label: {
+                        Text("Listed oats")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("bookmarkOpen")
+                }
                 Button {
                     guard let opened = state.opened else {
                         return

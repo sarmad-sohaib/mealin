@@ -11,7 +11,10 @@ private let bookmarkInstant: Int64 = 1_796_558_400_000
 func makeBookmarkStore() -> BookmarkStore {
     BookmarkStore(
         bookmarks: FixedBookmarkRepository(),
-        recipes: makeRecipeStore(),
+        recipes: RecipeStore(
+            baseUrl: "https://example.test",
+            http: MealHttpClientKt.mealHttpClient(engine: IosEngineKt.localRecipeEngine()),
+        ),
         clock: SystemClockKt.systemClock(),
     )
 }

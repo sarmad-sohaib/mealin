@@ -7,7 +7,10 @@ import SharedLogic
 
 final class FixedFoodSearchRepository: NSObject, FoodSearchRepository {
     func search(query: String, offset: Int32, limit: Int32) -> [FoodSearchHit] {
-        [fixtureFoodHit()]
+        guard query.lowercased().contains("banana") else {
+            return []
+        }
+        return [fixtureFoodHit()]
     }
 }
 

@@ -40,8 +40,11 @@ final class JourneysTest: XCTestCase {
         open.tap()
 
         let title = app.staticTexts["bookmarkTitle"]
-        XCTAssertTrue(title.waitForExistence(timeout: 10))
-        XCTAssertEqual(title.label, "Listed oats")
+        let stub = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "Listed oats"),
+            object: title,
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [stub], timeout: 5), .completed)
         let detail = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label == %@", "Oat bowl"),
             object: title,
