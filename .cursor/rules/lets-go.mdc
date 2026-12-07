@@ -1,16 +1,14 @@
 ---
-description: MealIn session loop. Let's go runs a chunk of board tasks, or reviews the open pull requests.
+description: MealIn product loop. The board shows Done, In progress, and Ready. One Ready task at a time.
 alwaysApply: true
 ---
 
-# Let's go
+# Product work
 
-When the user says "let's go", follow `docs/WORKFLOW.md`.
+Do not run a chunk of tasks.
 
-If pull requests are open and this chat did not open them, review that set. One subagent per pull request. Merge in task-number order. Do not implement.
+When the user asks to build or continue, follow `docs/WORKFLOW.md`. Take the one lowest-numbered Ready task. If a pull request is open and this chat did not open it, review that pull request and do not implement.
 
-If none are waiting, take every Ready task that can run together: Owns do not overlap, and at most one Lane C task. One subagent per task. A lone Ready task, a spike, or the catalog export is a single task. Do not continue into tasks that are still Blocked.
+If the user says "let's go", ask whether they want that next Ready task. Wait. Do not start a chunk.
 
-Do only what each task's Done when list requires. Use the smallest change. Ask the user for a missing fact or credential and wait. Do not invent it.
-
-Each task gets its own branch and pull request. The failing test is committed first. Do not open the pull request until every line in `docs/REVIEW.md` passes. Put the checklist and the evidence in the pull request body. Do not review your own pull request. Do not upload to Firebase App Distribution or TestFlight. Screen and journey tests run on an emulator, the iOS Simulator, or a USB phone.
+A task stays In progress until its pull request is merged to `master`. The author does not merge it and does not mark it Done. Do not open the pull request until the task's tests are green. Do not upload to Firebase App Distribution or TestFlight. Screen and journey tests run on an emulator, the iOS Simulator, or a USB phone.

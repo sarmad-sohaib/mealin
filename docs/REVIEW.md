@@ -1,6 +1,6 @@
 # Review
 
-A different session from the one that implemented the task reviews the diff. The reviewer reads the task file, the decision files it names, and `docs/PLAN.md`. The reviewer does not expand the task.
+A different session from the one that implemented the task reviews the diff. The reviewer reads the task file, the decision files it names, and `docs/product-plan.md`. The reviewer does not expand the task.
 
 ## Checklist
 
