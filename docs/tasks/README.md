@@ -2,15 +2,13 @@
 
 Read `AGENTS.md`, `docs/PLAN.md`, `docs/REVIEW.md`, and `docs/WORKFLOW.md` first. Then open `docs/BOARD.md`.
 
-"Let's go" means `docs/WORKFLOW.md`. Do only the Done when list. Do not invent facts or credentials.
+The product plan is `docs/product-plan.md`. When the user asks to build or continue, follow `docs/WORKFLOW.md`. Do only the Done when list. Do not invent facts or credentials.
 
 ## Pick
 
-Take the lowest-numbered task whose Status is Ready, whose Depends are all Done, and whose Owns paths do not overlap a task that is In progress.
+Take the lowest-numbered task whose Status is Ready, whose Depends are all Done. Take one task. Do not take a second.
 
 `023` sorts before `023a`. Compare the number, then the letter suffix. `003` is lower than `004`. `023a` is lower than `023b`.
-
-"Let's go" selects a chunk, as `docs/WORKFLOW.md` describes. A subagent gets one task file and does not take a second. The coordinator does not edit that subagent's Owns paths.
 
 A different session reviews the open pull requests, using `docs/REVIEW.md`. The reviewer does not implement the next task.
 
@@ -32,10 +30,10 @@ A different session reviews the open pull requests, using `docs/REVIEW.md`. The 
 
 ## Status
 
-- Ready. Every dependency is Done, and Owns does not overlap an In progress task.
-- In progress. A session is doing the task.
+- Ready. Not started. Every dependency is Done.
+- In progress. Started, and not merged to `master`. A branch or an open pull request stays In progress until that merge.
 - Blocked. A dependency is not Done.
-- Done. The Done when list is true and review passed.
+- Done. Merged to `master`, and the Done when list was true.
 
 When a task becomes Done, the session that finished it checks tasks that list it in Depends. If every dependency of such a task is Done, and Owns does not overlap an In progress task, that session sets it to Ready and regenerates the board. It does not start the newly Ready task.
 

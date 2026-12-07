@@ -1,6 +1,8 @@
 # MealIn plan
 
-MealIn is a portfolio rewrite of CalorieCounter. CalorieCounter keeps shipping. This repo shows one engineer re-platforming the product without transcribing its modules.
+The product plan is `docs/product-plan.md`. This file is the research record of CaloSync (the CalorieCounter repo). It is not the list of remaining work.
+
+MealIn is the CaloSync app for Android and iOS. CalorieCounter keeps shipping until MealIn replaces it. The old research below describes that app.
 
 CalorieCounter is XML, fragments, Hilt, Room, and Parcelize. `:domain` is an Android library. `:data` is Room, DataStore, Firebase, and the Android Ktor engine. `:common` is five files and has no tests. The UI is on the order of 60 fragments. The one real domain test is `WeighInUseCaseTest`. Ads, Health Connect, paywalls, and Remote Config are a large part of that app. They are not part of this one.
 

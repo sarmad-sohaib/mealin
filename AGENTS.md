@@ -4,9 +4,9 @@ MealIn is a Kotlin Multiplatform app. The package is `com.sarmad.mealin`.
 
 Shared rules live in `:sharedLogic`. iOS UI is SwiftUI in `iosApp` and calls SharedLogic. Android Compose currently lives in `:sharedUI`. Task 003 moves it into `androidApp` and deletes `:sharedUI`, under `docs/decisions/2026-11-27-compose-lives-in-android-app.md`. No other task moves or deletes a module.
 
-The execution plan is `docs/PLAN.md`. Pick the next task from `docs/tasks/README.md` and `docs/BOARD.md`.
+The product plan is `docs/product-plan.md`. `docs/PLAN.md` is the research record. Pick the next task from `docs/tasks/README.md` and `docs/BOARD.md`.
 
-When the user says "let's go", follow `docs/WORKFLOW.md`. If pull requests are waiting, review that set. Otherwise take the Ready tasks that can run together, one subagent each, or one task when a chunk is not useful. Ask the user for anything only they can supply, and wait. Do not invent it. Do not open a pull request until every line in `docs/REVIEW.md` passes, and put that checklist with the evidence in the pull request body. Do not upload to Firebase App Distribution or TestFlight. UI and integration tests run in the repo on an emulator, the iOS Simulator, or a USB phone.
+When the user asks to build or continue, follow `docs/WORKFLOW.md`. Take the one lowest-numbered Ready task. If a pull request is open and this chat did not open it, review that set and do not implement. The words "let's go" do not start a chunk. Ask whether they want the next Ready task, and wait. Ask the user for anything only they can supply, and wait. Do not invent it. Do not open a pull request until every line in `docs/REVIEW.md` passes and the task's tests are green. Put that checklist with the evidence in the pull request body. A task stays In progress until its pull request is merged. Do not upload to Firebase App Distribution or TestFlight. UI and integration tests run in the repo on an emulator, the iOS Simulator, or a USB phone.
 
 Read `docs/decisions/INDEX.md` before changing the architecture. The decision file is the record.
 

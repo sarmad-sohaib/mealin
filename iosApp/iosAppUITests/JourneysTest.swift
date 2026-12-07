@@ -24,11 +24,31 @@ final class JourneysTest: XCTestCase {
         let query = app.textFields["foodQuery"]
         XCTAssertTrue(query.waitForExistence(timeout: 10))
         query.tap()
-        query.typeText("banana")
+        query.typeText("banana medium 7 8 long")
         app.buttons["foodSearch"].tap()
-        XCTAssertEqual(app.staticTexts["foodName"].label, "Banana")
+        let name = app.staticTexts.matching(identifier: "foodName").firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 20))
+        XCTAssertEqual(name.label, "Banana, Medium, 7\" - 7 7/8\" Long")
         app.buttons["foodLog"].tap()
-        XCTAssertEqual(app.staticTexts["foodCalories"].label, "89 kcal")
+        let calories = app.staticTexts["foodCalories"]
+        XCTAssertTrue(calories.waitForExistence(timeout: 10))
+        XCTAssertEqual(calories.label, "105 kcal")
+    }
+
+    func testLoggedWaterIsStillThereAfterRelaunch() {
+        let app = launch()
+        let consumed = app.staticTexts["waterConsumed"]
+        let before = consumed.label
+        app.buttons["waterLog"].tap()
+        let changed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label != %@", before),
+            object: consumed,
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 10), .completed)
+        let saved = consumed.label
+        app.terminate()
+        let reopened = launch()
+        XCTAssertEqual(reopened.staticTexts["waterConsumed"].label, saved)
     }
 
     func testBookmarkStubAppearsBeforeTheDetail() {

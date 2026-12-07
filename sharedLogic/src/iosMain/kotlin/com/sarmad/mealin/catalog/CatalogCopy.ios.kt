@@ -44,6 +44,8 @@ private const val sqliteRow = 100
 private const val sqliteDone = 101
 private const val sqliteNull = 5
 private const val sqliteOpenReadonly = 1
+private const val sqliteOpenReadWrite = 2
+private const val sqliteOpenCreate = 4
 
 private val sqliteTransient = (-1L).toCPointer<CFunction<(COpaquePointer?) -> Unit>>()
 
@@ -203,10 +205,16 @@ private class IosSqliteConnection private constructor(
     }
 
     companion object {
-        fun open(path: String): IosSqliteConnection {
+        fun open(path: String): IosSqliteConnection = open(path, sqliteOpenReadonly)
+
+        fun openWritable(path: String): IosSqliteConnection {
+            return open(path, sqliteOpenReadWrite or sqliteOpenCreate)
+        }
+
+        private fun open(path: String, flags: Int): IosSqliteConnection {
             val database = memScoped {
                 val out = alloc<COpaquePointerVar>()
-                val code = sqliteApi.open(path.cstr.ptr, out.ptr, sqliteOpenReadonly, null)
+                val code = sqliteApi.open(path.cstr.ptr, out.ptr, flags, null)
                 val opened = out.value
                 check(code == sqliteOk && opened != null) {
                     if (opened != null) {
@@ -222,6 +230,14 @@ private class IosSqliteConnection private constructor(
             return IosSqliteConnection(database)
         }
     }
+}
+
+internal fun openWritableSqlite(path: String): CatalogConnection {
+    val connection = IosSqliteConnection.openWritable(path)
+    connection.prepare("PRAGMA foreign_keys = ON").use { statement ->
+        statement.step()
+    }
+    return connection
 }
 
 private class IosSqliteStatement(

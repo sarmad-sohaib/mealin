@@ -31,10 +31,17 @@ final class FixedMealLogRepository: NSObject, MealLogRepository {
     }
 }
 
-func makeFoodLogStore() -> FoodLogStore {
-    FoodLogStore(
-        search: FixedFoodSearchRepository(),
-        meals: FixedMealLogRepository(),
+func makeFoodLogStore(databases: InstalledDatabases) -> FoodLogStore {
+    if ProcessInfo.processInfo.arguments.contains("-FoodFixture") {
+        return FoodLogStore(
+            search: FixedFoodSearchRepository(),
+            meals: FixedMealLogRepository(),
+            clock: SystemClockKt.systemClock(),
+        )
+    }
+    return FoodLogStore(
+        search: SqlDelightFoodSearch(database: databases.catalog),
+        meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
         clock: SystemClockKt.systemClock(),
     )
 }
