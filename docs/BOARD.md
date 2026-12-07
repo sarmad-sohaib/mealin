@@ -7,11 +7,10 @@ Pick work from `docs/tasks/README.md`.
 ## Ready
 
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
-- [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
 
 ## In progress
 
-None.
+- [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
 
 ## Blocked
 
