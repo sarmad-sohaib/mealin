@@ -9,10 +9,13 @@ package com.sarmad.mealin.navigation
 // Camera: docs/decisions/2026-12-07-camera-screen-collects-a-shared-store.md
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.sarmad.mealin.bookmark.Bookmark
 import com.sarmad.mealin.bookmark.BookmarkRepository
 import com.sarmad.mealin.bookmark.BookmarkScreen
@@ -25,6 +28,14 @@ import com.sarmad.mealin.foodlog.FoodScreen
 import com.sarmad.mealin.foodlog.FoodSearchHit
 import com.sarmad.mealin.foodlog.FoodSearchRepository
 import com.sarmad.mealin.foodlog.LoggedFood
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import com.sarmad.mealin.foodlog.MealLogRepository
 import com.sarmad.mealin.home.DayBudget
 import com.sarmad.mealin.home.DayMeals
@@ -32,6 +43,7 @@ import com.sarmad.mealin.home.HomeDayStore
 import com.sarmad.mealin.home.HomeScreen
 import com.sarmad.mealin.home.LoggedDay
 import com.sarmad.mealin.home.ZeroDayBurn
+import com.sarmad.mealin.onboarding.OnboardingIntent
 import com.sarmad.mealin.onboarding.OnboardingRepository
 import com.sarmad.mealin.onboarding.OnboardingScreen
 import com.sarmad.mealin.onboarding.OnboardingStore
@@ -69,31 +81,32 @@ enum class MealRoute {
 fun MealNavHost(
     route: MealRoute = MealRoute.Water,
 ) {
-    if (route == MealRoute.Onboarding) {
+    var current by remember { mutableStateOf(route) }
+    if (current == MealRoute.Onboarding) {
         OnboardingRoute()
         return
     }
-    if (route == MealRoute.Food) {
+    if (current == MealRoute.Food) {
         FoodRoute()
         return
     }
-    if (route == MealRoute.Recipes) {
+    if (current == MealRoute.Recipes) {
         RecipesRoute()
         return
     }
-    if (route == MealRoute.Home) {
+    if (current == MealRoute.Home) {
         HomeRoute()
         return
     }
-    if (route == MealRoute.Settings) {
+    if (current == MealRoute.Settings) {
         SettingsRoute()
         return
     }
-    if (route == MealRoute.Bookmarks) {
+    if (current == MealRoute.Bookmarks) {
         BookmarksRoute()
         return
     }
-    if (route == MealRoute.Camera) {
+    if (current == MealRoute.Camera) {
         CameraRoute()
         return
     }
@@ -110,6 +123,14 @@ fun MealNavHost(
         onIntent = { intent ->
             scope.launch {
                 waterStore.apply(intent)
+            }
+        },
+        onOpen = { name ->
+            current = when (name) {
+                "onboarding" -> MealRoute.Onboarding
+                "food" -> MealRoute.Food
+                "bookmarks" -> MealRoute.Bookmarks
+                else -> current
             }
         },
     )
@@ -140,13 +161,16 @@ private fun OnboardingRoute() {
         )
     }
     val state by onboardingStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val intents = remember { Channel<OnboardingIntent>(capacity = Channel.UNLIMITED) }
+    LaunchedEffect(onboardingStore) {
+        for (intent in intents) {
+            onboardingStore.apply(intent)
+        }
+    }
     OnboardingScreen(
         state = state,
         onIntent = { intent ->
-            scope.launch {
-                onboardingStore.apply(intent)
-            }
+            intents.trySend(intent)
         },
     )
 }
@@ -155,8 +179,8 @@ private fun OnboardingRoute() {
 private fun FoodRoute() {
     val foodStore = remember {
         FoodLogStore(
-            search = ClosedFoodSearch(),
-            meals = ClosedMealLog(),
+            search = FixtureFoodSearch(),
+            meals = FixtureMealLog(),
             clock = Clock.System,
         )
     }
@@ -172,15 +196,40 @@ private fun FoodRoute() {
     )
 }
 
-private class ClosedFoodSearch : FoodSearchRepository {
+private const val oatDetailJson =
+    """{"status_code":true,"message":"listed","response":{"id":42,"title":"Oat bowl","category":"Breakfast","time":15,"procedures":["Boil","Stir"],"notes":["Serve warm"],"dietType":["Vegetarian"],"ingredients":["Oats","Milk"],"serving_size":"1 bowl","servings_per_recipe":"2","calories":320,"calories_from_fat":40,"total_fat":6,"saturated_fat":1,"cholesterol":5,"sodium":80,"total_carbohydrates":54,"dietary_fiber":8,"sugars":12,"protein":14,"vitamin_a":2,"vitamin_c":0,"calcium":110,"iron":3,"countries":["Pakistan"],"difficulty":1,"image_url":"https://example.test/oat.jpg"}}"""
+
+private fun localRecipeEngine() = MockEngine {
+    delay(400)
+    respond(
+        content = oatDetailJson,
+        status = HttpStatusCode.OK,
+        headers = headersOf(
+            HttpHeaders.ContentType,
+            ContentType.Application.Json.toString(),
+        ),
+    )
+}
+
+private class FixtureFoodSearch : FoodSearchRepository {
     override fun search(
         query: String,
         offset: Int,
         limit: Int,
-    ): List<FoodSearchHit> = emptyList()
+    ): List<FoodSearchHit> {
+        if (!query.contains("banana", ignoreCase = true)) {
+            return emptyList()
+        }
+        return listOf(
+            FoodSearchHit(
+                id = 2L,
+                name = "Banana",
+            ),
+        )
+    }
 }
 
-private class ClosedMealLog : MealLogRepository {
+private class FixtureMealLog : MealLogRepository {
     override fun logMeal(
         mealType: String,
         foodId: Long,
@@ -188,19 +237,47 @@ private class ClosedMealLog : MealLogRepository {
         quantity: Float,
         atEpochMillis: Long,
         date: Int,
-    ): LoggedFood = LoggedFood(
-        mealId = 0L,
-        foodLogId = 0L,
-        foodId = foodId,
-        servingId = servingId,
-        quantity = quantity,
-        calories = 0f,
-        protein = 0f,
-        fat = 0f,
-        carbohydrates = 0f,
-    )
+    ): LoggedFood {
+        return LoggedFood(
+            mealId = 1L,
+            foodLogId = 1L,
+            foodId = foodId,
+            servingId = servingId,
+            quantity = quantity,
+            calories = 89f,
+            protein = 1.09f,
+            fat = 0.33f,
+            carbohydrates = 22.84f,
+        )
+    }
 
     override fun loggedFood(foodLogId: Long): LoggedFood? = null
+}
+
+private class MemoryBookmarkRepository : BookmarkRepository {
+    private val rows = linkedMapOf<Int, Bookmark>()
+
+    override fun upsert(bookmark: Bookmark) {
+        rows[bookmark.id] = bookmark
+    }
+
+    override fun bookmark(id: Int): Bookmark? = rows[id]
+
+    override fun bookmarks(): List<Bookmark> {
+        return rows.values.filter { bookmark -> bookmark.isBookmarked }
+    }
+
+    override fun bookmarkedIds(): Set<Int> {
+        return rows.values.filter { bookmark -> bookmark.isBookmarked }.map { bookmark -> bookmark.id }.toSet()
+    }
+
+    override fun setBookmarked(
+        id: Int,
+        isBookmarked: Boolean,
+    ) {
+        val row = rows[id] ?: return
+        rows[id] = row.copy(isBookmarked = isBookmarked)
+    }
 }
 
 @Composable
@@ -288,10 +365,10 @@ private fun SettingsRoute() {
 private fun BookmarksRoute() {
     val bookmarkStore = remember {
         BookmarkStore(
-            bookmarks = ClosedBookmarkRepository(),
+            bookmarks = MemoryBookmarkRepository(),
             recipes = RecipeStore(
                 baseUrl = "https://example.test",
-                http = mealHttpClient(androidHttpEngine()),
+                http = mealHttpClient(localRecipeEngine()),
             ),
             clock = Clock.System,
         )
@@ -328,21 +405,6 @@ private fun CameraRoute() {
             }
         },
     )
-}
-
-private class ClosedBookmarkRepository : BookmarkRepository {
-    override fun upsert(bookmark: Bookmark) = Unit
-
-    override fun bookmark(id: Int): Bookmark? = null
-
-    override fun bookmarks(): List<Bookmark> = emptyList()
-
-    override fun bookmarkedIds(): Set<Int> = emptySet()
-
-    override fun setBookmarked(
-        id: Int,
-        isBookmarked: Boolean,
-    ) = Unit
 }
 
 private class ClosedSettingsRepository : SettingsRepository {

@@ -35,7 +35,23 @@ fun BookmarkScreen(
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val opened = state.opened ?: return@Column
+        val opened = state.opened
+        if (opened == null) {
+            Button(
+                onClick = {
+                    onIntent(
+                        BookmarkIntent.Bookmark(
+                            id = 42,
+                            title = "Listed oats",
+                        ),
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.bookmark_open))
+            }
+            return@Column
+        }
         val title = opened.title
         if (title != null) {
             Text(text = stringResource(R.string.bookmark_title, title))
