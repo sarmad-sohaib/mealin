@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
@@ -40,7 +41,10 @@ fun WaterScreen(
             text = stringResource(R.string.water_title),
             style = MaterialTheme.typography.headlineMedium,
         )
-        Text(text = stringResource(R.string.water_consumed, state.consumedMillilitres))
+        Text(
+            text = stringResource(R.string.water_consumed, state.consumedMillilitres),
+            modifier = Modifier.testTag("water-consumed"),
+        )
         Text(text = stringResource(R.string.water_goal, state.goalMillilitres))
         Text(text = stringResource(R.string.water_remaining, state.remainingMillilitres))
         state.containers.forEach { container ->

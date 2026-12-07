@@ -13,6 +13,10 @@ private const val writingFileName = "catalog.db.writing"
 
 internal var hostCatalogOpener: ((String) -> CatalogConnection)? = null
 
+internal fun openWritableSqlite(path: String): CatalogConnection {
+    return AndroidSdkCatalogConnection.openWritable(path)
+}
+
 actual fun openReadOnlyCatalog(storageDirectory: String): InstalledCatalog {
     val root = File(storageDirectory)
     check(root.isDirectory || root.mkdirs()) { "Could not create $storageDirectory" }
@@ -96,6 +100,16 @@ private class AndroidSdkCatalogConnection private constructor(
                 null,
                 SQLiteDatabase.OPEN_READONLY,
             )
+            return AndroidSdkCatalogConnection(database)
+        }
+
+        fun openWritable(path: String): AndroidSdkCatalogConnection {
+            val parent = File(path).parentFile
+            if (parent != null && !parent.isDirectory) {
+                check(parent.mkdirs()) { "Could not create ${parent.path}" }
+            }
+            val database = SQLiteDatabase.openOrCreateDatabase(path, null)
+            database.execSQL("PRAGMA foreign_keys = ON")
             return AndroidSdkCatalogConnection(database)
         }
     }
@@ -199,7 +213,8 @@ private class AndroidSdkCatalogStatement(
 
 private fun isQuery(sql: String): Boolean {
     val start = sql.trimStart().lowercase()
-    return start.startsWith("select") ||
-        start.startsWith("with") ||
-        start.startsWith("pragma")
+    if (start.startsWith("pragma")) {
+        return !start.contains("=")
+    }
+    return start.startsWith("select") || start.startsWith("with")
 }

@@ -13,10 +13,12 @@ private enum MealRoute {
 
 struct MealNav: View {
     private let store: WaterStore
+    private let databases: InstalledDatabases
     @State private var opened: MealRoute?
 
-    init(store: WaterStore) {
+    init(store: WaterStore, databases: InstalledDatabases) {
         self.store = store
+        self.databases = databases
     }
 
     var body: some View {
@@ -24,7 +26,7 @@ struct MealNav: View {
         case .onboarding:
             OnboardingRoute()
         case .food:
-            FoodRoute()
+            FoodRoute(databases: databases)
         case .recipes:
             RecipeRoute()
         case .home:
@@ -102,7 +104,13 @@ private struct OnboardingRoute: View {
 }
 
 private struct FoodRoute: View {
-    @State private var store = makeFoodLogStore()
+    let databases: InstalledDatabases
+    @State private var store: FoodLogStore
+
+    init(databases: InstalledDatabases) {
+        self.databases = databases
+        _store = State(initialValue: makeFoodLogStore(databases: databases))
+    }
 
     var body: some View {
         NavigationStack {

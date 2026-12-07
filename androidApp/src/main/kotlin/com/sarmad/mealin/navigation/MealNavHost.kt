@@ -23,11 +23,11 @@ import com.sarmad.mealin.bookmark.BookmarkStore
 import com.sarmad.mealin.budget.OnboardingGoal
 import com.sarmad.mealin.camera.CameraScreen
 import com.sarmad.mealin.camera.CameraStore
+import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.FoodLogStore
 import com.sarmad.mealin.foodlog.FoodScreen
-import com.sarmad.mealin.foodlog.FoodSearchHit
-import com.sarmad.mealin.foodlog.FoodSearchRepository
-import com.sarmad.mealin.foodlog.LoggedFood
+import com.sarmad.mealin.foodlog.SqlDelightFoodSearch
+import com.sarmad.mealin.foodlog.SqlDelightMealLogRepository
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType
@@ -36,7 +36,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import com.sarmad.mealin.foodlog.MealLogRepository
 import com.sarmad.mealin.home.DayBudget
 import com.sarmad.mealin.home.DayMeals
 import com.sarmad.mealin.home.HomeDayStore
@@ -58,6 +57,7 @@ import com.sarmad.mealin.settings.SettingsProfile
 import com.sarmad.mealin.settings.SettingsRepository
 import com.sarmad.mealin.settings.SettingsScreen
 import com.sarmad.mealin.settings.SettingsStore
+import com.sarmad.mealin.water.SqlDelightWaterRepository
 import com.sarmad.mealin.water.WaterContainer
 import com.sarmad.mealin.water.WaterRepository
 import com.sarmad.mealin.water.WaterScreen
@@ -79,6 +79,7 @@ enum class MealRoute {
 
 @Composable
 fun MealNavHost(
+    databases: InstalledDatabases,
     route: MealRoute = MealRoute.Water,
 ) {
     var current by remember { mutableStateOf(route) }
@@ -87,7 +88,7 @@ fun MealNavHost(
         return
     }
     if (current == MealRoute.Food) {
-        FoodRoute()
+        FoodRoute(databases)
         return
     }
     if (current == MealRoute.Recipes) {
@@ -110,9 +111,12 @@ fun MealNavHost(
         CameraRoute()
         return
     }
-    val waterStore = remember {
+    val waterStore = remember(databases) {
         WaterStore(
-            repository = ClosedWaterRepository(),
+            repository = SqlDelightWaterRepository(
+                database = databases.water,
+                userDatabase = databases.user,
+            ),
             clock = Clock.System,
         )
     }
@@ -176,11 +180,14 @@ private fun OnboardingRoute() {
 }
 
 @Composable
-private fun FoodRoute() {
-    val foodStore = remember {
+private fun FoodRoute(databases: InstalledDatabases) {
+    val foodStore = remember(databases) {
         FoodLogStore(
-            search = FixtureFoodSearch(),
-            meals = FixtureMealLog(),
+            search = SqlDelightFoodSearch(databases.catalog),
+            meals = SqlDelightMealLogRepository(
+                catalog = databases.catalog,
+                user = databases.user,
+            ),
             clock = Clock.System,
         )
     }
@@ -209,49 +216,6 @@ private fun localRecipeEngine() = MockEngine {
             ContentType.Application.Json.toString(),
         ),
     )
-}
-
-private class FixtureFoodSearch : FoodSearchRepository {
-    override fun search(
-        query: String,
-        offset: Int,
-        limit: Int,
-    ): List<FoodSearchHit> {
-        if (!query.contains("banana", ignoreCase = true)) {
-            return emptyList()
-        }
-        return listOf(
-            FoodSearchHit(
-                id = 2L,
-                name = "Banana",
-            ),
-        )
-    }
-}
-
-private class FixtureMealLog : MealLogRepository {
-    override fun logMeal(
-        mealType: String,
-        foodId: Long,
-        servingId: Long,
-        quantity: Float,
-        atEpochMillis: Long,
-        date: Int,
-    ): LoggedFood {
-        return LoggedFood(
-            mealId = 1L,
-            foodLogId = 1L,
-            foodId = foodId,
-            servingId = servingId,
-            quantity = quantity,
-            calories = 89f,
-            protein = 1.09f,
-            fat = 0.33f,
-            carbohydrates = 22.84f,
-        )
-    }
-
-    override fun loggedFood(foodLogId: Long): LoggedFood? = null
 }
 
 private class MemoryBookmarkRepository : BookmarkRepository {

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertEquals
@@ -87,7 +88,9 @@ class JourneysTest {
     @Test
     fun bookmarkStubAppearsBeforeTheDetail() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.onNodeWithText(context.getString(R.string.water_open_bookmarks)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.water_open_bookmarks))
+            .performScrollTo()
+            .performClick()
         composeRule.onNodeWithText(context.getString(R.string.bookmark_open)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.bookmark_title, "Listed oats")).assertIsDisplayed()
         composeRule.waitUntil(timeoutMillis = 5_000) {
