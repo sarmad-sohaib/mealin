@@ -1,6 +1,6 @@
 # 036 Goal
 
-Status: Blocked
+Status: Ready
 
 Depends: 035
 
