@@ -4,10 +4,10 @@ package com.sarmad.mealin.start
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
 // The number on screen is calorieTarget. This file does not add or clamp it.
+// Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
@@ -42,10 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,9 +55,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import com.sarmad.mealin.onboarding.OnboardingIntent
+import com.sarmad.mealin.onboarding.OnboardingState
+import com.sarmad.mealin.onboarding.ProfileScreen
 
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
@@ -72,6 +67,8 @@ private const val splashBeatMillis = 1_600L
 fun StartScreen(
     state: StartState,
     onIntent: (StartIntent) -> Unit,
+    profileState: OnboardingState,
+    onProfileIntent: (OnboardingIntent) -> Unit,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -104,7 +101,11 @@ fun StartScreen(
             when (step) {
                 StartStep.Splash -> Splash(onIntent = onIntent)
                 StartStep.Intro -> Intro(onIntent = onIntent)
-                StartStep.PartOne -> PartOne(reduceMotion = reduceMotion)
+                StartStep.PartOne -> ProfileScreen(
+                    state = profileState,
+                    onIntent = onProfileIntent,
+                    reduceMotion = reduceMotion,
+                )
                 StartStep.Guest -> Guest(
                     state = state,
                     onIntent = onIntent,
@@ -135,9 +136,7 @@ private fun stepTransition(
 @Composable
 private fun Splash(onIntent: (StartIntent) -> Unit) {
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.Default) {
-            delay(splashBeatMillis)
-        }
+        delayAfterTheScreenIsUp(splashBeatMillis)
         onIntent(StartIntent.ContinueFromSplash)
     }
     Box(
@@ -215,44 +214,6 @@ private fun Intro(onIntent: (StartIntent) -> Unit) {
         ) {
             Text(text = stringResource(R.string.start_guest))
         }
-    }
-}
-
-@Composable
-private fun PartOne(reduceMotion: Boolean) {
-    val motion = MaterialTheme.motionScheme
-    var entered by remember { mutableStateOf(reduceMotion) }
-    LaunchedEffect(Unit) {
-        entered = true
-    }
-    val offset by animateDpAsState(
-        targetValue = if (entered) 0.dp else 40.dp,
-        animationSpec = if (reduceMotion) {
-            motion.fastEffectsSpec()
-        } else {
-            motion.slowSpatialSpec()
-        },
-        label = "part-one",
-    )
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .offset(y = offset)
-            .padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.start_part),
-            color = BrightGreen,
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.start_part_title),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
     }
 }
 

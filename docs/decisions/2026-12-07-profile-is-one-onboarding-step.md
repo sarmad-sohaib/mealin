@@ -2,7 +2,7 @@
 
 ## Decision
 
-After the Part 1 title, one screen shows gender, age, height, and current weight. `StartStore` stays on Part 1. `StartScreen` draws `ProfileScreen` while that step is showing. The title holds for 3.2 seconds, then the form replaces it. On Android that wait runs off the UI dispatcher, so a Compose test clock does not skip the title. iOS waits the same 3.2 seconds from the moment the title is on screen. Reduced motion still waits, and only the slide is shortened. Next is not on the title.
+After the Part 1 title, one screen shows gender, age, height, and current weight. `StartStore` stays on Part 1. `StartScreen` draws `ProfileScreen` while that step is showing. The title holds for 3.2 seconds, then the form replaces it. On Android that wait runs off the UI dispatcher, so a Compose test clock does not skip the title, and it starts once the main thread can draw the title. The splash uses that same wait, `delayAfterTheScreenIsUp`, in `androidApp/src/main/kotlin/com/sarmad/mealin/start/VisibleBeat.kt`. iOS waits the same 3.2 seconds from the moment the title is on screen. Reduced motion still waits, and only the slide is shortened. Next is not on the title.
 
 The answers live on `OnboardingStore`. The profile path constructs it with `opening` `Body`. The pager path keeps the default opening, `Gender`, and its Next still walks gender, age, height, weight, goal, activity, units, and weeks. `Body` and `PartTwo` are not in that list. The water journey still uses the pager screen. That screen gains empty branches for the two new steps and does not draw this form.
 

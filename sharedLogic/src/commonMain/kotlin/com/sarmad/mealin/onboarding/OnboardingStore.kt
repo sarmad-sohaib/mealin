@@ -3,14 +3,22 @@ package com.sarmad.mealin.onboarding
 // Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
 // Locale: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
 // Profile rows: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
+// Profile screen: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 
 import com.sarmad.mealin.budget.OnboardingGoal
 import com.sarmad.mealin.budget.OnboardingSex
 import com.sarmad.mealin.budget.calorieBudget
+import com.sarmad.mealin.nutrition.cmToFeetInch
+import com.sarmad.mealin.nutrition.feetInchToCm
+import com.sarmad.mealin.nutrition.kgToLbs
+import com.sarmad.mealin.nutrition.lbsToKg
 import com.sarmad.mealin.seam.AppLocale
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 enum class OnboardingStep {
     Gender,
@@ -22,6 +30,8 @@ enum class OnboardingStep {
     Units,
     Weeks,
     Finished,
+    Body,
+    PartTwo,
 }
 
 data class OnboardingState(
@@ -33,6 +43,26 @@ data class OnboardingState(
     val calorieBudget: Int,
     val languageCode: String,
     val saved: Boolean,
+    val gender: String = "",
+    val ageYears: Int = 0,
+    val weightLb: Int = 0,
+    val displayedWeightKg: Int = 0,
+    val heightFeet: Int = 0,
+    val heightInches: Int = 0,
+    val heightUnit: String = "",
+    val weightUnit: String = "",
+    val minimumAge: Int = 12,
+    val maximumAge: Int = 100,
+    val heightCmMinimum: Int = 120,
+    val heightCmMaximum: Int = 250,
+    val weightMinimum: Int = 30,
+    val weightMaximum: Int = 600,
+)
+
+data class ProfileHeightChoice(
+    val feet: Int,
+    val inches: Int,
+    val heightCm: Int,
 )
 
 sealed interface OnboardingIntent {
@@ -82,22 +112,27 @@ sealed interface OnboardingIntent {
 class OnboardingStore(
     private val repository: OnboardingRepository,
     private val locale: AppLocale,
+    private val clock: Clock,
+    private val opening: OnboardingStep = OnboardingStep.Gender,
 ) {
-    private var gender: String? = null
-    private var ageYears: Int? = null
-    private var heightCm: Int? = null
-    private var weightLb: Int? = null
+    private val profile = opening == OnboardingStep.Body
+    private var gender: String? = if (profile) maleGender else null
+    private var ageYears: Int? = if (profile) defaultAgeYears else null
+    private var heightCm: Int? = if (profile) defaultMaleHeightCm else null
+    private var weightLb: Int? = if (profile) defaultMaleWeightLb else null
     private var weightKg: Float? = null
     private var goal: String? = null
     private var activityLevel: String = unreadActivityLevel
-    private var weightUnit: String? = null
+    private var weightUnit: String? = if (profile) weightUnitLb else null
     private var waterUnit: String? = null
-    private var heightUnit: String? = null
+    private var heightUnit: String? = if (profile) heightUnitCm else null
     private var weeks: Int? = null
+    private var heightChosen: Boolean = false
+    private var weightChosen: Boolean = false
 
     private val stateFlow = MutableStateFlow(
         snapshot(
-            step = OnboardingStep.Gender,
+            step = if (profile) OnboardingStep.Body else OnboardingStep.Gender,
             saved = false,
         ),
     )
@@ -106,23 +141,58 @@ class OnboardingStore(
     suspend fun apply(intent: OnboardingIntent) {
         when (intent) {
             is OnboardingIntent.SetGender -> {
-                gender = intent.gender
+                val nextGender = intent.gender
+                if (profile && nextGender != null && nextGender != gender) {
+                    if (!heightChosen) {
+                        heightCm = defaultHeightCm(nextGender)
+                    }
+                    if (!weightChosen) {
+                        weightLb = defaultWeightLb(nextGender)
+                    }
+                }
+                gender = nextGender
                 publish()
             }
             is OnboardingIntent.SetAge -> {
-                ageYears = intent.ageYears
+                ageYears = if (profile) {
+                    intent.ageYears.coerceIn(minimumProfileAge, maximumProfileAge())
+                } else {
+                    intent.ageYears
+                }
                 publish()
             }
             is OnboardingIntent.SetHeight -> {
-                heightCm = intent.heightCm
+                heightCm = if (profile) {
+                    intent.heightCm.coerceIn(heightCmMinimum, heightCmMaximum)
+                } else {
+                    intent.heightCm
+                }
+                if (profile) {
+                    heightChosen = true
+                }
                 publish()
             }
             is OnboardingIntent.SetWeightLb -> {
-                weightLb = intent.weightLb
+                if (profile) {
+                    intent.weightLb?.let { amount ->
+                        weightLb = amount.coerceIn(weightMinimum, weightMaximum)
+                        weightChosen = true
+                        weightUnit = weightUnitLb
+                    }
+                } else {
+                    weightLb = intent.weightLb
+                }
                 publish()
             }
             is OnboardingIntent.SetWeightKg -> {
-                weightKg = intent.weightKg
+                if (profile) {
+                    val amount = intent.weightKg.toInt().coerceIn(weightMinimum, weightMaximum)
+                    weightLb = kgToLbs(amount)
+                    weightChosen = true
+                    weightUnit = weightUnitKg
+                } else {
+                    weightKg = intent.weightKg
+                }
                 publish()
             }
             is OnboardingIntent.SetGoal -> {
@@ -149,6 +219,10 @@ class OnboardingStore(
     }
 
     private fun advance() {
+        if (stateFlow.value.step == OnboardingStep.Body) {
+            publish(step = OnboardingStep.PartTwo)
+            return
+        }
         val index = onboardingSteps.indexOf(stateFlow.value.step)
         if (index < 0 || index == onboardingSteps.lastIndex) {
             return
@@ -211,16 +285,54 @@ class OnboardingStore(
         step: OnboardingStep,
         saved: Boolean,
     ): OnboardingState {
+        val height = heightCm
+        val weight = weightLb
+        val feetInches = height?.let { cmToFeetInch(it) }
         return OnboardingState(
             step = step,
-            heightCm = heightCm ?: 0,
+            heightCm = height ?: 0,
             activityLevel = activityLevel,
             waterTargetMillilitres = waterTargetMillilitres(weightKg),
             targetWeightLb = targetWeightLb(),
             calorieBudget = calorieBudgetOrZero(),
             languageCode = locale.languageTag,
             saved = saved,
+            gender = gender.orEmpty(),
+            ageYears = ageYears ?: 0,
+            weightLb = weight ?: 0,
+            displayedWeightKg = weight?.let { lbsToKg(it) } ?: 0,
+            heightFeet = feetInches?.first ?: 0,
+            heightInches = feetInches?.second ?: 0,
+            heightUnit = heightUnit.orEmpty(),
+            weightUnit = weightUnit.orEmpty(),
+            minimumAge = minimumProfileAge,
+            maximumAge = maximumProfileAge(),
+            heightCmMinimum = heightCmMinimum,
+            heightCmMaximum = heightCmMaximum,
+            weightMinimum = weightMinimum,
+            weightMaximum = weightMaximum,
         )
+    }
+
+    private fun maximumProfileAge(): Int {
+        val year = clock.now().toLocalDateTime(TimeZone.UTC).date.year
+        return year - oldestBirthYear
+    }
+
+    private fun defaultHeightCm(gender: String): Int {
+        return if (gender == femaleGender) {
+            defaultFemaleHeightCm
+        } else {
+            defaultMaleHeightCm
+        }
+    }
+
+    private fun defaultWeightLb(gender: String): Int {
+        return if (gender == femaleGender) {
+            defaultFemaleWeightLb
+        } else {
+            defaultMaleWeightLb
+        }
     }
 
     private fun waterTargetMillilitres(weight: Float?): Int {
@@ -353,6 +465,54 @@ private const val defaultFemaleHeightCm = 162
 private const val defaultMaleHeightCm = 175
 private const val defaultMaleWeightLb = 172
 private const val defaultFemaleWeightLb = 139
+private const val defaultAgeYears = 26
+private const val minimumProfileAge = 12
+private const val oldestBirthYear = 1926
+private const val heightCmMinimum = 120
+private const val heightCmMaximum = 250
+private const val weightMinimum = 30
+private const val weightMaximum = 600
+private const val heightUnitCm = "cm"
+private const val heightUnitFt = "ft"
+private const val weightUnitLb = "lb"
+private const val weightUnitKg = "kg"
 private const val weightStepKilograms = 2.0
 
 private val poundsPerKilogram = 1.0 / kgPerLb
+
+fun profileHeightChoices(): List<ProfileHeightChoice> {
+    val choices = mutableListOf<ProfileHeightChoice>()
+    for (feet in 3..8) {
+        for (inches in 0..11) {
+            val belowShortest = feet == 3 && inches < 11
+            val aboveTallest = feet == 8 && inches > 2
+            if (belowShortest || aboveTallest) {
+                continue
+            }
+            choices += ProfileHeightChoice(
+                feet = feet,
+                inches = inches,
+                heightCm = feetInchToCm(feet = feet, inches = inches),
+            )
+        }
+    }
+    return choices
+}
+
+fun steppedProfileHeight(
+    currentCm: Int,
+    heightUnit: String,
+    delta: Int,
+): Int {
+    if (heightUnit != heightUnitFt) {
+        return currentCm + delta
+    }
+    val choices = profileHeightChoices()
+    if (delta > 0) {
+        return choices.firstOrNull { choice -> choice.heightCm > currentCm }?.heightCm ?: currentCm
+    }
+    if (delta < 0) {
+        return choices.lastOrNull { choice -> choice.heightCm < currentCm }?.heightCm ?: currentCm
+    }
+    return currentCm
+}

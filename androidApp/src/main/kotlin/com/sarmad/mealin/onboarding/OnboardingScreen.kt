@@ -84,7 +84,10 @@ fun OnboardingScreen(
             OnboardingStep.Weeks -> StepButton("12") {
                 onIntent(OnboardingIntent.SetWeeks(weeks = 12))
             }
-            OnboardingStep.Finished -> Unit
+            OnboardingStep.Body,
+            OnboardingStep.PartTwo,
+            OnboardingStep.Finished,
+            -> Unit
         }
         Button(
             onClick = {
