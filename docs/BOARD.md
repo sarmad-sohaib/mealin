@@ -6,15 +6,14 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-None.
+- [034 First launch and return](034-first-launch.md) — Depends: 033
 
 ## In progress
 
-- [033 Open the catalog and the user database](033-open-the-databases.md) — Depends: 032a, 032b
+None.
 
 ## Blocked
 
-- [034 First launch and return](034-first-launch.md) — Depends: 033
 - [035 Profile](035-body.md) — Depends: 034
 - [036 Goal](036-goal.md) — Depends: 035
 - [037 Activity and the plan](037-plan.md) — Depends: 036
@@ -75,4 +74,5 @@ None.
 - [031b iOS settings](031b-ios-settings.md) — Depends: 004, 015, 016, 023b, 031
 - [032a Android journeys](032a-android-journeys.md) — Depends: 015, 018, 021, 029a
 - [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
+- [033 Open the catalog and the user database](033-open-the-databases.md) — Depends: 032a, 032b
 
