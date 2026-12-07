@@ -7,7 +7,9 @@ package com.sarmad.mealin.journey
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import android.content.Intent
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -20,17 +22,34 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sarmad.mealin.MainActivity
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.MealRouteExtra
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val mediumBananaName = "Banana, Medium, 7\" - 7 7/8\" Long"
 
+private fun resumedMainActivity(rule: ActivityScenarioRule<MainActivity>): MainActivity {
+    var activity: MainActivity? = null
+    rule.scenario.onActivity { activity = it }
+    return checkNotNull(activity)
+}
+
 @RunWith(AndroidJUnit4::class)
 class JourneysTest {
 
+    private val scenarioRule = ActivityScenarioRule<MainActivity>(
+        Intent(
+            InstrumentationRegistry.getInstrumentation().targetContext,
+            MainActivity::class.java,
+        ).putExtra(MealRouteExtra, "water"),
+    )
+
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>(
+        activityRule = scenarioRule,
+        activityProvider = { rule -> resumedMainActivity(rule) },
+    )
 
     @Test
     fun finishesOnboardingFromWater() {

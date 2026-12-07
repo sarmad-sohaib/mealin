@@ -257,6 +257,20 @@ private class IosSqliteStatement(
     }
 
     override fun bindText(index: Int, value: String) {
+        if (value.isEmpty()) {
+            memScoped {
+                checkCode(
+                    sqliteApi.bindText(
+                        statement,
+                        index,
+                        "".cstr.ptr,
+                        0,
+                        sqliteTransient,
+                    ),
+                )
+            }
+            return
+        }
         val bytes = value.encodeToByteArray()
         bytes.usePinned { pinned ->
             checkCode(
