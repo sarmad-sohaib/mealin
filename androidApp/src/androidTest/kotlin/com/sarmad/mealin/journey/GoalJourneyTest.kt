@@ -40,14 +40,16 @@ class GoalJourneyTest {
     fun loseWeightReachesPartThreeAndBackMovesOnePage() {
         openMainGoal()
         composeRule.onNodeWithTag("goal-next").assertDoesNotExist()
-        composeRule.onNodeWithTag("goal-lose-insight").assertTextEquals(
+        composeRule.onNodeWithTag("goal-lose-insight", useUnmergedTree = true).assertTextEquals(
             "At 26, your BMI is 25.5 (overweight). " +
                 "Great choice! Losing weight can improve your energy and reduce health risks.",
         )
         composeRule.onNodeWithText("Get in Shape").assertIsDisplayed()
         composeRule.onNodeWithTag("goal-lose").performClick()
+        waitForTagExists("goal-next")
         composeRule.onNodeWithTag("goal-next").performClick()
 
+        waitForTagExists("goal-target-title")
         composeRule.onNodeWithTag("goal-target-title").assertTextEquals("What is your target weight?")
         waitForTag(tag = "goal-target-value", value = "146")
         composeRule.onNodeWithTag("goal-current-weight").assertTextEquals("172")
@@ -60,31 +62,37 @@ class GoalJourneyTest {
         waitForTag(tag = "goal-target-value", value = "147")
         composeRule.onNodeWithTag("goal-next").performClick()
 
-        composeRule.onNodeWithText("How fast you want to reach your goal?").assertIsDisplayed()
+        waitForText("How fast you want to reach your goal?")
         composeRule.onNodeWithTag("goal-turtle").assertIsDisplayed()
         composeRule.onNodeWithTag("goal-rabbit").assertIsDisplayed()
         composeRule.onNodeWithTag("goal-pace-value").assertIsDisplayed()
         composeRule.onNodeWithTag("goal-back").performClick()
+        waitForTagExists("goal-target-title")
         composeRule.onNodeWithTag("goal-target-title").assertTextEquals("What is your target weight?")
         composeRule.onNodeWithText("How fast you want to reach your goal?").assertDoesNotExist()
         composeRule.onNodeWithTag("goal-back").performClick()
-        composeRule.onNodeWithText("What's your main goal?").assertIsDisplayed()
+        waitForText("What's your main goal?")
         composeRule.onNodeWithTag("goal-gain").performClick()
+        waitForTagExists("goal-next")
         composeRule.onNodeWithTag("goal-next").performClick()
         waitForTag(tag = "goal-target-value", value = "179")
         composeRule.onNodeWithTag("goal-back").performClick()
+        waitForText("What's your main goal?")
         composeRule.onNodeWithTag("goal-lose").performClick()
+        waitForTagExists("goal-next")
         composeRule.onNodeWithTag("goal-next").performClick()
         waitForTag(tag = "goal-target-value", value = "146")
         composeRule.onNodeWithTag("goal-next").performClick()
+        waitForText("How fast you want to reach your goal?")
         composeRule.onNodeWithTag("goal-next").performClick()
 
-        composeRule.onNodeWithText("It's totally achievable!").assertIsDisplayed()
+        waitForText("It's totally achievable!")
         composeRule.onNodeWithTag("goal-chart").assertIsDisplayed()
         composeRule.onNodeWithTag("goal-reach").assertTextEquals("Lose 26 lb by Mar 27")
         composeRule.onNodeWithTag("goal-budget").assertTextEquals("1895")
         composeRule.onNodeWithTag("goal-next").performClick()
 
+        waitForTagExists("goal-part")
         composeRule.onNodeWithTag("goal-part").assertTextEquals("PART 3")
         composeRule.onNodeWithTag("goal-part-title").assertTextEquals("FITNESS AND DIET")
         composeRule.onNodeWithText("It's totally achievable!").assertDoesNotExist()
@@ -96,7 +104,9 @@ class GoalJourneyTest {
     fun maintainSkipsTargetPaceAndChart() {
         openMainGoal()
         composeRule.onNodeWithTag("goal-shape").performClick()
+        waitForTagExists("goal-next")
         composeRule.onNodeWithTag("goal-next").performClick()
+        waitForTagExists("goal-part")
         composeRule.onNodeWithTag("goal-part").assertTextEquals("PART 3")
         composeRule.onNodeWithTag("goal-part-title").assertTextEquals("FITNESS AND DIET")
         composeRule.onNodeWithText("What is your target weight?").assertDoesNotExist()
@@ -121,6 +131,12 @@ class GoalJourneyTest {
     private fun waitForText(text: String) {
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForTagExists(tag: String) {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

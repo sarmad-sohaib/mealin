@@ -14,6 +14,7 @@ final class GoalJourneyTest: XCTestCase {
         )
         XCTAssertTrue(app.staticTexts["Get in Shape"].exists)
         app.buttons["goalLose"].tap()
+        XCTAssertTrue(app.buttons["goalNext"].waitForExistence(timeout: 5))
         app.buttons["goalNext"].tap()
 
         let targetTitle = app.staticTexts["goalTargetTitle"]
@@ -42,13 +43,16 @@ final class GoalJourneyTest: XCTestCase {
         app.buttons["goalBack"].tap()
         XCTAssertTrue(app.staticTexts["goalTitle"].waitForExistence(timeout: 5))
         app.buttons["goalGain"].tap()
+        XCTAssertTrue(app.buttons["goalNext"].waitForExistence(timeout: 5))
         app.buttons["goalNext"].tap()
         waitLabel(app.staticTexts["goalTargetValue"], "179")
         app.buttons["goalBack"].tap()
         app.buttons["goalLose"].tap()
+        XCTAssertTrue(app.buttons["goalNext"].waitForExistence(timeout: 5))
         app.buttons["goalNext"].tap()
         waitLabel(app.staticTexts["goalTargetValue"], "146")
         app.buttons["goalNext"].tap()
+        XCTAssertTrue(app.staticTexts["goalPaceTitle"].waitForExistence(timeout: 5))
         app.buttons["goalNext"].tap()
 
         let achievable = app.staticTexts["goalAchievable"]
@@ -71,6 +75,7 @@ final class GoalJourneyTest: XCTestCase {
     func testMaintainSkipsTargetPaceAndChart() {
         let app = openMainGoal()
         app.buttons["goalShape"].tap()
+        XCTAssertTrue(app.buttons["goalNext"].waitForExistence(timeout: 5))
         app.buttons["goalNext"].tap()
         let part = app.staticTexts["goalPart"]
         XCTAssertTrue(part.waitForExistence(timeout: 5))
