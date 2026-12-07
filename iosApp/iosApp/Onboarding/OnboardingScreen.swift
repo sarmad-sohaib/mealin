@@ -11,6 +11,7 @@ struct OnboardingScreen: View {
     private let keepsFedBudget: Bool
     @State private var state: OnboardingState
     @State private var recordedIntent = ""
+    @State private var tail: Task<Void, Never>?
 
     init(store: OnboardingStore) {
         self.store = store
@@ -32,12 +33,12 @@ struct OnboardingScreen: View {
                 Text(budgetText(state.calorieBudget))
                     .font(.title)
                     .accessibilityIdentifier("onboardingBudget")
+                valueControls
                 Button {
-                    let intent = OnboardingIntentNext()
-                    recordedIntent = recorded(intent)
-                    Task {
-                        await send(intent)
-                    }
+                    let intent: OnboardingIntent = state.step.name == "Weeks"
+                        ? OnboardingIntentFinish()
+                        : OnboardingIntentNext()
+                    enqueue(intent)
                 } label: {
                     Text("onboarding_next")
                         .frame(maxWidth: .infinity)
@@ -60,6 +61,59 @@ struct OnboardingScreen: View {
             for await next in store.state {
                 state = next
             }
+        }
+    }
+
+    @ViewBuilder
+    private var valueControls: some View {
+        switch state.step.name {
+        case "Gender":
+            valueButton("MALE", OnboardingIntentSetGender(gender: "MALE"))
+        case "Age":
+            valueButton("30", OnboardingIntentSetAge(ageYears: 30))
+        case "Height":
+            valueButton("180", OnboardingIntentSetHeight(heightCm: 180))
+        case "Weight":
+            Button {
+                enqueue(OnboardingIntentSetWeightLb(weightLb: KotlinInt(int: 180)))
+                enqueue(OnboardingIntentSetWeightKg(weightKg: 70))
+            } label: {
+                Text("70 kg")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+        case "Goal":
+            valueButton("LooseWeight", OnboardingIntentSetGoal(goal: "LooseWeight"))
+        case "Activity":
+            valueButton("MOSTLY_SEATED", OnboardingIntentSetActivity(activityLevel: "MOSTLY_SEATED"))
+        case "Units":
+            valueButton(
+                "lb ml cm",
+                OnboardingIntentSetUnits(weightUnit: "lb", waterUnit: "ml", heightUnit: "cm"),
+            )
+        case "Weeks":
+            valueButton("12", OnboardingIntentSetWeeks(weeks: 12))
+        default:
+            EmptyView()
+        }
+    }
+
+    private func valueButton(_ title: String, _ intent: OnboardingIntent) -> some View {
+        Button {
+            enqueue(intent)
+        } label: {
+            Text(title)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+    }
+
+    private func enqueue(_ intent: OnboardingIntent) {
+        recordedIntent = recorded(intent)
+        let previous = tail
+        tail = Task {
+            await previous?.value
+            await send(intent)
         }
     }
 

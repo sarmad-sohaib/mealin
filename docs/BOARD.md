@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
+None.
 
 ## In progress
 
-None.
+- [032b iOS journeys](032b-ios-journeys.md) — Depends: 016, 019, 022, 029b
 
 ## Blocked
 

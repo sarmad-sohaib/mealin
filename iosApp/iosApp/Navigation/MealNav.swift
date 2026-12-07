@@ -13,6 +13,7 @@ private enum MealRoute {
 
 struct MealNav: View {
     private let store: WaterStore
+    @State private var opened: MealRoute?
 
     init(store: WaterStore) {
         self.store = store
@@ -36,12 +37,34 @@ struct MealNav: View {
             CameraRoute()
         case nil:
             NavigationStack {
-                WaterScreen(store: store)
+                WaterScreen(store: store) { name in
+                    opened = route(named: name)
+                }
             }
         }
     }
 
     private var selectedRoute: MealRoute? {
+        if let route = argumentRoute {
+            return route
+        }
+        return opened
+    }
+
+    private func route(named name: String) -> MealRoute? {
+        switch name {
+        case "onboarding":
+            return .onboarding
+        case "food":
+            return .food
+        case "bookmarks":
+            return .bookmarks
+        default:
+            return nil
+        }
+    }
+
+    private var argumentRoute: MealRoute? {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-OnboardingFixture") {
             return .onboarding

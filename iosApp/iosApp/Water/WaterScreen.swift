@@ -7,11 +7,16 @@ import SharedLogic
 
 struct WaterScreen: View {
     private let store: WaterStore
+    private let onOpen: (String) -> Void
     @State private var state: WaterState
     @State private var recordedIntent = ""
 
-    init(store: WaterStore) {
+    init(
+        store: WaterStore,
+        onOpen: @escaping (String) -> Void = { _ in },
+    ) {
         self.store = store
+        self.onOpen = onOpen
         _state = State(initialValue: store.state.value)
     }
 
@@ -46,6 +51,9 @@ struct WaterScreen: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("waterLog")
+                openButton("Onboarding", "onboarding", "waterOpenOnboarding")
+                openButton("Food", "food", "waterOpenFood")
+                openButton("Bookmarks", "bookmarks", "waterOpenBookmarks")
                 Text(recordedIntent)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -60,6 +68,17 @@ struct WaterScreen: View {
                 state = next
             }
         }
+    }
+
+    private func openButton(_ title: String, _ name: String, _ identifier: String) -> some View {
+        Button {
+            onOpen(name)
+        } label: {
+            Text(title)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityIdentifier(identifier)
     }
 
     private func total(title: LocalizedStringKey, identifier: String, millilitres: Int32) -> some View {
