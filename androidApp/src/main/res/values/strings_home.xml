@@ -9,4 +9,9 @@
     <string name="home_snacks">Snacks %1$d</string>
     <string name="home_water">Water %1$d ml</string>
     <string name="home_show_day">Show day</string>
+    <string name="home_place_today">Today</string>
+    <string name="home_place_activities">Activities</string>
+    <string name="home_place_add">Add</string>
+    <string name="home_place_recipes">Recipes</string>
+    <string name="home_place_progress">Progress</string>
 </resources>

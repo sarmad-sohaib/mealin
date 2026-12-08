@@ -51,6 +51,11 @@
 "home_snacks" = "Snacks";
 "home_water" = "Water";
 "home_show_day" = "Show day";
+"home_place_today" = "Today";
+"home_place_activities" = "Activities";
+"home_place_add" = "Add";
+"home_place_recipes" = "Recipes";
+"home_place_progress" = "Progress";
 
 /* Settings. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 /* docs/decisions/2026-12-06-ios-settings-shows-the-water-unit-code.md */
