@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [038 The five tabs](038-five-tabs.md) — Depends: 037
+None.
 
 ## In progress
 
-None.
+- [038 The five tabs](038-five-tabs.md) — Depends: 037
 
 ## Blocked
 

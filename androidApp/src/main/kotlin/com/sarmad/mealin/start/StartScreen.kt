@@ -6,6 +6,7 @@ package com.sarmad.mealin.start
 // The number on screen is calorieTarget. This file does not add or clamp it.
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 // Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
+// Five places: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.home.HomePlaces
 import com.sarmad.mealin.onboarding.OnboardingIntent
 import com.sarmad.mealin.onboarding.OnboardingState
 import com.sarmad.mealin.onboarding.ProfileScreen
@@ -116,7 +118,10 @@ fun StartScreen(
                     state = state,
                     onIntent = onIntent,
                 )
-                StartStep.Today -> Today(state = state)
+                StartStep.Today -> Today(
+                    state = state,
+                    reduceMotion = reduceMotion,
+                )
             }
         }
     }
@@ -328,7 +333,17 @@ private fun Guest(
 }
 
 @Composable
-private fun Today(state: StartState) {
+private fun Today(
+    state: StartState,
+    reduceMotion: Boolean,
+) {
+    HomePlaces(reduceMotion = reduceMotion) {
+        TodayCalories(state = state)
+    }
+}
+
+@Composable
+private fun TodayCalories(state: StartState) {
     Column(
         modifier = Modifier
             .fillMaxSize()
