@@ -4,11 +4,17 @@ package com.sarmad.mealin.start
 // First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.sarmad.mealin.db.InstalledDatabases
+import com.sarmad.mealin.home.HomeDayIntent
+import com.sarmad.mealin.home.todayStore
+import com.sarmad.mealin.home.todayWeight
 import com.sarmad.mealin.onboarding.OnboardingStep
 import com.sarmad.mealin.onboarding.OnboardingStore
 import com.sarmad.mealin.onboarding.SqlDelightOnboardingRepository
@@ -37,12 +43,23 @@ fun StartRoute(databases: InstalledDatabases) {
             opening = OnboardingStep.Body,
         )
     }
+    val homeStore = remember(databases) { todayStore(databases) }
+    var weight by remember(databases) { mutableStateOf(todayWeight(user = databases.user)) }
     val state by store.state.collectAsState()
     val profileState by profileStore.state.collectAsState()
+    val homeState by homeStore.state.collectAsState()
     val scope = rememberCoroutineScope()
+    LaunchedEffect(state.step) {
+        if (state.step == StartStep.Today) {
+            weight = todayWeight(user = databases.user)
+            homeStore.apply(HomeDayIntent.ShowDay(date = homeStore.state.value.date))
+        }
+    }
     StartScreen(
         state = state,
         profileState = profileState,
+        homeState = homeState,
+        weight = weight,
         reduceMotion = rememberReduceMotion(),
         onIntent = { intent ->
             scope.launch {
@@ -52,6 +69,11 @@ fun StartRoute(databases: InstalledDatabases) {
         onProfileIntent = { intent ->
             scope.launch {
                 profileStore.apply(intent)
+            }
+        },
+        onHomeIntent = { intent ->
+            scope.launch {
+                homeStore.apply(intent)
             }
         },
     )

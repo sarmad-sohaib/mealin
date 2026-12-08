@@ -14,4 +14,16 @@
     <string name="home_place_add">Add</string>
     <string name="home_place_recipes">Recipes</string>
     <string name="home_place_progress">Progress</string>
+    <string name="home_caption_eaten">Eaten</string>
+    <string name="home_caption_burned">Burned</string>
+    <string name="home_caption_remaining">Remaining</string>
+    <string name="home_caption_breakfast">Breakfast</string>
+    <string name="home_caption_lunch">Lunch</string>
+    <string name="home_caption_dinner">Dinner</string>
+    <string name="home_caption_snacks">Snacks</string>
+    <string name="home_caption_water">Water</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_weigh_in">Weigh-in</string>
+    <string name="home_back">Back</string>
+    <string name="home_weight">Weight</string>
 </resources>

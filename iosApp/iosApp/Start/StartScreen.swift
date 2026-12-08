@@ -9,6 +9,7 @@ import SharedLogic
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 // Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 // Five places: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
+// Today shows the stored day. This file does not subtract calories.
 
 private let deepGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 private let brightGreen = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
@@ -17,14 +18,23 @@ private let splashBeatNanoseconds: UInt64 = 1_600_000_000
 struct StartScreen: View {
     private let store: StartStore
     private let profileStore: OnboardingStore
+    private let databases: InstalledDatabases
     @State private var state: StartState
+    @State private var homeStore: HomeDayStore
+    @State private var homeState: HomeDayState
+    @State private var weight: TodayWeight
     @State private var splashBeatArmed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(store: StartStore, profileStore: OnboardingStore) {
+    init(store: StartStore, profileStore: OnboardingStore, databases: InstalledDatabases) {
         self.store = store
         self.profileStore = profileStore
+        self.databases = databases
         _state = State(initialValue: store.state.value)
+        let today = makeTodayStore(databases: databases)
+        _homeStore = State(initialValue: today)
+        _homeState = State(initialValue: today.state.value)
+        _weight = State(initialValue: readTodayWeight(user: databases.user))
     }
 
     var body: some View {
@@ -41,6 +51,17 @@ struct StartScreen: View {
                     if next.openToday {
                         await send(StartIntentOpenSaved())
                     }
+                }
+            }
+            .task(id: state.step.name) {
+                guard state.step.name == "Today" else { return }
+                weight = readTodayWeight(user: databases.user)
+                try? await homeStore.apply(intent: HomeDayIntentShowDay(date: homeStore.state.value.date))
+                homeState = homeStore.state.value
+            }
+            .task {
+                for await next in homeStore.state {
+                    homeState = next
                 }
             }
             .task(id: splashTaskId) {
@@ -254,18 +275,17 @@ struct StartScreen: View {
     }
 
     private var today: some View {
-        VStack(spacing: 8) {
-            Text(String(localized: "start_today"))
-                .font(.largeTitle.weight(.semibold))
-                .accessibilityIdentifier("startToday")
-            Text(String(state.calorieTarget))
-                .font(.system(size: 56, weight: .semibold, design: .rounded))
-                .foregroundStyle(brightGreen)
-                .accessibilityIdentifier("startTodayCalories")
-            Text(String(localized: "start_kcal_day"))
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        TodayBoard(
+            state: homeState,
+            weight: weight,
+            reduceMotion: uiTestLaunch || reduceMotion,
+            onShowDay: { date in
+                Task {
+                    try? await homeStore.apply(intent: HomeDayIntentShowDay(date: date))
+                    homeState = homeStore.state.value
+                }
+            },
+        )
     }
 
     private var bandSentence: String {
@@ -421,7 +441,7 @@ struct StartRoute: View {
     }
 
     var body: some View {
-        StartScreen(store: store, profileStore: profileStore)
+        StartScreen(store: store, profileStore: profileStore, databases: databases)
     }
 }
 

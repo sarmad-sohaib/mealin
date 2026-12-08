@@ -56,6 +56,18 @@
 "home_place_add" = "Add";
 "home_place_recipes" = "Recipes";
 "home_place_progress" = "Progress";
+"home_caption_eaten" = "Eaten";
+"home_caption_burned" = "Burned";
+"home_caption_remaining" = "Remaining";
+"home_caption_breakfast" = "Breakfast";
+"home_caption_lunch" = "Lunch";
+"home_caption_dinner" = "Dinner";
+"home_caption_snacks" = "Snacks";
+"home_caption_water" = "Water";
+"home_settings" = "Settings";
+"home_weigh_in" = "Weigh-in";
+"home_back" = "Back";
+"home_weight" = "Weight";
 
 /* Settings. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 /* docs/decisions/2026-12-06-ios-settings-shows-the-water-unit-code.md */

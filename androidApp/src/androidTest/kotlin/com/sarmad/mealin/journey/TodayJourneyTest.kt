@@ -76,6 +76,7 @@ class TodayJourneyTest {
         assertTrue(top(tag = "today-meal-dinner") < top(tag = "today-meal-snacks"))
         assertTrue(top(tag = "today-meal-snacks") < top(tag = "today-open-water"))
         assertTrue(top(tag = "today-open-water") < top(tag = "today-weight-chart"))
+        composeRule.onNodeWithTag("today-current-weight", useUnmergedTree = true).performScrollTo()
         assertTrue(top(tag = "today-weight-chart") < top(tag = "today-current-weight"))
         assertTrue(left(tag = "today-current-weight") < left(tag = "today-weigh-in"))
 
