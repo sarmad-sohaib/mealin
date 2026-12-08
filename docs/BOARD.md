@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [037 Activity and the plan](037-plan.md) — Depends: 036
+None.
 
 ## In progress
 
-None.
+- [037 Activity and the plan](037-plan.md) — Depends: 036
 
 ## Blocked
 
