@@ -5,6 +5,7 @@ package com.sarmad.mealin.start
 // First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
 // The number on screen is calorieTarget. This file does not add or clamp it.
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
+// Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -87,6 +88,11 @@ fun StartScreen(
         ),
     ) {
         val motion = MaterialTheme.motionScheme
+        LaunchedEffect(profileState.openToday) {
+            if (profileState.openToday) {
+                onIntent(StartIntent.OpenSaved)
+            }
+        }
         AnimatedContent(
             targetState = state.step,
             modifier = modifier.fillMaxSize(),

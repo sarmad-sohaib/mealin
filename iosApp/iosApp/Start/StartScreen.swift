@@ -7,6 +7,7 @@ import SharedLogic
 // First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
 // The number on screen is calorieTarget. This file does not add or clamp it.
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
+// Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 
 private let deepGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 private let brightGreen = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
@@ -32,6 +33,13 @@ struct StartScreen: View {
             .task {
                 for await next in store.state {
                     state = next
+                }
+            }
+            .task {
+                for await next in profileStore.state {
+                    if next.openToday {
+                        await send(StartIntentOpenSaved())
+                    }
                 }
             }
             .task(id: splashTaskId) {

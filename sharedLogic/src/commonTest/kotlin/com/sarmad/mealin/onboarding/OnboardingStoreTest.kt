@@ -450,6 +450,172 @@ class OnboardingStoreTest {
         assertEquals(OnboardingStep.Gender, pager.state.value.step)
         driver.close()
     }
+
+    @Test
+    fun planAdjustsTheDateAndWritesTheProfileBeforeTheButton() = runTest {
+        val driver = inMemorySqlDriver()
+        UserDatabase.Schema.create(driver)
+        val database = UserDatabase(driver)
+        val repository = SqlDelightOnboardingRepository(database)
+        val store = newStore(
+            repository = repository,
+            opening = OnboardingStep.Body,
+        )
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.ShowGoals)
+        store.apply(OnboardingIntent.SetGoal(goal = "LooseWeight"))
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.PartThree, store.state.value.step)
+        assertEquals(false, store.state.value.saved)
+        assertNull(repository.profile())
+
+        store.apply(OnboardingIntent.ShowDiet)
+        assertEquals(OnboardingStep.ActivityLevel, store.state.value.step)
+        assertEquals("MODERATE_ACTIVE", store.state.value.activityLevel)
+        assertEquals(3, store.state.value.activityStop)
+        store.apply(OnboardingIntent.SetActivity(activityLevel = "MOSTLY_SEATED"))
+        assertEquals(1, store.state.value.activityStop)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(2, store.state.value.mealStop)
+        assertEquals(3, store.state.value.mealCount)
+        store.apply(OnboardingIntent.SetMealStop(stop = 4))
+        assertEquals(5, store.state.value.mealCount)
+        store.apply(OnboardingIntent.SetMealStop(stop = 2))
+        store.apply(OnboardingIntent.Next)
+        assertEquals("BALANCED_ISH", store.state.value.dietQuality)
+        assertEquals(3, store.state.value.dietStop)
+        store.apply(OnboardingIntent.SetDietQuality(quality = "NOPE"))
+        assertEquals("BALANCED_ISH", store.state.value.dietQuality)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.PredictedWeight, store.state.value.step)
+        assertEquals(15, store.state.value.daysEarly)
+        store.apply(OnboardingIntent.Back)
+        assertEquals(OnboardingStep.MealQuality, store.state.value.step)
+        store.apply(OnboardingIntent.SetActivity(activityLevel = "MODERATE_ACTIVE"))
+        store.apply(OnboardingIntent.Next)
+        assertEquals(10, store.state.value.daysEarly)
+        assertEquals(3, store.state.value.reachMonth)
+        assertEquals(17, store.state.value.reachDay)
+        assertEquals(14, store.state.value.durationWeeks)
+        assertEquals(3276, store.state.value.waterTargetMillilitres)
+        assertEquals(
+            calorieBudget(
+                sex = OnboardingSex.Male,
+                weightLb = 172,
+                heightCm = 175,
+                ageYears = 26,
+                goal = OnboardingGoal.LooseWeight,
+                targetWeightLb = 146,
+                weeks = 14,
+            ),
+            store.state.value.calorieBudget,
+        )
+        store.apply(OnboardingIntent.Back)
+        store.apply(OnboardingIntent.Back)
+        store.apply(OnboardingIntent.Back)
+        store.apply(OnboardingIntent.Back)
+        assertEquals(OnboardingStep.Achievable, store.state.value.step)
+        assertEquals(3, store.state.value.reachMonth)
+        assertEquals(27, store.state.value.reachDay)
+        assertEquals(1895, store.state.value.calorieBudget)
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.ShowDiet)
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.Next)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(10, store.state.value.daysEarly)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.PartFour, store.state.value.step)
+        assertNull(repository.profile())
+        store.apply(OnboardingIntent.ShowPlan)
+        assertEquals(1, store.state.value.planBeat)
+        store.apply(OnboardingIntent.AdvancePlan)
+        store.apply(OnboardingIntent.AdvancePlan)
+        assertEquals(3, store.state.value.planBeat)
+        assertEquals(false, store.state.value.saved)
+        store.apply(OnboardingIntent.AdvancePlan)
+        assertEquals(OnboardingStep.PlanResult, store.state.value.step)
+        assertEquals(true, store.state.value.saved)
+        val saved = repository.profile()
+        assertEquals(store.state.value.calorieBudget, saved?.calorieBudget)
+        assertEquals(3276, saved?.waterTargetMillilitres)
+        assertEquals(146, saved?.targetWeightLb)
+        assertEquals("MODERATE_ACTIVE", saved?.activityLevel)
+        assertEquals("ml", saved?.waterUnit)
+        val goal = database.weightLogQueries.latestGoal().executeAsOne()
+        assertEquals("LooseWeight", goal.goal)
+        assertEquals(146L, goal.targetWeight)
+        assertEquals("MODERATE_ACTIVE", goal.activityLevel)
+        assertEquals(saved?.calorieBudget?.toLong(), goal.calorieBudget)
+        assertEquals(17032027L, goal.targetDate)
+        assertEquals(172L, database.weightLogQueries.currentWeightLb().executeAsOne())
+        assertEquals(7122026L, longCell(driver = driver, sql = "SELECT date FROM WeightLog"))
+        store.apply(OnboardingIntent.AdvancePlan)
+        store.apply(OnboardingIntent.OpenToday)
+        assertEquals(true, store.state.value.openToday)
+        assertEquals(1L, countRows(driver = driver, table = "WeightGoal"))
+        assertEquals(1L, countRows(driver = driver, table = "WeightLog"))
+
+        val maintainDriver = inMemorySqlDriver()
+        UserDatabase.Schema.create(maintainDriver)
+        val maintainRepository = SqlDelightOnboardingRepository(UserDatabase(maintainDriver))
+        val maintain = newStore(
+            repository = maintainRepository,
+            opening = OnboardingStep.Body,
+        )
+        maintain.apply(OnboardingIntent.Next)
+        maintain.apply(OnboardingIntent.ShowGoals)
+        maintain.apply(OnboardingIntent.SetGoal(goal = "MaintainWeight"))
+        maintain.apply(OnboardingIntent.Next)
+        maintain.apply(OnboardingIntent.ShowDiet)
+        maintain.apply(OnboardingIntent.Next)
+        maintain.apply(OnboardingIntent.Next)
+        maintain.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.PartFour, maintain.state.value.step)
+        assertEquals(0, maintain.state.value.daysEarly)
+        maintain.apply(OnboardingIntent.ShowPlan)
+        assertEquals(4, maintain.state.value.durationWeeks)
+        assertEquals(1, maintain.state.value.reachMonth)
+        assertEquals(4, maintain.state.value.reachDay)
+        assertEquals(
+            calorieBudget(
+                sex = OnboardingSex.Male,
+                weightLb = 172,
+                heightCm = 175,
+                ageYears = 26,
+                goal = OnboardingGoal.MaintainWeight,
+                targetWeightLb = 172,
+                weeks = 4,
+            ),
+            maintain.state.value.calorieBudget,
+        )
+        maintain.apply(OnboardingIntent.AdvancePlan)
+        maintain.apply(OnboardingIntent.AdvancePlan)
+        maintain.apply(OnboardingIntent.AdvancePlan)
+        val maintainSaved = maintainRepository.profile()
+        assertEquals(maintain.state.value.calorieBudget, maintainSaved?.calorieBudget)
+        assertEquals(3276, maintainSaved?.waterTargetMillilitres)
+        assertEquals(172, maintainSaved?.targetWeightLb)
+        val maintainGoal = UserDatabase(maintainDriver).weightLogQueries.latestGoal().executeAsOne()
+        assertEquals("MaintainWeight", maintainGoal.goal)
+        assertEquals(4012027L, maintainGoal.targetDate)
+        assertEquals(172L, longCell(driver = maintainDriver, sql = "SELECT weight FROM WeightLog"))
+
+        val ignored = newStore(MemoryOnboardingRepository())
+        ignored.apply(OnboardingIntent.ShowDiet)
+        ignored.apply(OnboardingIntent.ShowPlan)
+        ignored.apply(OnboardingIntent.AdvancePlan)
+        ignored.apply(OnboardingIntent.SetMealStop(stop = 3))
+        ignored.apply(OnboardingIntent.SetDietQuality(quality = "OPTIMIZE"))
+        ignored.apply(OnboardingIntent.OpenToday)
+        assertEquals(OnboardingStep.Gender, ignored.state.value.step)
+        assertEquals(false, ignored.state.value.openToday)
+        driver.close()
+        maintainDriver.close()
+    }
 }
 
 private fun newStore(
@@ -475,6 +641,36 @@ private class MemoryOnboardingRepository : OnboardingRepository {
         }
         saved = profile
     }
+}
+
+private fun longCell(
+    driver: SqlDriver,
+    sql: String,
+): Long? {
+    return driver.executeQuery(
+        identifier = null,
+        sql = sql,
+        mapper = { cursor ->
+            val value = if (cursor.next().value) cursor.getLong(0) else null
+            QueryResult.Value(value)
+        },
+        parameters = 0,
+    ).value
+}
+
+private fun countRows(
+    driver: SqlDriver,
+    table: String,
+): Long {
+    return driver.executeQuery(
+        identifier = null,
+        sql = "SELECT COUNT(*) FROM $table",
+        mapper = { cursor ->
+            check(cursor.next().value)
+            QueryResult.Value(cursor.getLong(0) ?: 0L)
+        },
+        parameters = 0,
+    ).value
 }
 
 private fun tableNames(driver: SqlDriver): Set<String> {

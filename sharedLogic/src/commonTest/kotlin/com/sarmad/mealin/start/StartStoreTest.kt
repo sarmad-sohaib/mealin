@@ -163,6 +163,41 @@ class StartStoreTest {
 
         driver.close()
     }
+
+    @Test
+    fun openSavedReadsTheProfileBudget() = runTest {
+        val profiles = MemoryProfiles()
+        val store = store(
+            repository = profiles,
+            guest = MemoryGuest(),
+            clock = FixedClock(Instant.parse("2026-12-07T00:00:00Z")),
+        )
+        store.apply(StartIntent.ContinueFromSplash)
+        store.apply(StartIntent.StartNow)
+        store.apply(StartIntent.OpenSaved)
+        assertEquals(StartStep.PartOne, store.state.value.step)
+
+        profiles.insertProfile(
+            profile = SavedProfile(
+                id = 1L,
+                heightCm = 175,
+                ageYears = 26,
+                gender = "MALE",
+                activityLevel = "MODERATE_ACTIVE",
+                weightUnit = "lb",
+                waterUnit = "ml",
+                heightUnit = "cm",
+                languageCode = "en",
+                calorieBudget = 1764,
+                waterTargetMillilitres = 3276,
+                targetWeightLb = 146,
+            ),
+        )
+        store.apply(StartIntent.OpenSaved)
+        assertEquals(StartStep.Today, store.state.value.step)
+        assertEquals(1764, store.state.value.calorieTarget)
+        assertEquals(true, store.state.value.saved)
+    }
 }
 
 private fun memoryStore(): StartStore {

@@ -2,6 +2,7 @@ package com.sarmad.mealin.onboarding
 
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 // Goal: docs/decisions/2026-12-07-goal-pages-stay-on-the-onboarding-store.md
+// Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The numbers and unit codes are already on OnboardingState. This screen does not convert them.
 
@@ -94,11 +95,46 @@ fun ProfileScreen(
                     modifier = modifier,
                 )
             }
-            state.step == OnboardingStep.PartThree -> PartHeading(
-                label = stringResource(R.string.goal_part),
-                title = stringResource(R.string.goal_part_title),
-                labelTag = "goal-part",
-                titleTag = "goal-part-title",
+            state.step == OnboardingStep.PartThree -> {
+                LaunchedEffect(state.step) {
+                    delayAfterTheScreenIsUp(partTitleMillis)
+                    onIntent(OnboardingIntent.ShowDiet)
+                }
+                PartHeading(
+                    label = stringResource(R.string.goal_part),
+                    title = stringResource(R.string.goal_part_title),
+                    labelTag = "goal-part",
+                    titleTag = "goal-part-title",
+                    reduceMotion = reduceMotion,
+                    modifier = modifier,
+                )
+            }
+            state.step == OnboardingStep.PartFour -> {
+                LaunchedEffect(state.step) {
+                    delayAfterTheScreenIsUp(partTitleMillis)
+                    onIntent(OnboardingIntent.ShowPlan)
+                }
+                PartHeading(
+                    label = if (state.goal == "MaintainWeight") {
+                        stringResource(R.string.goal_part)
+                    } else {
+                        stringResource(R.string.plan_part)
+                    },
+                    title = stringResource(R.string.plan_part_title),
+                    labelTag = "plan-part",
+                    titleTag = "plan-part-title",
+                    reduceMotion = reduceMotion,
+                    modifier = modifier,
+                )
+            }
+            state.step == OnboardingStep.ActivityLevel ||
+                state.step == OnboardingStep.Meals ||
+                state.step == OnboardingStep.MealQuality ||
+                state.step == OnboardingStep.PredictedWeight ||
+                state.step == OnboardingStep.PlanProgress ||
+                state.step == OnboardingStep.PlanResult -> PlanScreen(
+                state = state,
+                onIntent = onIntent,
                 reduceMotion = reduceMotion,
                 modifier = modifier,
             )

@@ -91,6 +91,13 @@ fun OnboardingScreen(
             OnboardingStep.Pace,
             OnboardingStep.Achievable,
             OnboardingStep.PartThree,
+            OnboardingStep.ActivityLevel,
+            OnboardingStep.Meals,
+            OnboardingStep.MealQuality,
+            OnboardingStep.PredictedWeight,
+            OnboardingStep.PartFour,
+            OnboardingStep.PlanProgress,
+            OnboardingStep.PlanResult,
             OnboardingStep.Finished,
             -> Unit
         }

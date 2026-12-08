@@ -5,11 +5,13 @@ package com.sarmad.mealin.onboarding
 // Profile rows: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
 // Profile screen: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 // Goal pages: docs/decisions/2026-12-07-goal-pages-stay-on-the-onboarding-store.md
+// Plan pages: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 
 import com.sarmad.mealin.budget.OnboardingGoal
 import com.sarmad.mealin.budget.OnboardingSex
 import com.sarmad.mealin.budget.calorieBudget
 import com.sarmad.mealin.nutrition.calculateBMIFromCmAndLbs
+import com.sarmad.mealin.nutrition.formatDateToInt
 import com.sarmad.mealin.nutrition.cmToFeetInch
 import com.sarmad.mealin.nutrition.feetInchToCm
 import com.sarmad.mealin.nutrition.getWeightForBmi
@@ -47,6 +49,13 @@ enum class OnboardingStep {
     Pace,
     Achievable,
     PartThree,
+    ActivityLevel,
+    Meals,
+    MealQuality,
+    PredictedWeight,
+    PartFour,
+    PlanProgress,
+    PlanResult,
 }
 
 data class OnboardingState(
@@ -91,6 +100,15 @@ data class OnboardingState(
     val deltaWeight: Int = 0,
     val reachMonth: Int = 0,
     val reachDay: Int = 0,
+    val mealCount: Int = 0,
+    val mealStop: Int = 0,
+    val dietQuality: String = "",
+    val dietStop: Int = 0,
+    val activityStop: Int = 0,
+    val daysEarly: Int = 0,
+    val durationWeeks: Int = 0,
+    val planBeat: Int = 0,
+    val openToday: Boolean = false,
 )
 
 data class ProfileHeightChoice(
@@ -148,6 +166,22 @@ sealed interface OnboardingIntent {
 
     data object ShowGoals : OnboardingIntent
 
+    data class SetMealStop(
+        val stop: Int,
+    ) : OnboardingIntent
+
+    data class SetDietQuality(
+        val quality: String,
+    ) : OnboardingIntent
+
+    data object ShowDiet : OnboardingIntent
+
+    data object ShowPlan : OnboardingIntent
+
+    data object AdvancePlan : OnboardingIntent
+
+    data object OpenToday : OnboardingIntent
+
     data object Back : OnboardingIntent
 
     data object Next : OnboardingIntent
@@ -178,6 +212,13 @@ class OnboardingStore(
     private var goalTargetLb: Int? = null
     private var goalTargetChosen: Boolean = false
     private var pacePerWeekLb: Double = 0.0
+    private var mealStop: Int = 0
+    private var dietQuality: String = ""
+    private var adjustedDayCount: Int? = null
+    private var earlyDays: Int = 0
+    private var planBeat: Int = 0
+    private var openToday: Boolean = false
+    private var planWritten: Boolean = false
 
     private val stateFlow = MutableStateFlow(
         snapshot(
@@ -303,6 +344,36 @@ class OnboardingStore(
                     publish(step = OnboardingStep.MainGoal)
                 }
             }
+            is OnboardingIntent.SetMealStop -> {
+                if (!profile || stateFlow.value.step != OnboardingStep.Meals) {
+                    return
+                }
+                mealStop = intent.stop.coerceIn(minimumMealStop, maximumMealStop)
+                publish()
+            }
+            is OnboardingIntent.SetDietQuality -> {
+                if (!profile || stateFlow.value.step != OnboardingStep.MealQuality) {
+                    return
+                }
+                if (dietStop(intent.quality) == 0) {
+                    return
+                }
+                dietQuality = intent.quality
+                publish()
+            }
+            OnboardingIntent.ShowDiet -> showDiet()
+            OnboardingIntent.ShowPlan -> showPlan()
+            OnboardingIntent.AdvancePlan -> advancePlan()
+            OnboardingIntent.OpenToday -> {
+                if (
+                    profile &&
+                    stateFlow.value.step == OnboardingStep.PlanResult &&
+                    stateFlow.value.saved
+                ) {
+                    openToday = true
+                    publish()
+                }
+            }
             OnboardingIntent.Back -> back()
             OnboardingIntent.Next -> advance()
             OnboardingIntent.Finish -> finish()
@@ -337,6 +408,27 @@ class OnboardingStore(
                 publish(step = OnboardingStep.Achievable)
             }
             OnboardingStep.Achievable -> publish(step = OnboardingStep.PartThree)
+            OnboardingStep.ActivityLevel -> {
+                if (mealStop == 0) {
+                    mealStop = defaultMealStop
+                }
+                publish(step = OnboardingStep.Meals)
+            }
+            OnboardingStep.Meals -> {
+                if (dietQuality.isEmpty()) {
+                    dietQuality = balancedIsh
+                }
+                publish(step = OnboardingStep.MealQuality)
+            }
+            OnboardingStep.MealQuality -> {
+                if (goal == maintainWeightGoal) {
+                    publish(step = OnboardingStep.PartFour)
+                } else {
+                    applyPrediction()
+                    publish(step = OnboardingStep.PredictedWeight)
+                }
+            }
+            OnboardingStep.PredictedWeight -> publish(step = OnboardingStep.PartFour)
             else -> Unit
         }
     }
@@ -350,7 +442,25 @@ class OnboardingStore(
             OnboardingStep.TargetWeight -> OnboardingStep.MainGoal
             OnboardingStep.Pace -> OnboardingStep.TargetWeight
             OnboardingStep.Achievable -> OnboardingStep.Pace
+            OnboardingStep.ActivityLevel ->
+                if (goal == maintainWeightGoal) {
+                    OnboardingStep.MainGoal
+                } else {
+                    OnboardingStep.Achievable
+                }
+            OnboardingStep.Meals -> OnboardingStep.ActivityLevel
+            OnboardingStep.MealQuality -> OnboardingStep.Meals
+            OnboardingStep.PredictedWeight -> OnboardingStep.MealQuality
             else -> return
+        }
+        if (previous == OnboardingStep.Achievable || previous == OnboardingStep.MainGoal) {
+            adjustedDayCount = null
+            earlyDays = 0
+            weeks = if (previous == OnboardingStep.Achievable && pacePerWeekLb > 0.0) {
+                weeksForPace()
+            } else {
+                null
+            }
         }
         publish(step = previous)
     }
@@ -361,6 +471,63 @@ class OnboardingStore(
             return
         }
         publish(step = onboardingSteps[index + 1])
+    }
+
+    private fun showDiet() {
+        if (!profile || stateFlow.value.step != OnboardingStep.PartThree) {
+            return
+        }
+        if (activityLevel == unreadActivityLevel) {
+            activityLevel = moderateActive
+        }
+        publish(step = OnboardingStep.ActivityLevel)
+    }
+
+    private fun showPlan() {
+        if (!profile || stateFlow.value.step != OnboardingStep.PartFour) {
+            return
+        }
+        if (goal == maintainWeightGoal) {
+            applyMaintainPlan()
+        }
+        planBeat = 1
+        publish(step = OnboardingStep.PlanProgress)
+    }
+
+    private fun advancePlan() {
+        if (!profile || stateFlow.value.step != OnboardingStep.PlanProgress) {
+            return
+        }
+        when (planBeat) {
+            1 -> {
+                planBeat = 2
+                publish()
+            }
+            2 -> {
+                planBeat = 3
+                publish()
+            }
+            else -> savePlan()
+        }
+    }
+
+    private fun savePlan() {
+        if (goal == maintainWeightGoal) {
+            applyMaintainPlan()
+        }
+        val profile = profileToSave(includePlan = true)
+        if (!planWritten) {
+            repository.insertProfile(profile)
+            planWritten = profile != null
+        }
+        if (profile == null) {
+            publish(saved = false)
+            return
+        }
+        publish(
+            step = OnboardingStep.PlanResult,
+            saved = true,
+        )
     }
 
     private fun finish() {
@@ -376,18 +543,23 @@ class OnboardingStore(
         )
     }
 
-    private fun profileToSave(): SavedProfile? {
+    private fun profileToSave(includePlan: Boolean = false): SavedProfile? {
         val genderValue = gender ?: return null
         val age = ageYears ?: return null
         val height = heightCm ?: return null
-        val kilograms = weightKg ?: return null
+        val kilograms = if (profile) {
+            profileKilograms() ?: return null
+        } else {
+            weightKg ?: return null
+        }
         val savedWeightUnit = weightUnit ?: return null
-        val savedWaterUnit = waterUnit ?: return null
+        val savedWaterUnit = waterUnit ?: if (profile) waterUnitMl else return null
         val savedHeightUnit = heightUnit ?: return null
         val weekCount = weeks ?: return null
         if (weekCount == 0 || onboardingGoal(goal) == null) {
             return null
         }
+        val today = clock.now().toLocalDateTime(TimeZone.UTC).date
         return SavedProfile(
             id = 0L,
             heightCm = height,
@@ -400,7 +572,24 @@ class OnboardingStore(
             languageCode = locale.languageTag,
             calorieBudget = calorieBudgetOrZero(),
             waterTargetMillilitres = waterTargetMillilitres(kilograms),
-            targetWeightLb = targetWeightLb().toInt(),
+            targetWeightLb = if (profile && goal != null) {
+                resolvedGoalTarget()
+            } else {
+                targetWeightLb().toInt()
+            },
+            goal = if (includePlan) goal else null,
+            currentWeightLb = if (includePlan) currentWeightLb() else null,
+            targetDate = if (includePlan) targetDateInt() else null,
+            loggedAtEpochMillis = if (includePlan) clock.now().toEpochMilliseconds() else 0L,
+            logDate = if (includePlan) {
+                formatDateToInt(
+                    day = today.day,
+                    month = today.month.number,
+                    year = today.year,
+                )
+            } else {
+                null
+            },
         )
     }
 
@@ -440,11 +629,12 @@ class OnboardingStore(
         val paceShown = splitHundredths(paceHundredths)
         val currentDisplay = displayPounds(currentWeightLb())
         val reach = reachDate()
+        val kilograms = if (profile) profileKilograms() else weightKg
         return OnboardingState(
             step = step,
             heightCm = height ?: 0,
             activityLevel = activityLevel,
-            waterTargetMillilitres = waterTargetMillilitres(weightKg),
+            waterTargetMillilitres = waterTargetMillilitres(kilograms),
             targetWeightLb = targetWeightLb(),
             calorieBudget = calorieBudgetOrZero(),
             languageCode = locale.languageTag,
@@ -482,6 +672,15 @@ class OnboardingStore(
             deltaWeight = if (shownTarget == 0) 0 else abs(currentDisplay - shownTarget),
             reachMonth = reach.first,
             reachDay = reach.second,
+            mealCount = if (mealStop == 0) 0 else mealStop + 1,
+            mealStop = mealStop,
+            dietQuality = dietQuality,
+            dietStop = dietStop(dietQuality),
+            activityStop = activityStop(activityLevel),
+            daysEarly = earlyDays,
+            durationWeeks = weeks ?: 0,
+            planBeat = planBeat,
+            openToday = openToday,
         )
     }
 
@@ -687,14 +886,62 @@ class OnboardingStore(
     }
 
     private fun reachDate(): Pair<Int, Int> {
-        if (!profile || pacePerWeekLb <= 0.0 || goal == null || goal == maintainWeightGoal) {
+        val days = adjustedDayCount ?: originalDayCount()
+        if (days <= 0) {
             return 0 to 0
         }
-        val pounds = abs(currentWeightLb() - resolvedGoalTarget()).toDouble()
-        val days = ((pounds / pacePerWeekLb) * daysPerWeek).roundToInt()
         val today = clock.now().toLocalDateTime(TimeZone.UTC).date
         val reach = today.plus(DatePeriod(days = days))
         return reach.month.number to reach.day
+    }
+
+    private fun originalDayCount(): Int {
+        if (!profile || pacePerWeekLb <= 0.0 || goal == null || goal == maintainWeightGoal) {
+            return 0
+        }
+        val pounds = abs(currentWeightLb() - resolvedGoalTarget()).toDouble()
+        return ((pounds / pacePerWeekLb) * daysPerWeek).roundToInt()
+    }
+
+    private fun applyPrediction() {
+        val original = originalDayCount()
+        if (original <= 0) {
+            return
+        }
+        val product = dietMultiplier(dietQuality) * activityDateMultiplier(activityLevel)
+        val clamped = product.coerceIn(minimumDateMultiplier, maximumDateMultiplier)
+        val adjusted = (original.toDouble() / clamped).toLong().toInt()
+        adjustedDayCount = adjusted
+        earlyDays = original - adjusted
+        weeks = (adjusted / daysPerWeek.toInt()).coerceAtLeast(1)
+    }
+
+    private fun applyMaintainPlan() {
+        adjustedDayCount = maintainPlanDays
+        earlyDays = 0
+        weeks = maintainPlanWeeks
+        if (activityLevel == unreadActivityLevel) {
+            activityLevel = moderateActive
+        }
+    }
+
+    private fun targetDateInt(): Int {
+        val days = adjustedDayCount ?: originalDayCount()
+        val today = clock.now().toLocalDateTime(TimeZone.UTC).date
+        val reach = if (days <= 0) today else today.plus(DatePeriod(days = days))
+        return formatDateToInt(
+            day = reach.day,
+            month = reach.month.number,
+            year = reach.year,
+        )
+    }
+
+    private fun profileKilograms(): Float? {
+        val pounds = weightLb
+        if (pounds == null || pounds == 0) {
+            return weightKg
+        }
+        return pounds / poundsToKilograms
     }
 
     private fun bmiInsight(): BmiInsight {
@@ -809,6 +1056,48 @@ private val onboardingSteps = listOf(
     OnboardingStep.Weeks,
 )
 
+private fun dietStop(quality: String): Int {
+    return when (quality) {
+        highlyProcessed -> 1
+        mostlyUnhealthy -> 2
+        balancedIsh -> 3
+        cleanEating -> 4
+        optimizeDiet -> 5
+        else -> 0
+    }
+}
+
+private fun activityStop(level: String): Int {
+    return when (level) {
+        mostlySeated -> 1
+        lightlyActive -> 2
+        moderateActive -> 3
+        mostlyWalking -> 4
+        else -> 0
+    }
+}
+
+private fun dietMultiplier(quality: String): Double {
+    return when (quality) {
+        highlyProcessed -> 1.1
+        mostlyUnhealthy -> 1.07
+        balancedIsh -> 1.05
+        cleanEating -> 1.03
+        optimizeDiet -> 1.02
+        else -> 1.02
+    }
+}
+
+private fun activityDateMultiplier(level: String): Double {
+    return when (level) {
+        mostlySeated -> 1.1
+        lightlyActive -> 1.07
+        moderateActive -> 1.04
+        mostlyWalking -> 1.02
+        else -> 1.02
+    }
+}
+
 private fun onboardingGoal(goal: String?): OnboardingGoal? {
     return when (goal) {
         looseWeightGoal -> OnboardingGoal.LooseWeight
@@ -828,6 +1117,20 @@ private const val mostlySeated = "MOSTLY_SEATED"
 private const val lightlyActive = "LIGHTLY_ACTIVE"
 private const val moderateActive = "MODERATE_ACTIVE"
 private const val mostlyWalking = "MOSTLY_WALKING"
+private const val highlyProcessed = "HIGHLY_PROCESSED"
+private const val mostlyUnhealthy = "MOSTLY_UNHEALTHY"
+private const val balancedIsh = "BALANCED_ISH"
+private const val cleanEating = "CLEAN_EATING"
+private const val optimizeDiet = "OPTIMIZE"
+private const val waterUnitMl = "ml"
+private const val minimumMealStop = 1
+private const val maximumMealStop = 4
+private const val defaultMealStop = 2
+private const val maintainPlanDays = 28
+private const val maintainPlanWeeks = 4
+private const val minimumDateMultiplier = 1.0
+private const val maximumDateMultiplier = 1.15
+private const val poundsToKilograms = 2.20462f
 private const val centerBmi = 21.7
 private const val kgPerLb = 0.45359237
 private const val maleMillilitresPerKilogram = 35f

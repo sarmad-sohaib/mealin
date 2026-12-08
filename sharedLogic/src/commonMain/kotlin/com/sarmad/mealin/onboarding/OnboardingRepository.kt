@@ -15,6 +15,11 @@ data class SavedProfile(
     val calorieBudget: Int,
     val waterTargetMillilitres: Int,
     val targetWeightLb: Int,
+    val goal: String? = null,
+    val currentWeightLb: Int? = null,
+    val targetDate: Int? = null,
+    val loggedAtEpochMillis: Long = 0L,
+    val logDate: Int? = null,
 )
 
 interface OnboardingRepository {

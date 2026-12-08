@@ -156,6 +156,18 @@ struct OnboardingScreen: View {
             return "SetPaceHundredths"
         case .showGoals(_):
             return "ShowGoals"
+        case .setMealStop(_):
+            return "SetMealStop"
+        case .setDietQuality(_):
+            return "SetDietQuality"
+        case .showDiet(_):
+            return "ShowDiet"
+        case .showPlan(_):
+            return "ShowPlan"
+        case .advancePlan(_):
+            return "AdvancePlan"
+        case .openToday(_):
+            return "OpenToday"
         case .back(_):
             return "Back"
         }

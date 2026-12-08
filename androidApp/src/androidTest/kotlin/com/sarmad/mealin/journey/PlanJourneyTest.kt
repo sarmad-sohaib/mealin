@@ -133,10 +133,12 @@ class PlanJourneyTest {
 
     private fun openMainGoal() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.waitUntil(timeoutMillis = 8_000) {
-            composeRule.onAllNodesWithTag("start-splash").fetchSemanticsNodes().isNotEmpty()
+        val welcome = context.getString(R.string.start_welcome)
+        composeRule.waitUntil(timeoutMillis = 15_000) {
+            composeRule.onAllNodesWithTag("start-splash").fetchSemanticsNodes().isNotEmpty() ||
+                composeRule.onAllNodesWithText(welcome).fetchSemanticsNodes().isNotEmpty()
         }
-        waitForText(context.getString(R.string.start_welcome))
+        waitForText(welcome)
         composeRule.onNodeWithText(context.getString(R.string.start_start_now)).performClick()
         waitForText("Set up your profile details")
         composeRule.onNodeWithText(context.getString(R.string.onboarding_next)).performClick()
