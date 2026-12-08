@@ -13,6 +13,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -83,7 +85,11 @@ fun HomePlaces(
 ) {
     var place by remember { mutableStateOf(HomePlace.Today) }
     val motion = MaterialTheme.motionScheme
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         AnimatedContent(
             targetState = place,
             modifier = Modifier.weight(1f),
@@ -128,7 +134,8 @@ private fun HomeBar(
     place: HomePlace,
     onPlace: (HomePlace) -> Unit,
 ) {
-    ShortNavigationBar {
+    val scheme = MaterialTheme.colorScheme
+    ShortNavigationBar(containerColor = scheme.surface) {
         HomePlace.entries.forEach { item ->
             ShortNavigationBarItem(
                 selected = place == item,
@@ -136,6 +143,13 @@ private fun HomeBar(
                 icon = { PlaceIcon(place = item) },
                 label = { Text(text = stringResource(item.label)) },
                 modifier = Modifier.testTag(item.barTag),
+                colors = ShortNavigationBarItemDefaults.colors(
+                    selectedIconColor = scheme.onPrimaryContainer,
+                    selectedTextColor = scheme.primary,
+                    selectedIndicatorColor = scheme.primaryContainer,
+                    unselectedIconColor = scheme.onSurfaceVariant,
+                    unselectedTextColor = scheme.onSurfaceVariant,
+                ),
             )
         }
     }
