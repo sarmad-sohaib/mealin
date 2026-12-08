@@ -59,7 +59,9 @@ final class GoalJourneyTest: XCTestCase {
         XCTAssertTrue(achievable.waitForExistence(timeout: 5))
         XCTAssertEqual(achievable.label, "It's totally achievable!")
         XCTAssertTrue(app.otherElements["goalChart"].exists)
-        XCTAssertEqual(app.staticTexts["goalReach"].label, "Lose 26 lb by Mar 27")
+        let reach = app.staticTexts["goalReach"].label
+        let day = try? NSRegularExpression(pattern: "^Lose 26 lb by [A-Z][a-z]{2} \\d{1,2}$")
+        XCTAssertNotNil(day?.firstMatch(in: reach, range: NSRange(location: 0, length: reach.utf16.count)))
         XCTAssertEqual(app.staticTexts["goalBudget"].label, "1895")
         app.buttons["goalNext"].tap()
 

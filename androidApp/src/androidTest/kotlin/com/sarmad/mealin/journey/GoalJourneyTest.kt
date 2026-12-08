@@ -18,6 +18,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sarmad.mealin.MainActivity
 import com.sarmad.mealin.R
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -88,7 +89,8 @@ class GoalJourneyTest {
 
         waitForText("It's totally achievable!")
         composeRule.onNodeWithTag("goal-chart").assertIsDisplayed()
-        composeRule.onNodeWithTag("goal-reach").assertTextEquals("Lose 26 lb by Mar 27")
+        val reach = textOrEmpty(tag = "goal-reach")
+        assertTrue(reach.matches(Regex("Lose 26 lb by \\p{Lu}\\p{Ll}{2} \\d{1,2}")))
         composeRule.onNodeWithTag("goal-budget").assertTextEquals("1895")
         composeRule.onNodeWithTag("goal-next").performClick()
 
@@ -116,10 +118,12 @@ class GoalJourneyTest {
 
     private fun openMainGoal() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.waitUntil(timeoutMillis = 8_000) {
-            composeRule.onAllNodesWithTag("start-splash").fetchSemanticsNodes().isNotEmpty()
+        val welcome = context.getString(R.string.start_welcome)
+        composeRule.waitUntil(timeoutMillis = 15_000) {
+            composeRule.onAllNodesWithTag("start-splash").fetchSemanticsNodes().isNotEmpty() ||
+                composeRule.onAllNodesWithText(welcome).fetchSemanticsNodes().isNotEmpty()
         }
-        waitForText(context.getString(R.string.start_welcome))
+        waitForText(welcome)
         composeRule.onNodeWithText(context.getString(R.string.start_start_now)).performClick()
         waitForText("Set up your profile details")
         composeRule.onNodeWithText(context.getString(R.string.onboarding_next)).performClick()

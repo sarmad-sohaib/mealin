@@ -1,6 +1,7 @@
 package com.sarmad.mealin.onboarding
 
 // Profile rows: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
+// Plan rows: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 
 import com.sarmad.mealin.db.UserDatabase
 
@@ -47,6 +48,26 @@ class SqlDelightOnboardingRepository(
                 waterTargetMillilitres = profile.waterTargetMillilitres.toLong(),
                 targetWeightLb = profile.targetWeightLb.toLong(),
             )
+            val currentWeight = profile.currentWeightLb
+            if (currentWeight != null) {
+                val goalId = database.weightLogQueries.insertGoal(
+                    isCompleted = 0L,
+                    targetWeight = profile.targetWeightLb.toLong(),
+                    goal = profile.goal,
+                    activityLevel = profile.activityLevel,
+                    calorieBudget = profile.calorieBudget.toLong(),
+                    targetDate = profile.targetDate?.toLong(),
+                    updatedAt = profile.loggedAtEpochMillis,
+                    createdAt = profile.loggedAtEpochMillis,
+                ).value
+                database.weightLogQueries.insertLog(
+                    goalId = goalId,
+                    weightLb = currentWeight.toLong(),
+                    date = (profile.logDate ?: 0).toLong(),
+                    updatedAt = profile.loggedAtEpochMillis,
+                    createdAt = profile.loggedAtEpochMillis,
+                )
+            }
         }
     }
 }

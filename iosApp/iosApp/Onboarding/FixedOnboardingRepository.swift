@@ -78,5 +78,14 @@ func fedOnboardingState(store: OnboardingStore, budget: Int32) -> OnboardingStat
         deltaWeight: current.deltaWeight,
         reachMonth: current.reachMonth,
         reachDay: current.reachDay,
+        mealCount: current.mealCount,
+        mealStop: current.mealStop,
+        dietQuality: current.dietQuality,
+        dietStop: current.dietStop,
+        activityStop: current.activityStop,
+        daysEarly: current.daysEarly,
+        durationWeeks: current.durationWeeks,
+        planBeat: current.planBeat,
+        openToday: current.openToday,
     )
 }

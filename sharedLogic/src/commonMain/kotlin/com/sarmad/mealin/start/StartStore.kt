@@ -2,6 +2,7 @@ package com.sarmad.mealin.start
 
 // Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
 // First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
+// Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 // Clock and locale: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
 
 import com.sarmad.mealin.onboarding.OnboardingRepository
@@ -57,6 +58,8 @@ sealed interface StartIntent {
     ) : StartIntent
 
     data object ConfirmGuest : StartIntent
+
+    data object OpenSaved : StartIntent
 }
 
 class StartStore(
@@ -77,6 +80,7 @@ class StartStore(
             is StartIntent.SelectPreset -> selectPreset(intent.preset)
             is StartIntent.AdjustCalories -> adjustCalories(intent.delta)
             StartIntent.ConfirmGuest -> confirmGuest()
+            StartIntent.OpenSaved -> openSaved()
         }
     }
 
@@ -157,6 +161,18 @@ class StartStore(
         publish(
             step = StartStep.Today,
             calories = calories,
+            saved = true,
+        )
+    }
+
+    private fun openSaved() {
+        if (stateFlow.value.step != StartStep.PartOne) {
+            return
+        }
+        val savedProfile = repository.profile() ?: return
+        publish(
+            step = StartStep.Today,
+            calories = savedProfile.calorieBudget,
             saved = true,
         )
     }

@@ -3,6 +3,7 @@ import SharedLogic
 
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 // Goal: docs/decisions/2026-12-07-goal-pages-stay-on-the-onboarding-store.md
+// Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The numbers and unit codes are already on OnboardingState. This screen does not convert them.
 
@@ -49,10 +50,21 @@ struct ProfileScreen: View {
                 }
             }
             .task(id: state.step.name) {
-                guard state.step.name == "PartTwo" else { return }
+                let intent: OnboardingIntent?
+                switch state.step.name {
+                case "PartTwo":
+                    intent = OnboardingIntentShowGoals()
+                case "PartThree":
+                    intent = OnboardingIntentShowDiet()
+                case "PartFour":
+                    intent = OnboardingIntentShowPlan()
+                default:
+                    intent = nil
+                }
+                guard let intent else { return }
                 try? await Task.sleep(nanoseconds: profilePartBeatNanoseconds)
                 if !Task.isCancelled {
-                    send(OnboardingIntentShowGoals())
+                    send(intent)
                 }
             }
     }
@@ -73,6 +85,19 @@ struct ProfileScreen: View {
                 labelIdentifier: "goalPart",
                 titleIdentifier: "goalPartTitle",
             )
+        } else if state.step.name == "PartFour" {
+            partHeading(
+                label: state.goal == "MaintainWeight"
+                    ? String(localized: "goal_part")
+                    : String(localized: "plan_part"),
+                title: String(localized: "plan_part_title"),
+                labelIdentifier: "planPart",
+                titleIdentifier: "planPartTitle",
+            )
+        } else if planStep(state.step.name) {
+            PlanScreen(state: state) { intent in
+                send(intent)
+            }
         } else if goalStep(state.step.name) {
             GoalScreen(state: state) { intent in
                 send(intent)
@@ -429,6 +454,15 @@ struct ProfileScreen: View {
                 heightUnit: height,
             ),
         )
+    }
+
+    private func planStep(_ name: String) -> Bool {
+        name == "ActivityLevel" ||
+            name == "Meals" ||
+            name == "MealQuality" ||
+            name == "PredictedWeight" ||
+            name == "PlanProgress" ||
+            name == "PlanResult"
     }
 
     private func goalStep(_ name: String) -> Bool {
