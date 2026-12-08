@@ -1,6 +1,6 @@
 # 039 Today
 
-Status: Blocked
+Status: Ready
 
 Depends: 038
 
