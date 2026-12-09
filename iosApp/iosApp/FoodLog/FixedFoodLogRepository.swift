@@ -12,6 +12,10 @@ final class FixedFoodSearchRepository: NSObject, FoodSearchRepository {
         }
         return [fixtureFoodHit()]
     }
+
+    func firstServingId(foodId: Int64) -> KotlinLong? {
+        KotlinLong(value: 3)
+    }
 }
 
 final class FixedMealLogRepository: NSObject, MealLogRepository {
@@ -50,6 +54,7 @@ func fedFoodLogState() -> FoodLogState {
     FoodLogState(
         results: [fixtureFoodHit()],
         logged: fixtureLoggedFood(),
+        shown: nil,
     )
 }
 

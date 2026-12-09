@@ -166,6 +166,8 @@ interface CustomFoodRepository {
 
     fun food(id: Long): CustomFood?
 
+    fun allFoods(): List<CustomFood>
+
     fun insertServing(serving: NewCustomServing): CustomServing
 
     fun servings(foodId: Long): List<CustomServing>

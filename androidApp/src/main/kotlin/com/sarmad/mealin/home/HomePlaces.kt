@@ -26,6 +26,7 @@ import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,11 +81,18 @@ private enum class HomePlace(
 @Composable
 fun HomePlaces(
     reduceMotion: Boolean,
+    onToday: () -> Unit,
+    add: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    today: @Composable () -> Unit,
+    today: @Composable (openAdd: () -> Unit) -> Unit,
 ) {
     var place by remember { mutableStateOf(HomePlace.Today) }
     val motion = MaterialTheme.motionScheme
+    LaunchedEffect(place) {
+        if (place == HomePlace.Today) {
+            onToday()
+        }
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -101,10 +109,10 @@ fun HomePlaces(
             },
             label = "home-place",
         ) { current ->
-            if (current == HomePlace.Today) {
-                today()
-            } else {
-                PlacePage(place = current)
+            when (current) {
+                HomePlace.Today -> today { place = HomePlace.Add }
+                HomePlace.Add -> add()
+                else -> PlacePage(place = current)
             }
         }
         HomeBar(

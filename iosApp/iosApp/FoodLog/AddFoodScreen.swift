@@ -1,0 +1,356 @@
+import SwiftUI
+import SharedLogic
+
+// Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
+// Stored day: docs/decisions/2026-12-09-add-food-reads-the-stored-day.md
+// Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
+// The calorie line is logged.calories. This file does not calculate it.
+
+private let addGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
+private let addBright = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
+
+private enum AddShelf: String, CaseIterable {
+    case all
+    case myFoods
+    case myMeals
+    case scanned
+    case described
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .all:
+            return "food_tab_all"
+        case .myFoods:
+            return "food_tab_my_foods"
+        case .myMeals:
+            return "food_tab_my_meals"
+        case .scanned:
+            return "food_tab_scanned"
+        case .described:
+            return "food_tab_described"
+        }
+    }
+
+    var identifier: String {
+        switch self {
+        case .all:
+            return "addTabAll"
+        case .myFoods:
+            return "addTabMyFoods"
+        case .myMeals:
+            return "addTabMyMeals"
+        case .scanned:
+            return "addTabScanned"
+        case .described:
+            return "addTabDescribed"
+        }
+    }
+}
+
+private struct AddMeal: Identifiable {
+    let type: String
+    let title: LocalizedStringKey
+    let identifier: String
+    var id: String { type }
+}
+
+private let addMeals = [
+    AddMeal(type: "breakfast", title: "home_caption_breakfast", identifier: "addMealBreakfast"),
+    AddMeal(type: "lunch", title: "home_caption_lunch", identifier: "addMealLunch"),
+    AddMeal(type: "dinner", title: "home_caption_dinner", identifier: "addMealDinner"),
+    AddMeal(type: "snack", title: "home_caption_snacks", identifier: "addMealSnacks"),
+]
+
+struct AddFoodScreen: View {
+    let databases: InstalledDatabases
+    let onLogged: () -> Void
+    @State private var store: FoodLogStore
+    @State private var state: FoodLogState
+    @State private var shelf = AddShelf.all
+    @State private var mealType = "breakfast"
+    @State private var query = ""
+    @State private var opened = false
+    @State private var myFoods: [String] = []
+    @State private var myMeals: [String] = []
+    @State private var scanned: [String] = []
+    @State private var described: [String] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(databases: InstalledDatabases, onLogged: @escaping () -> Void) {
+        self.databases = databases
+        self.onLogged = onLogged
+        let store = addFoodStore(databases: databases)
+        _store = State(initialValue: store)
+        _state = State(initialValue: store.state.value)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("home_place_add")
+                    .font(.title.weight(.semibold))
+                    .accessibilityIdentifier("homePlacePageAdd")
+                if opened, let shown = state.shown {
+                    detail(shown)
+                } else {
+                    search
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: opened)
+        .task {
+            state = store.state.value
+            loadShelves()
+            for await next in store.state {
+                state = next
+            }
+        }
+    }
+
+    private var search: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            chipGrid {
+                ForEach(addMeals) { meal in
+                    chip(
+                        title: meal.title,
+                        identifier: meal.identifier,
+                        selected: mealType == meal.type,
+                    ) {
+                        mealType = meal.type
+                    }
+                }
+            }
+            HStack(alignment: .center, spacing: 8) {
+                TextField("food_query", text: $query)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("addQuery")
+                Button {
+                    shelf = .all
+                    Task { await searchFoods() }
+                } label: {
+                    Text("food_search")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(addGreen)
+                .accessibilityIdentifier("addSearch")
+            }
+            chipGrid {
+                ForEach(AddShelf.allCases, id: \.self) { item in
+                    chip(
+                        title: item.title,
+                        identifier: item.identifier,
+                        selected: shelf == item,
+                    ) {
+                        shelf = item
+                    }
+                }
+            }
+            Text(shelf.title)
+                .font(.headline)
+                .accessibilityIdentifier("addShelf")
+            shelfBody
+        }
+    }
+
+    @ViewBuilder
+    private var shelfBody: some View {
+        switch shelf {
+        case .all:
+            ForEach(Array(state.results), id: \.id) { hit in
+                Button {
+                    Task { await open(foodId: hit.id) }
+                } label: {
+                    Text(hit.name)
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 20))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(hit.name)
+                .accessibilityIdentifier("addFood")
+            }
+        case .myFoods:
+            shelfNames(myFoods)
+        case .myMeals:
+            shelfNames(myMeals)
+        case .scanned:
+            shelfNames(scanned)
+        case .described:
+            shelfNames(described)
+        }
+    }
+
+    @ViewBuilder
+    private func shelfNames(_ names: [String]) -> some View {
+        if names.isEmpty {
+            Text("food_empty")
+                .foregroundStyle(.secondary)
+        } else {
+            ForEach(Array(names.enumerated()), id: \.offset) { _, name in
+                Text(name)
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 20))
+            }
+        }
+    }
+
+    private func detail(_ shown: ShownFood) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Button {
+                opened = false
+            } label: {
+                Text("home_back")
+            }
+            .accessibilityIdentifier("addBack")
+            Text(mealTitle)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(shown.name)
+                .font(.title2.weight(.semibold))
+                .accessibilityIdentifier("addFoodName")
+            logButton
+            if let logged = state.logged, logged.foodId == shown.id {
+                Text(verbatim: caloriesText(logged.calories))
+                    .font(.largeTitle.weight(.semibold))
+                    .foregroundStyle(addBright)
+                    .accessibilityIdentifier("addLoggedCalories")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var logButton: some View {
+        if #available(iOS 26, *) {
+            Button {
+                Task { await logShownFood() }
+            } label: {
+                Text("food_log").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(addGreen)
+            .accessibilityIdentifier("addLog")
+        } else {
+            Button {
+                Task { await logShownFood() }
+            } label: {
+                Text("food_log").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(addGreen)
+            .accessibilityIdentifier("addLog")
+        }
+    }
+
+    private var mealTitle: LocalizedStringKey {
+        addMeals.first { meal in meal.type == mealType }?.title ?? "home_caption_breakfast"
+    }
+
+    private func chipGrid<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: 108), spacing: 8)],
+            alignment: .leading,
+            spacing: 8,
+            content: content,
+        )
+    }
+
+    private func chip(
+        title: LocalizedStringKey,
+        identifier: String,
+        selected: Bool,
+        action: @escaping () -> Void,
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .foregroundStyle(selected ? Color.white : addGreen)
+                .background(selected ? addGreen : Color.white.opacity(0.72), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func searchFoods() async {
+        try? await store.apply(
+            intent: FoodLogIntentSearch(query: query, offset: 0, limit: 10),
+        )
+        state = store.state.value
+    }
+
+    private func open(foodId: Int64) async {
+        try? await store.apply(intent: FoodLogIntentShowFood(foodId: foodId))
+        state = store.state.value
+        if state.shown?.id == foodId {
+            opened = true
+        }
+    }
+
+    private func logShownFood() async {
+        guard let shown = state.shown else { return }
+        try? await store.apply(
+            intent: FoodLogIntentLogMeal(
+                mealType: mealType,
+                foodId: shown.id,
+                servingId: shown.servingId,
+                quantity: 1,
+            ),
+        )
+        state = store.state.value
+        onLogged()
+    }
+
+    private func loadShelves() {
+        let loaded = readFoodShelves(databases: databases)
+        myFoods = swiftNames(loaded.myFoods)
+        myMeals = swiftNames(loaded.myMeals)
+        scanned = swiftNames(loaded.scanned)
+        described = swiftNames(loaded.described)
+    }
+
+    private func caloriesText(_ calories: Float) -> String {
+        String(
+            format: String(localized: "food_kcal"),
+            locale: Locale(identifier: "en_US_POSIX"),
+            Int(calories.rounded()),
+        )
+    }
+}
+
+private func addFoodStore(databases: InstalledDatabases) -> FoodLogStore {
+    FoodLogStore(
+        search: SqlDelightFoodSearch(database: databases.catalog),
+        meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
+        clock: SystemClockKt.systemClock(),
+    )
+}
+
+private func readFoodShelves(databases: InstalledDatabases) -> FoodShelves {
+    let foods = SqlDelightCustomFoodRepository(user: databases.user).allFoods()
+    let meals = CustomMealStore(
+        meals: SqlDelightCustomMealRepository(
+            catalog: databases.catalog,
+            user: databases.user,
+        ),
+        clock: SystemClockKt.systemClock(),
+    ).meals()
+    return FoodShelvesKt.foodShelves(foods: foods, meals: meals)
+}
+
+private func swiftNames(_ names: Any) -> [String] {
+    if let values = names as? [String] {
+        return values
+    }
+    if let values = names as? NSArray {
+        return values.compactMap { value in value as? String }
+    }
+    return []
+}

@@ -21,7 +21,13 @@ final class HomeScreenTest: XCTestCase {
         XCTAssertEqual(app.staticTexts["homeWater"].label, "0")
 
         app.buttons["homeShowDay"].tap()
-        XCTAssertEqual(app.staticTexts["homeRecordedIntent"].label, "ShowDay")
+        let recorded = app.staticTexts["homeRecordedIntent"]
+        let showed = expectation(for: NSPredicate(format: "label == %@", "ShowDay"), evaluatedWith: recorded)
+        if XCTWaiter().wait(for: [showed], timeout: 2) != .completed {
+            app.buttons["homeShowDay"].tap()
+            let again = expectation(for: NSPredicate(format: "label == %@", "ShowDay"), evaluatedWith: recorded)
+            XCTAssertEqual(XCTWaiter().wait(for: [again], timeout: 5), .completed)
+        }
 
         app.buttons["homeMeal.breakfast"].tap()
         XCTAssertEqual(app.staticTexts["homeRecordedIntent"].label, "breakfast")

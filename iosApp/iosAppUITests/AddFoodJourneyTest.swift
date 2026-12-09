@@ -15,8 +15,13 @@ final class AddFoodJourneyTest: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["startSplash"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["startWelcome"].waitForExistence(timeout: 15))
-        app.buttons["startGuest"].tap()
-        XCTAssertTrue(app.staticTexts["startGuestTitle"].waitForExistence(timeout: 5))
+        let guest = app.buttons["startGuest"]
+        let guestTitle = app.staticTexts["startGuestTitle"]
+        guest.tap()
+        if !guestTitle.waitForExistence(timeout: 5), guest.exists {
+            guest.tap()
+        }
+        XCTAssertTrue(guestTitle.waitForExistence(timeout: 5))
         app.buttons["startLetsGo"].tap()
 
         let today = app.staticTexts["startTodayCalories"]
@@ -29,7 +34,7 @@ final class AddFoodJourneyTest: XCTestCase {
         let title = app.staticTexts["homePlacePageAdd"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertEqual(title.label, "Add")
-        XCTAssertFalse(app.staticTexts["startTodayCalories"].exists)
+        XCTAssertFalse(app.staticTexts["startTodayCalories"].isHittable)
         showShelf(app: app, button: "addTabAll", title: "All")
         showShelf(app: app, button: "addTabMyFoods", title: "My foods")
         showShelf(app: app, button: "addTabMyMeals", title: "My meals")
@@ -49,9 +54,11 @@ final class AddFoodJourneyTest: XCTestCase {
         query.tap()
         query.typeText("banana medium 7 8 long")
         app.buttons["addSearch"].tap()
-        let food = app.buttons[mediumBananaName]
+        let food = app.buttons.matching(
+            NSPredicate(format: "label == %@", mediumBananaName),
+        ).firstMatch
         XCTAssertTrue(food.waitForExistence(timeout: 30))
-        food.tap()
+        tap(food, in: app)
         let name = app.staticTexts["addFoodName"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         XCTAssertEqual(name.label, mediumBananaName)

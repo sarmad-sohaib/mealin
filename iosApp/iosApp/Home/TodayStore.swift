@@ -4,7 +4,7 @@ import SharedLogic
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
 // The screen reads this state. It does not subtract calories.
-// MealLog has no day total. A logged meal arrives in task 040.
+// Meal calories are the stored MealLog totals.
 
 struct TodayWeight {
     var currentLb: Int32
@@ -13,7 +13,7 @@ struct TodayWeight {
 
 func makeTodayStore(databases: InstalledDatabases) -> HomeDayStore {
     HomeDayStore(
-        meals: FixedDayMeals(),
+        meals: SqlDelightDayMeals(user: databases.user),
         water: SqlDelightWaterRepository(
             database: databases.water,
             userDatabase: databases.user,

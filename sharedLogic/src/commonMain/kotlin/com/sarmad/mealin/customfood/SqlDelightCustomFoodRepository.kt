@@ -49,6 +49,26 @@ class SqlDelightCustomFoodRepository(
         )
     }
 
+    override fun allFoods(): List<CustomFood> {
+        return user.customFoodQueries.allFoods().executeAsList().map { row ->
+            CustomFood(
+                id = row.id,
+                userId = row.userId,
+                name = row.name,
+                imageId = row.imageId,
+                brand = row.brand,
+                calories = row.calories.toFloat(),
+                protein = row.protein.toFloat(),
+                carbs = row.carbs.toFloat(),
+                fat = row.fat.toFloat(),
+                category = row.category,
+                upcCode = row.upcCode,
+                createdAt = row.createdAt,
+                updatedAt = row.updatedAt,
+            )
+        }
+    }
+
     override fun insertServing(serving: NewCustomServing): CustomServing {
         val id = user.transactionWithResult {
             user.customFoodMeasurementQueries.insertServing(

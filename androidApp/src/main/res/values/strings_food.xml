@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="food_kcal">%1$.0f kcal</string>
+    <string name="food_query">Food name</string>
     <string name="food_search">Search</string>
     <string name="food_log">Log meal</string>
+    <string name="food_tab_all">All</string>
+    <string name="food_tab_my_foods">My foods</string>
+    <string name="food_tab_my_meals">My meals</string>
+    <string name="food_tab_scanned">Scanned</string>
+    <string name="food_tab_described">Described</string>
+    <string name="food_empty">Nothing saved</string>
 </resources>

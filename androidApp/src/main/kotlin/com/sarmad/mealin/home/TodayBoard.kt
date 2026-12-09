@@ -73,6 +73,7 @@ fun TodayBoard(
     weight: TodayWeight,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
+    onOpenAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var place by remember { mutableStateOf<TodayPlace>(TodayPlace.Day) }
@@ -89,6 +90,7 @@ fun TodayBoard(
                 weight = weight,
                 reduceMotion = reduceMotion,
                 onIntent = onIntent,
+                onOpenAdd = onOpenAdd,
                 onPlace = { place = it },
             )
             TodayPlace.Water -> StoredPlace(
@@ -125,6 +127,7 @@ private fun DayDashboard(
     weight: TodayWeight,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
+    onOpenAdd: () -> Unit,
     onPlace: (TodayPlace) -> Unit,
 ) {
     Column(
@@ -145,6 +148,12 @@ private fun DayDashboard(
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            TextButton(
+                onClick = onOpenAdd,
+                modifier = Modifier.testTag("today-open-add"),
+            ) {
+                Text(text = stringResource(R.string.home_place_add))
+            }
             TextButton(
                 onClick = { onPlace(TodayPlace.Settings) },
                 modifier = Modifier.testTag("today-settings"),

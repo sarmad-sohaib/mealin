@@ -86,7 +86,7 @@ class AddFoodJourneyTest {
         composeRule.waitUntil(timeoutMillis = 30_000) {
             composeRule.onAllNodesWithText(mediumBananaName).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText(mediumBananaName).performClick()
+        composeRule.onAllNodesWithText(mediumBananaName)[0].performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {
             textOrEmpty(tag = "add-food-name") == mediumBananaName
         }

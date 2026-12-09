@@ -113,6 +113,8 @@ struct FoodLogScreen: View {
         switch onEnum(of: intent) {
         case .search(_):
             return "Search"
+        case .showFood(_):
+            return "ShowFood"
         case .logMeal(_):
             return "LogMeal"
         }

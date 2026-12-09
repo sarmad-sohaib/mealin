@@ -3,7 +3,7 @@ import SwiftUI
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // One place is visible. The tab bar is the system bar.
-// The Today content is passed in. This file does not read a calorie budget.
+// Today and Add are passed in. This file does not read a calorie budget.
 
 private let placeGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 
@@ -15,20 +15,32 @@ private enum HomePlace: Hashable {
     case progress
 }
 
-struct HomePlaces<TodayContent: View>: View {
-    @ViewBuilder var today: () -> TodayContent
+struct HomePlaces<TodayContent: View, AddContent: View>: View {
+    private let today: (_ openAdd: @escaping () -> Void) -> TodayContent
+    private let add: () -> AddContent
+    private let onToday: () -> Void
     @State private var place = HomePlace.today
+
+    init(
+        @ViewBuilder today: @escaping (_ openAdd: @escaping () -> Void) -> TodayContent,
+        @ViewBuilder add: @escaping () -> AddContent,
+        onToday: @escaping () -> Void,
+    ) {
+        self.today = today
+        self.add = add
+        self.onToday = onToday
+    }
 
     var body: some View {
         TabView(selection: $place) {
             Tab("home_place_today", systemImage: "sun.max", value: HomePlace.today) {
-                today()
+                today { place = .add }
             }
             Tab("home_place_activities", systemImage: "figure.walk", value: HomePlace.activities) {
                 placePage(key: "home_place_activities", identifier: "homePlacePageActivities")
             }
             Tab("home_place_add", systemImage: "plus.circle.fill", value: HomePlace.add) {
-                placePage(key: "home_place_add", identifier: "homePlacePageAdd")
+                add()
             }
             Tab("home_place_recipes", systemImage: "book", value: HomePlace.recipes) {
                 placePage(key: "home_place_recipes", identifier: "homePlacePageRecipes")
@@ -38,6 +50,11 @@ struct HomePlaces<TodayContent: View>: View {
             }
         }
         .tint(placeGreen)
+        .onChange(of: place) { _, newPlace in
+            if newPlace == .today {
+                onToday()
+            }
+        }
     }
 
     private func placePage(key: LocalizedStringKey, identifier: String) -> some View {

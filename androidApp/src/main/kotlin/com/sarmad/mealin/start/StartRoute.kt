@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.sarmad.mealin.db.InstalledDatabases
+import com.sarmad.mealin.foodlog.AddFoodScreen
 import com.sarmad.mealin.home.HomeDayIntent
 import com.sarmad.mealin.home.todayStore
 import com.sarmad.mealin.home.todayWeight
@@ -75,6 +76,19 @@ fun StartRoute(databases: InstalledDatabases) {
             scope.launch {
                 homeStore.apply(intent)
             }
+        },
+        add = {
+            AddFoodScreen(
+                databases = databases,
+                reduceMotion = rememberReduceMotion(),
+                onLogged = {
+                    scope.launch {
+                        homeStore.apply(
+                            HomeDayIntent.ShowDay(date = homeStore.state.value.date),
+                        )
+                    }
+                },
+            )
         },
     )
 }
