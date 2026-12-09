@@ -6,15 +6,14 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-None.
+- [040 Add food](040-add-food.md) — Depends: 039
 
 ## In progress
 
-- [039 Today](039-today.md) — Depends: 038
+None.
 
 ## Blocked
 
-- [040 Add food](040-add-food.md) — Depends: 039
 - [041 Meal detail](041-meal-detail.md) — Depends: 040
 - [042 Water](042-water.md) — Depends: 041
 - [043 Progress](043-progress.md) — Depends: 042
@@ -75,4 +74,5 @@ None.
 - [036 Goal](036-goal.md) — Depends: 035
 - [037 Activity and the plan](037-plan.md) — Depends: 036
 - [038 The five tabs](038-five-tabs.md) — Depends: 037
+- [039 Today](039-today.md) — Depends: 038
 

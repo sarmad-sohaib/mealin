@@ -1,6 +1,6 @@
 # 040 Add food
 
-Status: Blocked
+Status: Ready
 
 Depends: 039
 
