@@ -7,6 +7,7 @@ package com.sarmad.mealin.start
 // Profile: docs/decisions/2026-12-07-profile-is-one-onboarding-step.md
 // Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 // Five places: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
+// Today shows the stored day. This file does not subtract calories.
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -57,7 +58,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.home.HomeDayIntent
+import com.sarmad.mealin.home.HomeDayState
 import com.sarmad.mealin.home.HomePlaces
+import com.sarmad.mealin.home.TodayBoard
+import com.sarmad.mealin.home.TodayWeight
 import com.sarmad.mealin.onboarding.OnboardingIntent
 import com.sarmad.mealin.onboarding.OnboardingState
 import com.sarmad.mealin.onboarding.ProfileScreen
@@ -72,6 +77,9 @@ fun StartScreen(
     onIntent: (StartIntent) -> Unit,
     profileState: OnboardingState,
     onProfileIntent: (OnboardingIntent) -> Unit,
+    homeState: HomeDayState,
+    weight: TodayWeight,
+    onHomeIntent: (HomeDayIntent) -> Unit,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -119,8 +127,10 @@ fun StartScreen(
                     onIntent = onIntent,
                 )
                 StartStep.Today -> Today(
-                    state = state,
+                    state = homeState,
+                    weight = weight,
                     reduceMotion = reduceMotion,
+                    onIntent = onHomeIntent,
                 )
             }
         }
@@ -334,40 +344,17 @@ private fun Guest(
 
 @Composable
 private fun Today(
-    state: StartState,
+    state: HomeDayState,
+    weight: TodayWeight,
     reduceMotion: Boolean,
+    onIntent: (HomeDayIntent) -> Unit,
 ) {
     HomePlaces(reduceMotion = reduceMotion) {
-        TodayCalories(state = state)
-    }
-}
-
-@Composable
-private fun TodayCalories(state: StartState) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeContentPadding(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.start_today),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = state.calorieTarget.toString(),
-            modifier = Modifier.testTag("start-today-calories"),
-            style = MaterialTheme.typography.displayLarge,
-            color = BrightGreen,
-        )
-        Text(
-            text = stringResource(R.string.start_kcal_day),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        TodayBoard(
+            state = state,
+            weight = weight,
+            reduceMotion = reduceMotion,
+            onIntent = onIntent,
         )
     }
 }

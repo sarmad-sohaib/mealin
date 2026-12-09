@@ -1,0 +1,554 @@
+package com.sarmad.mealin.home
+
+// Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
+// Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
+// The numbers on screen are already on HomeDayState and TodayWeight.
+// This file does not subtract calories and does not convert pounds.
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import com.sarmad.mealin.R
+import com.sarmad.mealin.nutrition.formatDateToInt
+import java.time.LocalDate
+
+private sealed interface TodayPlace {
+    data object Day : TodayPlace
+
+    data object Water : TodayPlace
+
+    data class Meal(
+        val type: String,
+    ) : TodayPlace
+
+    data object Settings : TodayPlace
+
+    data object WeighIn : TodayPlace
+}
+
+@Composable
+fun TodayBoard(
+    state: HomeDayState,
+    weight: TodayWeight,
+    reduceMotion: Boolean,
+    onIntent: (HomeDayIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var place by remember { mutableStateOf<TodayPlace>(TodayPlace.Day) }
+    val motion = MaterialTheme.motionScheme
+    AnimatedContent(
+        targetState = place,
+        modifier = modifier.fillMaxSize(),
+        transitionSpec = { todayTransition(reduceMotion = reduceMotion, motion = motion) },
+        label = "today-place",
+    ) { current ->
+        when (current) {
+            TodayPlace.Day -> DayDashboard(
+                state = state,
+                weight = weight,
+                reduceMotion = reduceMotion,
+                onIntent = onIntent,
+                onPlace = { place = it },
+            )
+            TodayPlace.Water -> StoredPlace(
+                title = stringResource(R.string.home_caption_water),
+                value = state.waterMillilitres.toString(),
+                valueTag = "today-page-water",
+                onBack = { place = TodayPlace.Day },
+            )
+            is TodayPlace.Meal -> StoredPlace(
+                title = stringResource(mealCaption(current.type)),
+                value = mealCalories(state = state, type = current.type).toString(),
+                valueTag = "today-page-meal",
+                onBack = { place = TodayPlace.Day },
+            )
+            TodayPlace.Settings -> StoredPlace(
+                title = stringResource(R.string.home_settings),
+                titleTag = "today-page-settings",
+                onBack = { place = TodayPlace.Day },
+            )
+            TodayPlace.WeighIn -> StoredPlace(
+                title = stringResource(R.string.home_weigh_in),
+                titleTag = "today-page-weigh-in",
+                value = weight.currentLb.toString(),
+                valueTag = "today-page-weight",
+                onBack = { place = TodayPlace.Day },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DayDashboard(
+    state: HomeDayState,
+    weight: TodayWeight,
+    reduceMotion: Boolean,
+    onIntent: (HomeDayIntent) -> Unit,
+    onPlace: (TodayPlace) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeContentPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.start_today),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            TextButton(
+                onClick = { onPlace(TodayPlace.Settings) },
+                modifier = Modifier.testTag("today-settings"),
+            ) {
+                Text(text = stringResource(R.string.home_settings))
+            }
+        }
+        DayStrip(
+            selected = state.date,
+            onShowDay = { date -> onIntent(HomeDayIntent.ShowDay(date = date)) },
+        )
+        CalorieCard(state = state)
+        MealRow(
+            caption = R.string.home_caption_breakfast,
+            calories = state.breakfast,
+            rowTag = "today-meal-breakfast",
+            valueTag = "today-breakfast",
+            onClick = { onPlace(TodayPlace.Meal(type = "breakfast")) },
+        )
+        MealRow(
+            caption = R.string.home_caption_lunch,
+            calories = state.lunch,
+            rowTag = "today-meal-lunch",
+            valueTag = "today-lunch",
+            onClick = { onPlace(TodayPlace.Meal(type = "lunch")) },
+        )
+        MealRow(
+            caption = R.string.home_caption_dinner,
+            calories = state.dinner,
+            rowTag = "today-meal-dinner",
+            valueTag = "today-dinner",
+            onClick = { onPlace(TodayPlace.Meal(type = "dinner")) },
+        )
+        MealRow(
+            caption = R.string.home_caption_snacks,
+            calories = state.snacks,
+            rowTag = "today-meal-snacks",
+            valueTag = "today-snacks",
+            onClick = { onPlace(TodayPlace.Meal(type = "snack")) },
+        )
+        MealRow(
+            caption = R.string.home_caption_water,
+            calories = state.waterMillilitres,
+            rowTag = "today-open-water",
+            valueTag = "today-water",
+            onClick = { onPlace(TodayPlace.Water) },
+        )
+        WeightCard(
+            weight = weight,
+            reduceMotion = reduceMotion,
+            onWeighIn = { onPlace(TodayPlace.WeighIn) },
+        )
+    }
+}
+
+@Composable
+private fun DayStrip(
+    selected: Int,
+    onShowDay: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("today-day-strip"),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        dayStrip(selected).forEach { date ->
+            DayChip(
+                date = date,
+                selected = date == selected,
+                onShowDay = onShowDay,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DayChip(
+    date: Int,
+    selected: Boolean,
+    onShowDay: (Int) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val background = if (selected) scheme.primary else scheme.surfaceContainerLow
+    val content = if (selected) scheme.onPrimary else scheme.onSurface
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .height(48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(background)
+            .clickable(onClick = { onShowDay(date) })
+            .then(if (selected) Modifier else Modifier.testTag("today-day")),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = dayLabel(date),
+            color = content,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = if (selected) Modifier.testTag("today-day-selected") else Modifier,
+        )
+    }
+}
+
+@Composable
+private fun CalorieCard(state: HomeDayState) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .padding(horizontal = 16.dp, vertical = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CountColumn(
+            caption = R.string.home_caption_eaten,
+            value = state.eaten.toString(),
+            valueTag = "today-eaten",
+            emphasize = false,
+        )
+        CountColumn(
+            caption = R.string.home_caption_burned,
+            value = state.burned.toString(),
+            valueTag = "today-burned",
+            emphasize = false,
+        )
+        CountColumn(
+            caption = R.string.home_caption_remaining,
+            value = state.remaining.toString(),
+            valueTag = "start-today-calories",
+            emphasize = true,
+        )
+    }
+}
+
+@Composable
+private fun RowScope.CountColumn(
+    caption: Int,
+    value: String,
+    valueTag: String,
+    emphasize: Boolean,
+) {
+    Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(caption),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = value,
+            modifier = Modifier.testTag(valueTag),
+            style = if (emphasize) {
+                MaterialTheme.typography.headlineMedium
+            } else {
+                MaterialTheme.typography.titleLarge
+            },
+            color = if (emphasize) {
+                MaterialTheme.colorScheme.secondary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+        )
+    }
+}
+
+@Composable
+private fun MealRow(
+    caption: Int,
+    calories: Int,
+    rowTag: String,
+    valueTag: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 18.dp)
+            .testTag(rowTag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(caption),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = calories.toString(),
+            modifier = Modifier.testTag(valueTag),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+private fun WeightCard(
+    weight: TodayWeight,
+    reduceMotion: Boolean,
+    onWeighIn: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.home_weight),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        WeightLine(
+            current = weight.currentLb,
+            target = weight.targetLb,
+            reduceMotion = reduceMotion,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = weight.currentLb.toString(),
+                modifier = Modifier.testTag("today-current-weight"),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            TextButton(
+                onClick = onWeighIn,
+                modifier = Modifier.testTag("today-weigh-in"),
+            ) {
+                Text(text = stringResource(R.string.home_weigh_in))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeightLine(
+    current: Int,
+    target: Int,
+    reduceMotion: Boolean,
+) {
+    val reveal by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = if (reduceMotion) {
+            snap()
+        } else {
+            MaterialTheme.motionScheme.defaultSpatialSpec()
+        },
+        label = "today-weight-line",
+    )
+    val line = MaterialTheme.colorScheme.primary
+    val mark = MaterialTheme.colorScheme.secondary
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(140.dp)
+            .testTag("today-weight-chart"),
+    ) {
+        val startY = chartY(value = current, current = current, target = target, height = size.height)
+        val endY = chartY(value = target, current = current, target = target, height = size.height)
+        val start = Offset(x = 24f, y = startY)
+        val end = Offset(x = size.width - 24f, y = endY)
+        val drawn = Offset(
+            x = start.x + (end.x - start.x) * reveal,
+            y = start.y + (end.y - start.y) * reveal,
+        )
+        drawLine(
+            color = line,
+            start = start,
+            end = drawn,
+            strokeWidth = 8f,
+            cap = StrokeCap.Round,
+        )
+        drawCircle(color = mark, radius = 10f, center = start)
+        if (reveal > 0.98f) {
+            drawCircle(color = line, radius = 10f, center = end)
+        }
+    }
+}
+
+@Composable
+private fun StoredPlace(
+    title: String,
+    onBack: () -> Unit,
+    titleTag: String? = null,
+    value: String? = null,
+    valueTag: String? = null,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeContentPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TextButton(
+            onClick = onBack,
+            modifier = Modifier.testTag("today-back"),
+        ) {
+            Text(text = stringResource(R.string.home_back))
+        }
+        Text(
+            text = title,
+            modifier = if (titleTag == null) Modifier else Modifier.testTag(titleTag),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (value != null && valueTag != null) {
+            Text(
+                text = value,
+                modifier = Modifier.testTag(valueTag),
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
+}
+
+private fun mealCaption(type: String): Int {
+    return when (type) {
+        "lunch" -> R.string.home_caption_lunch
+        "dinner" -> R.string.home_caption_dinner
+        "snack" -> R.string.home_caption_snacks
+        else -> R.string.home_caption_breakfast
+    }
+}
+
+private fun mealCalories(
+    state: HomeDayState,
+    type: String,
+): Int {
+    return when (type) {
+        "lunch" -> state.lunch
+        "dinner" -> state.dinner
+        "snack" -> state.snacks
+        else -> state.breakfast
+    }
+}
+
+private fun todayTransition(
+    reduceMotion: Boolean,
+    motion: MotionScheme,
+): ContentTransform {
+    if (reduceMotion) {
+        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
+            fadeOut(animationSpec = motion.fastEffectsSpec())
+    }
+    val enter = slideInHorizontally(
+        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
+    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
+    val exit = slideOutHorizontally(
+        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
+    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
+    return enter togetherWith exit
+}
+
+private fun dayStrip(selected: Int): List<Int> {
+    val parsed = parseDay(selected) ?: return listOf(selected)
+    return (-3..3).map { offset ->
+        val next = parsed.plusDays(offset.toLong())
+        formatDateToInt(
+            day = next.dayOfMonth,
+            month = next.monthValue,
+            year = next.year,
+        )
+    }
+}
+
+private fun dayLabel(date: Int): String {
+    return parseDay(date)?.dayOfMonth?.toString() ?: date.toString()
+}
+
+private fun parseDay(date: Int): LocalDate? {
+    val text = date.toString().padStart(8, '0')
+    val day = text.substring(0, 2).toIntOrNull() ?: return null
+    val month = text.substring(2, 4).toIntOrNull() ?: return null
+    val year = text.substring(4, 8).toIntOrNull() ?: return null
+    return runCatching { LocalDate.of(year, month, day) }.getOrNull()
+}
+
+private fun chartY(
+    value: Int,
+    current: Int,
+    target: Int,
+    height: Float,
+): Float {
+    if (current == 0 && target == 0) {
+        return height * 0.55f
+    }
+    val high = maxOf(current, target).coerceAtLeast(1).toFloat()
+    return height * (0.82f - 0.64f * (value.toFloat() / high))
+}

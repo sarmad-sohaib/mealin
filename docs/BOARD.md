@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [039 Today](039-today.md) — Depends: 038
+None.
 
 ## In progress
 
-None.
+- [039 Today](039-today.md) — Depends: 038
 
 ## Blocked
 
