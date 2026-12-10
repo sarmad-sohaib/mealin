@@ -39,3 +39,10 @@ containersInIdOrder:
 SELECT id, name, containerSize
 FROM WaterContainer
 ORDER BY id;
+
+updateContainer:
+UPDATE WaterContainer
+SET name = :name,
+    containerSize = :containerSize,
+    updatedAt = :updatedAt
+WHERE id = :id;

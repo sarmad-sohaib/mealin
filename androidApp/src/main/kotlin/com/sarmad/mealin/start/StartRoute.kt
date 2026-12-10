@@ -17,6 +17,8 @@ import com.sarmad.mealin.home.HomeDayIntent
 import com.sarmad.mealin.home.mealDetailStore
 import com.sarmad.mealin.home.todayStore
 import com.sarmad.mealin.home.todayWeight
+import com.sarmad.mealin.water.SqlDelightWaterRepository
+import com.sarmad.mealin.water.WaterStore
 import com.sarmad.mealin.onboarding.OnboardingStep
 import com.sarmad.mealin.onboarding.OnboardingStore
 import com.sarmad.mealin.onboarding.SqlDelightOnboardingRepository
@@ -47,11 +49,21 @@ fun StartRoute(databases: InstalledDatabases) {
     }
     val homeStore = remember(databases) { todayStore(databases) }
     val mealStore = remember(databases) { mealDetailStore(databases) }
+    val waterStore = remember(databases) {
+        WaterStore(
+            repository = SqlDelightWaterRepository(
+                database = databases.water,
+                userDatabase = databases.user,
+            ),
+            clock = Clock.System,
+        )
+    }
     var weight by remember(databases) { mutableStateOf(todayWeight(user = databases.user)) }
     val state by store.state.collectAsState()
     val profileState by profileStore.state.collectAsState()
     val homeState by homeStore.state.collectAsState()
     val mealState by mealStore.state.collectAsState()
+    val waterState by waterStore.state.collectAsState()
     val scope = rememberCoroutineScope()
     LaunchedEffect(state.step) {
         if (state.step == StartStep.Today) {
@@ -64,6 +76,7 @@ fun StartRoute(databases: InstalledDatabases) {
         profileState = profileState,
         homeState = homeState,
         mealState = mealState,
+        waterState = waterState,
         weight = weight,
         reduceMotion = rememberReduceMotion(),
         onIntent = { intent ->
@@ -87,6 +100,18 @@ fun StartRoute(databases: InstalledDatabases) {
             }
         },
         onMealClosed = {
+            scope.launch {
+                homeStore.apply(
+                    HomeDayIntent.ShowDay(date = homeStore.state.value.date),
+                )
+            }
+        },
+        onWaterIntent = { intent ->
+            scope.launch {
+                waterStore.apply(intent)
+            }
+        },
+        onWaterClosed = {
             scope.launch {
                 homeStore.apply(
                     HomeDayIntent.ShowDay(date = homeStore.state.value.date),

@@ -55,6 +55,9 @@ import com.sarmad.mealin.foodlog.MealDetailIntent
 import com.sarmad.mealin.foodlog.MealDetailScreen
 import com.sarmad.mealin.foodlog.MealDetailState
 import com.sarmad.mealin.nutrition.formatDateToInt
+import com.sarmad.mealin.water.WaterIntent
+import com.sarmad.mealin.water.WaterScreen
+import com.sarmad.mealin.water.WaterState
 import java.time.LocalDate
 
 private sealed interface TodayPlace {
@@ -76,10 +79,13 @@ fun TodayBoard(
     state: HomeDayState,
     weight: TodayWeight,
     mealState: MealDetailState,
+    waterState: WaterState,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
     onMealIntent: (MealDetailIntent) -> Unit,
     onMealClosed: () -> Unit,
+    onWaterIntent: (WaterIntent) -> Unit,
+    onWaterClosed: () -> Unit,
     onOpenAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -100,11 +106,14 @@ fun TodayBoard(
                 onOpenAdd = onOpenAdd,
                 onPlace = { place = it },
             )
-            TodayPlace.Water -> StoredPlace(
-                title = stringResource(R.string.home_caption_water),
-                value = state.waterMillilitres.toString(),
-                valueTag = "today-page-water",
-                onBack = { place = TodayPlace.Day },
+            TodayPlace.Water -> WaterScreen(
+                state = waterState,
+                onIntent = onWaterIntent,
+                onBack = {
+                    onWaterClosed()
+                    place = TodayPlace.Day
+                },
+                reduceMotion = reduceMotion,
             )
             is TodayPlace.Meal -> {
                 LaunchedEffect(current.type, state.date) {

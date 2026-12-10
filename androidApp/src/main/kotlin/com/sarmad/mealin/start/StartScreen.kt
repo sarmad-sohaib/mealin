@@ -68,6 +68,8 @@ import com.sarmad.mealin.home.TodayWeight
 import com.sarmad.mealin.onboarding.OnboardingIntent
 import com.sarmad.mealin.onboarding.OnboardingState
 import com.sarmad.mealin.onboarding.ProfileScreen
+import com.sarmad.mealin.water.WaterIntent
+import com.sarmad.mealin.water.WaterState
 
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
@@ -81,10 +83,13 @@ fun StartScreen(
     onProfileIntent: (OnboardingIntent) -> Unit,
     homeState: HomeDayState,
     mealState: MealDetailState,
+    waterState: WaterState,
     weight: TodayWeight,
     onHomeIntent: (HomeDayIntent) -> Unit,
     onMealIntent: (MealDetailIntent) -> Unit,
     onMealClosed: () -> Unit,
+    onWaterIntent: (WaterIntent) -> Unit,
+    onWaterClosed: () -> Unit,
     reduceMotion: Boolean,
     add: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -135,11 +140,14 @@ fun StartScreen(
                 StartStep.Today -> Today(
                     state = homeState,
                     mealState = mealState,
+                    waterState = waterState,
                     weight = weight,
                     reduceMotion = reduceMotion,
                     onIntent = onHomeIntent,
                     onMealIntent = onMealIntent,
                     onMealClosed = onMealClosed,
+                    onWaterIntent = onWaterIntent,
+                    onWaterClosed = onWaterClosed,
                     add = add,
                 )
             }
@@ -356,11 +364,14 @@ private fun Guest(
 private fun Today(
     state: HomeDayState,
     mealState: MealDetailState,
+    waterState: WaterState,
     weight: TodayWeight,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
     onMealIntent: (MealDetailIntent) -> Unit,
     onMealClosed: () -> Unit,
+    onWaterIntent: (WaterIntent) -> Unit,
+    onWaterClosed: () -> Unit,
     add: @Composable () -> Unit,
 ) {
     HomePlaces(
@@ -372,10 +383,13 @@ private fun Today(
                 state = state,
                 weight = weight,
                 mealState = mealState,
+                waterState = waterState,
                 reduceMotion = reduceMotion,
                 onIntent = onIntent,
                 onMealIntent = onMealIntent,
                 onMealClosed = onMealClosed,
+                onWaterIntent = onWaterIntent,
+                onWaterClosed = onWaterClosed,
                 onOpenAdd = openAdd,
             )
         },

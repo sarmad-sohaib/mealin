@@ -54,7 +54,9 @@ class JourneysTest {
     @Test
     fun finishesOnboardingFromWater() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.onNodeWithText(context.getString(R.string.water_open_onboarding)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.water_open_onboarding))
+            .performScrollTo()
+            .performClick()
         listOf(
             "MALE",
             "30",
@@ -75,7 +77,9 @@ class JourneysTest {
     @Test
     fun logsBananaFromWaterWhileRecipesStayOffline() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.onNodeWithText(context.getString(R.string.water_open_food)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.water_open_food))
+            .performScrollTo()
+            .performClick()
         composeRule.onNodeWithTag("food-query").performTextInput("banana medium 7 8 long")
         composeRule.onNodeWithText(context.getString(R.string.food_search)).performClick()
         composeRule.waitUntil(timeoutMillis = 20_000) {
@@ -89,7 +93,9 @@ class JourneysTest {
     fun loggedWaterIsStillThereAfterRestart() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val before = consumedLabel()
-        composeRule.onNodeWithText(context.getString(R.string.water_log)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.water_log))
+            .performScrollTo()
+            .performClick()
         composeRule.waitForIdle()
         val after = consumedLabel()
         assertNotEquals(before, after)

@@ -26,6 +26,8 @@ struct TodayBoard: View {
     let onOpenAdd: () -> Void
     let onMealIntent: (MealDetailIntent) async -> Void
     let onMealClosed: () -> Void
+    let waterStore: WaterStore
+    let onWaterClosed: () -> Void
     @State private var place = TodayPlace.day
 
     var body: some View {
@@ -34,11 +36,13 @@ struct TodayBoard: View {
             case .day:
                 day
             case .water:
-                storedPlace(
-                    title: "home_caption_water",
-                    titleIdentifier: nil,
-                    value: state.waterMillilitres,
-                    valueIdentifier: "todayPageWater",
+                WaterScreen(
+                    store: waterStore,
+                    onBack: {
+                        place = .day
+                        onWaterClosed()
+                    },
+                    reduceMotion: reduceMotion,
                 )
             case .meal(let type):
                 mealDetail(type: type)

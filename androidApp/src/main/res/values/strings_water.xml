@@ -10,4 +10,7 @@
     <string name="water_open_onboarding">Onboarding</string>
     <string name="water_open_food">Food</string>
     <string name="water_open_bookmarks">Bookmarks</string>
+    <string name="water_settings">Water settings</string>
+    <string name="water_save">Save</string>
+    <string name="water_size">Millilitres</string>
 </resources>

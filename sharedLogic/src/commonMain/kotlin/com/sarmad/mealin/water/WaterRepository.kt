@@ -13,5 +13,12 @@ interface WaterRepository {
         atEpochMillis: Long,
     )
 
+    fun updateContainer(
+        containerId: Long,
+        name: String,
+        millilitres: Int,
+        atEpochMillis: Long,
+    ) = Unit
+
     fun goalMillilitres(): Int
 }

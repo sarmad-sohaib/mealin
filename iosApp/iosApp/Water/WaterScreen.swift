@@ -3,26 +3,74 @@ import SharedLogic
 
 // Collect: docs/decisions/2026-11-28-skie-collects-the-store.md
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
+// Tracker: docs/decisions/2026-12-10-water-tracker-edits-a-container.md
 // The totals on screen are the fields already on WaterState.
+
+private let waterGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
+private let waterBright = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
+
+private enum WaterPage: Equatable {
+    case tracker
+    case settings
+}
 
 struct WaterScreen: View {
     private let store: WaterStore
     private let onOpen: (String) -> Void
+    private let onBack: (() -> Void)?
+    private let reduceMotion: Bool
     @State private var state: WaterState
     @State private var recordedIntent = ""
+    @State private var page = WaterPage.tracker
+    @State private var editingId: Int64?
+    @State private var draft = ""
 
     init(
         store: WaterStore,
+        onBack: (() -> Void)? = nil,
+        reduceMotion: Bool = false,
         onOpen: @escaping (String) -> Void = { _ in },
     ) {
         self.store = store
+        self.onBack = onBack
+        self.reduceMotion = reduceMotion
         self.onOpen = onOpen
         _state = State(initialValue: store.state.value)
     }
 
     var body: some View {
+        Group {
+            switch page {
+            case .tracker:
+                tracker
+            case .settings:
+                settings
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: page)
+        .task {
+            for await next in store.state {
+                state = next
+            }
+        }
+    }
+
+    private var tracker: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                if let onBack {
+                    backButton(identifier: "todayBack", action: onBack)
+                }
+                HStack {
+                    Text("water_title")
+                        .font(.title.weight(.semibold))
+                    Spacer()
+                    settingsButton
+                }
+                Text(verbatim: String(state.consumedMillilitres))
+                    .font(.system(size: 44, weight: .semibold, design: .rounded))
+                    .foregroundStyle(waterBright)
+                    .accessibilityIdentifier("todayPageWater")
                 total(
                     title: "water_consumed",
                     identifier: "waterConsumed",
@@ -39,18 +87,11 @@ struct WaterScreen: View {
                     millilitres: state.remainingMillilitres,
                 )
                 ForEach(Array(state.containers), id: \.id) { container in
-                    containerButton(container)
+                    containerRow(container)
                 }
-                Button {
-                    Task {
-                        await send(WaterIntentLogWater())
-                    }
-                } label: {
-                    Text("water_log")
-                        .frame(maxWidth: .infinity)
+                actionButton(title: "water_log", identifier: "waterLog") {
+                    await send(WaterIntentLogWater())
                 }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("waterLog")
                 openButton("Onboarding", "onboarding", "waterOpenOnboarding")
                 openButton("Food", "food", "waterOpenFood")
                 openButton("Bookmarks", "bookmarks", "waterOpenBookmarks")
@@ -59,14 +100,129 @@ struct WaterScreen: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("waterRecordedIntent")
             }
-            .padding()
-            .accessibilityElement(children: .contain)
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .navigationTitle("water_title")
-        .task {
-            for await next in store.state {
-                state = next
+    }
+
+    private var settings: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                backButton(identifier: "waterSettingsBack") {
+                    editingId = nil
+                    draft = ""
+                    page = .tracker
+                }
+                Text("water_settings")
+                    .font(.title.weight(.semibold))
+                if let editingId, let container = container(id: editingId) {
+                    Text(verbatim: container.name)
+                        .font(.body.weight(.semibold))
+                    TextField(String(localized: "water_size"), text: $draft)
+                        .keyboardType(.numberPad)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("waterContainerSize")
+                    actionButton(title: "water_save", identifier: "waterSaveContainer") {
+                        await save(container)
+                    }
+                }
+                ForEach(Array(state.containers), id: \.id) { container in
+                    Button {
+                        editingId = container.id
+                        draft = ""
+                    } label: {
+                        Text(verbatim: container.name)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("waterEdit.\(container.id)")
+                }
             }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var settingsButton: some View {
+        Button {
+            editingId = nil
+            draft = ""
+            page = .settings
+        } label: {
+            Text("water_settings")
+        }
+        .buttonStyle(.bordered)
+        .tint(waterGreen)
+        .accessibilityIdentifier("waterSettings")
+    }
+
+    private func container(id: Int64) -> WaterContainer_? {
+        Array(state.containers).first { container in
+            container.id == id
+        }
+    }
+
+    private func save(_ container: WaterContainer_) async {
+        guard let millilitres = Int32(draft), millilitres >= 1 else {
+            return
+        }
+        await send(
+            WaterIntentEditContainer(
+                containerId: container.id,
+                name: container.name,
+                millilitres: millilitres,
+            ),
+        )
+        editingId = nil
+        draft = ""
+        page = .tracker
+    }
+
+    @ViewBuilder
+    private func backButton(identifier: String, action: @escaping () -> Void) -> some View {
+        if #available(iOS 26, *) {
+            Button(action: action) {
+                Text("home_back")
+            }
+            .buttonStyle(.glassProminent)
+            .tint(waterGreen)
+            .accessibilityIdentifier(identifier)
+        } else {
+            Button(action: action) {
+                Text("home_back")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(waterGreen)
+            .accessibilityIdentifier(identifier)
+        }
+    }
+
+    @ViewBuilder
+    private func actionButton(
+        title: LocalizedStringKey,
+        identifier: String,
+        action: @escaping () async -> Void,
+    ) -> some View {
+        if #available(iOS 26, *) {
+            Button {
+                Task { await action() }
+            } label: {
+                Text(title)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(waterGreen)
+            .accessibilityIdentifier(identifier)
+        } else {
+            Button {
+                Task { await action() }
+            } label: {
+                Text(title)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(waterGreen)
+            .accessibilityIdentifier(identifier)
         }
     }
 
@@ -87,27 +243,37 @@ struct WaterScreen: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Text(millilitresText(millilitres))
-                .font(.title)
+                .font(.title3.weight(.semibold))
                 .accessibilityIdentifier(identifier)
         }
     }
 
-    private func containerButton(_ container: WaterContainer_) -> some View {
-        Button {
-            Task {
-                await send(WaterIntentSelectContainer(containerId: container.id))
-            }
-        } label: {
-            HStack {
-                Text(container.name)
-                Spacer()
-                Text(millilitresText(container.millilitres))
-                if container.id == state.selectedContainerId {
-                    Text("water_selected")
+    private func containerRow(_ container: WaterContainer_) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                Task {
+                    await send(WaterIntentSelectContainer(containerId: container.id))
+                }
+            } label: {
+                HStack {
+                    Text(container.name)
+                    if container.id == state.selectedContainerId {
+                        Text("water_selected")
+                    }
+                    Spacer()
                 }
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("waterContainer.\(container.id)")
+            Text(verbatim: String(container.millilitres))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(waterGreen)
+                .accessibilityIdentifier("waterContainerMl.\(container.id)")
         }
-        .accessibilityIdentifier("waterContainer.\(container.id)")
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .waterCard()
+        .accessibilityElement(children: .contain)
     }
 
     private func send(_ intent: WaterIntent) async {
@@ -125,6 +291,8 @@ struct WaterScreen: View {
             return "SelectContainer \(select.containerId)"
         case .logWater:
             return "LogWater"
+        case .editContainer(let edit):
+            return "EditContainer \(edit.containerId) \(edit.millilitres)"
         }
     }
 
@@ -134,5 +302,16 @@ struct WaterScreen: View {
             locale: Locale(identifier: "en_US_POSIX"),
             value,
         )
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func waterCard() -> some View {
+        if #available(iOS 26, *) {
+            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } else {
+            self.background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
     }
 }

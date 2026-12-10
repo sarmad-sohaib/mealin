@@ -2,6 +2,7 @@ package com.sarmad.mealin.water
 
 // User database: docs/decisions/2026-11-27-sqldelight-for-both-databases.md
 // Water goal: docs/decisions/2026-12-01-profile-rows-are-user-database-version-2.md
+// Edit: docs/decisions/2026-12-10-water-tracker-edits-a-container.md
 
 import com.sarmad.mealin.db.UserDatabase
 import com.sarmad.mealin.db.WaterDatabase
@@ -38,6 +39,20 @@ class SqlDelightWaterRepository(
             createdAt = atEpochMillis,
             updatedAt = atEpochMillis,
             date = date.toLong(),
+        )
+    }
+
+    override fun updateContainer(
+        containerId: Long,
+        name: String,
+        millilitres: Int,
+        atEpochMillis: Long,
+    ) {
+        database.waterContainerQueries.updateContainer(
+            name = name,
+            containerSize = millilitres.toDouble(),
+            updatedAt = atEpochMillis,
+            id = containerId,
         )
     }
 

@@ -43,20 +43,82 @@ class WaterStoreTest {
         assertEquals(0, store.state.value.goalMillilitres)
         assertEquals(0, store.state.value.remainingMillilitres)
     }
+
+    @Test
+    fun editKeepsTheLoggedAmountUntilThatContainerChanges() = runTest {
+        val repository = FakeWaterRepository(
+            containers = listOf(
+                WaterContainer(
+                    id = 2L,
+                    name = "Small Glass",
+                    millilitres = 250,
+                ),
+                WaterContainer(
+                    id = 9L,
+                    name = "Travel Bottle",
+                    millilitres = 800,
+                ),
+            ),
+        )
+        val store = WaterStore(
+            repository = repository,
+            clock = FixedClock(Instant.parse("2026-11-30T15:00:00Z")),
+        )
+
+        store.apply(WaterIntent.LogWater)
+        store.apply(
+            WaterIntent.EditContainer(
+                containerId = 9L,
+                name = "Travel Bottle",
+                millilitres = 810,
+            ),
+        )
+
+        assertEquals(250, store.state.value.consumedMillilitres)
+        assertEquals(810, store.state.value.containers.first { container -> container.id == 9L }.millilitres)
+        assertEquals("Travel Bottle", store.state.value.containers.first { container -> container.id == 9L }.name)
+
+        store.apply(
+            WaterIntent.EditContainer(
+                containerId = 9L,
+                name = " ",
+                millilitres = 900,
+            ),
+        )
+        store.apply(
+            WaterIntent.EditContainer(
+                containerId = 44L,
+                name = "Missing",
+                millilitres = 100,
+            ),
+        )
+        store.apply(
+            WaterIntent.EditContainer(
+                containerId = 9L,
+                name = "Travel Bottle",
+                millilitres = 0,
+            ),
+        )
+
+        assertEquals(810, store.state.value.containers.first { container -> container.id == 9L }.millilitres)
+        assertEquals(2, store.state.value.containers.size)
+        assertEquals(250, store.state.value.consumedMillilitres)
+    }
 }
 
 private class FakeWaterRepository(
-    private val containers: List<WaterContainer>,
+    containers: List<WaterContainer>,
 ) : WaterRepository {
+    private val rows = containers.toMutableList()
     private val logs = mutableListOf<LoggedWater>()
 
-    override fun containers(): List<WaterContainer> = containers
+    override fun containers(): List<WaterContainer> = rows.toList()
 
     override fun consumedMillilitres(date: Int): Int {
         return logs
             .filter { log -> log.date == date }
             .sumOf { log ->
-                containers.first { container -> container.id == log.containerId }.millilitres
+                rows.first { container -> container.id == log.containerId }.millilitres
             }
     }
 
@@ -68,6 +130,22 @@ private class FakeWaterRepository(
         logs += LoggedWater(
             containerId = containerId,
             date = date,
+        )
+    }
+
+    override fun updateContainer(
+        containerId: Long,
+        name: String,
+        millilitres: Int,
+        atEpochMillis: Long,
+    ) {
+        val index = rows.indexOfFirst { container -> container.id == containerId }
+        if (index < 0) {
+            return
+        }
+        rows[index] = rows[index].copy(
+            name = name,
+            millilitres = millilitres,
         )
     }
 

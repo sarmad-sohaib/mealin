@@ -24,6 +24,7 @@ struct StartScreen: View {
     @State private var homeState: HomeDayState
     @State private var mealStore: MealDetailStore
     @State private var mealState: MealDetailState
+    @State private var waterStore: WaterStore
     @State private var weight: TodayWeight
     @State private var splashBeatArmed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -35,10 +36,18 @@ struct StartScreen: View {
         _state = State(initialValue: store.state.value)
         let today = makeTodayStore(databases: databases)
         let meals = makeMealDetailStore(databases: databases)
+        let water = WaterStore(
+            repository: SqlDelightWaterRepository(
+                database: databases.water,
+                userDatabase: databases.user,
+            ),
+            clock: SystemClockKt.systemClock(),
+        )
         _homeStore = State(initialValue: today)
         _homeState = State(initialValue: today.state.value)
         _mealStore = State(initialValue: meals)
         _mealState = State(initialValue: meals.state.value)
+        _waterStore = State(initialValue: water)
         _weight = State(initialValue: readTodayWeight(user: databases.user))
     }
 
@@ -312,6 +321,10 @@ struct StartScreen: View {
                 mealState = mealStore.state.value
             },
             onMealClosed: {
+                Task { await reloadToday() }
+            },
+            waterStore: waterStore,
+            onWaterClosed: {
                 Task { await reloadToday() }
             },
         )
