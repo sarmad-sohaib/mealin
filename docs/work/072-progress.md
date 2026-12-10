@@ -6,7 +6,7 @@ Task 043. The Progress tab shows weight. The person logs a weight, opens weight 
 
 - `6f38ac4` The decision. A returning goal stops on the goal steps and writes the stored goal.
 - `ab883a8` The failing journeys. Progress was still the place title in that commit.
-- The implementation commit on this branch. The journey logs 180 pounds, walks Lose Weight, and reads personal info `MALE`, age 0, height 0. A blank goal has no text element on iOS, so that line is absent until the goal is stored.
+- `3982489` The weight log, the goal return, and personal info. The journey logs 180 pounds, walks Lose Weight, and reads personal info `MALE`, age 0, height 0. A blank goal has no text element on iOS, so that line is absent until the goal is stored.
 
 ## Checks
 
