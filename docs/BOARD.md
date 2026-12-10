@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [044 Activities](044-activities.md) — Depends: 043
+None.
 
 ## In progress
 
-None.
+- [044 Activities](044-activities.md) — Depends: 043
 
 ## Blocked
 
