@@ -1,6 +1,6 @@
 # 041 Meal detail
 
-Status: Ready
+Status: In progress
 
 Depends: 040
 

@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [041 Meal detail](041-meal-detail.md) — Depends: 040
+None.
 
 ## In progress
 
-None.
+- [041 Meal detail](041-meal-detail.md) — Depends: 040
 
 ## Blocked
 
