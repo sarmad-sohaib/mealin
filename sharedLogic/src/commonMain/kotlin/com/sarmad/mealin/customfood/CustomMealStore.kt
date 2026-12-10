@@ -3,6 +3,7 @@ package com.sarmad.mealin.customfood
 // Custom meals: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
 // Clock: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
 // Meal date: docs/decisions/2026-12-02-food-search-and-meal-rows.md
+// Create meal: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
 // Constructor injection: docs/decisions/2026-11-27-constructor-injection.md
 
 import com.sarmad.mealin.nutrition.formatDateToInt
@@ -43,7 +44,7 @@ class CustomMealStore(
     fun delete(id: Long): Boolean = meals.delete(id)
 }
 
-private fun customMealDate(instant: Instant): Int {
+internal fun customMealDate(instant: Instant): Int {
     val date = instant.toLocalDateTime(TimeZone.UTC).date
     return formatDateToInt(
         day = date.day,

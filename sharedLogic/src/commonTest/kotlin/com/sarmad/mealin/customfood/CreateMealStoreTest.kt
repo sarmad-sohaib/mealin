@@ -3,6 +3,7 @@ package com.sarmad.mealin.customfood
 // Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
 // The meal keeps the catalog hit. This test does not scale its calories.
 
+import com.sarmad.mealin.foodlog.FixedClock
 import com.sarmad.mealin.foodlog.FoodSearchHit
 import com.sarmad.mealin.foodlog.FoodSearchRepository
 import com.sarmad.mealin.nutrition.formatDateToInt
@@ -10,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
@@ -185,9 +185,3 @@ private data class InsertedMeal(
     val atEpochMillis: Long,
     val date: Int,
 )
-
-private class FixedClock(
-    private val instant: Instant,
-) : Clock {
-    override fun now(): Instant = instant
-}

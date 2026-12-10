@@ -2,6 +2,7 @@ package com.sarmad.mealin.foodlog
 
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Stored day: docs/decisions/2026-12-09-add-food-reads-the-stored-day.md
+// Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The calorie line is logged.calories. This file does not calculate it.
 
@@ -49,6 +50,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.customfood.CreateFoodScreen
+import com.sarmad.mealin.customfood.CreateMealScreen
 import com.sarmad.mealin.customfood.FoodShelves
 import com.sarmad.mealin.db.InstalledDatabases
 import kotlinx.coroutines.launch
@@ -106,6 +109,19 @@ private enum class AddMeal(
     ),
 }
 
+private enum class AddPage {
+    Search,
+    CreateFood,
+    CreateMeal,
+}
+
+private enum class AddFrame {
+    Search,
+    Detail,
+    CreateFood,
+    CreateMeal,
+}
+
 @Composable
 fun AddFoodScreen(
     databases: InstalledDatabases,
@@ -121,6 +137,7 @@ fun AddFoodScreen(
     var meal by remember { mutableStateOf(AddMeal.Breakfast) }
     var query by remember { mutableStateOf("") }
     var opened by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(AddPage.Search) }
     LaunchedEffect(databases) {
         shelves = readFoodShelves(databases)
     }
@@ -130,14 +147,19 @@ fun AddFoodScreen(
         }
     }
     val motion = MaterialTheme.motionScheme
+    val frame = when (page) {
+        AddPage.CreateFood -> AddFrame.CreateFood
+        AddPage.CreateMeal -> AddFrame.CreateMeal
+        AddPage.Search -> if (opened && state.shown != null) AddFrame.Detail else AddFrame.Search
+    }
     AnimatedContent(
-        targetState = opened && state.shown != null,
+        targetState = frame,
         modifier = modifier.fillMaxSize(),
         transitionSpec = { addTransition(reduceMotion = reduceMotion, motion = motion) },
         label = "add-food",
-    ) { showingFood ->
-        if (showingFood && state.shown != null) {
-            FoodDetail(
+    ) { current ->
+        when (current) {
+            AddFrame.Detail -> FoodDetail(
                 shown = state.shown,
                 meal = meal,
                 logged = state.logged,
@@ -156,8 +178,27 @@ fun AddFoodScreen(
                     }
                 },
             )
-        } else {
-            SearchPage(
+            AddFrame.CreateFood -> CreateFoodScreen(
+                databases = databases,
+                onBack = { page = AddPage.Search },
+                onSaved = {
+                    page = AddPage.Search
+                    shelf = AddShelf.MyFoods
+                    shelves = readFoodShelves(databases)
+                },
+            )
+            AddFrame.CreateMeal -> CreateMealScreen(
+                databases = databases,
+                mealType = meal.type,
+                mealLabel = meal.label,
+                onBack = { page = AddPage.Search },
+                onSaved = {
+                    page = AddPage.Search
+                    shelf = AddShelf.MyMeals
+                    shelves = readFoodShelves(databases)
+                },
+            )
+            AddFrame.Search -> SearchPage(
                 query = query,
                 onQuery = { query = it },
                 shelf = shelf,
@@ -186,6 +227,8 @@ fun AddFoodScreen(
                         }
                     }
                 },
+                onCreateFood = { page = AddPage.CreateFood },
+                onCreateMeal = { page = AddPage.CreateMeal },
             )
         }
     }
@@ -204,6 +247,8 @@ private fun SearchPage(
     results: List<FoodSearchHit>,
     onSearch: () -> Unit,
     onOpen: (Long) -> Unit,
+    onCreateFood: () -> Unit,
+    onCreateMeal: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -279,10 +324,36 @@ private fun SearchPage(
                     onOpen = { onOpen(hit.id) },
                 )
             }
-            AddShelf.MyFoods -> ShelfNames(names = shelves.myFoods)
-            AddShelf.MyMeals -> ShelfNames(names = shelves.myMeals)
-            AddShelf.Scanned -> ShelfNames(names = shelves.scanned)
-            AddShelf.Described -> ShelfNames(names = shelves.described)
+            AddShelf.MyFoods -> {
+                CreateEntry(
+                    label = R.string.create_food,
+                    tag = "create-food-open",
+                    onClick = onCreateFood,
+                )
+                ShelfNames(
+                    names = shelves.myFoods,
+                    tag = "my-food-name",
+                )
+            }
+            AddShelf.MyMeals -> {
+                CreateEntry(
+                    label = R.string.create_meal,
+                    tag = "create-meal-open",
+                    onClick = onCreateMeal,
+                )
+                ShelfNames(
+                    names = shelves.myMeals,
+                    tag = "my-meal-name",
+                )
+            }
+            AddShelf.Scanned -> ShelfNames(
+                names = shelves.scanned,
+                tag = "shelf-name",
+            )
+            AddShelf.Described -> ShelfNames(
+                names = shelves.described,
+                tag = "shelf-name",
+            )
         }
     }
 }
@@ -306,7 +377,26 @@ private fun FoodHit(
 }
 
 @Composable
-private fun ShelfNames(names: List<String>) {
+private fun CreateEntry(
+    label: Int,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(tag),
+    ) {
+        Text(text = stringResource(label))
+    }
+}
+
+@Composable
+private fun ShelfNames(
+    names: List<String>,
+    tag: String,
+) {
     if (names.isEmpty()) {
         Text(
             text = stringResource(R.string.food_empty),
@@ -322,7 +412,8 @@ private fun ShelfNames(names: List<String>) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(horizontal = 16.dp, vertical = 18.dp),
+                .padding(horizontal = 16.dp, vertical = 18.dp)
+                .testTag(tag),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )

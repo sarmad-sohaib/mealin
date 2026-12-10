@@ -3,12 +3,12 @@ package com.sarmad.mealin.customfood
 // Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
 // The stored numbers are the ones the person entered. This test does not scale them.
 
+import com.sarmad.mealin.foodlog.FixedClock
 import com.sarmad.mealin.seam.firstCustomFoodId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 
@@ -166,10 +166,4 @@ private class FakeCustomFoods : CustomFoodRepository {
     }
 
     override fun nutrients(foodId: Long): CustomNutrientDetails? = null
-}
-
-private class FixedClock(
-    private val instant: Instant,
-) : Clock {
-    override fun now(): Instant = instant
 }

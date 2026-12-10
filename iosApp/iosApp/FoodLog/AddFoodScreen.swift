@@ -3,6 +3,7 @@ import SharedLogic
 
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Stored day: docs/decisions/2026-12-09-add-food-reads-the-stored-day.md
+// Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The calorie line is logged.calories. This file does not calculate it.
 
@@ -61,6 +62,12 @@ private let addMeals = [
     AddMeal(type: "snack", title: "home_caption_snacks", identifier: "addMealSnacks"),
 ]
 
+private enum AddPage {
+    case search
+    case createFood
+    case createMeal
+}
+
 struct AddFoodScreen: View {
     let databases: InstalledDatabases
     let onLogged: () -> Void
@@ -70,6 +77,7 @@ struct AddFoodScreen: View {
     @State private var mealType = "breakfast"
     @State private var query = ""
     @State private var opened = false
+    @State private var page = AddPage.search
     @State private var myFoods: [String] = []
     @State private var myMeals: [String] = []
     @State private var scanned: [String] = []
@@ -85,23 +93,51 @@ struct AddFoodScreen: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("home_place_add")
-                    .font(.title.weight(.semibold))
-                    .accessibilityIdentifier("homePlacePageAdd")
-                if opened, let shown = state.shown {
-                    detail(shown)
-                } else {
-                    search
+        Group {
+            switch page {
+            case .createFood:
+                CreateFoodScreen(
+                    databases: databases,
+                    onBack: { page = .search },
+                    onSaved: {
+                        page = .search
+                        shelf = .myFoods
+                        loadShelves()
+                    },
+                )
+            case .createMeal:
+                CreateMealScreen(
+                    databases: databases,
+                    mealType: mealType,
+                    mealTitle: mealTitle,
+                    onBack: { page = .search },
+                    onSaved: {
+                        page = .search
+                        shelf = .myMeals
+                        loadShelves()
+                    },
+                )
+            case .search:
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("home_place_add")
+                            .font(.title.weight(.semibold))
+                            .accessibilityIdentifier("homePlacePageAdd")
+                        if opened, let shown = state.shown {
+                            detail(shown)
+                        } else {
+                            search
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
         .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: opened)
+        .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: page)
         .task {
             state = store.state.value
             loadShelves()
@@ -175,18 +211,24 @@ struct AddFoodScreen: View {
                 .accessibilityIdentifier("addFood")
             }
         case .myFoods:
-            shelfNames(myFoods)
+            entryButton(title: "create_food", identifier: "createFoodOpen") {
+                page = .createFood
+            }
+            shelfNames(myFoods, identifier: "myFoodName")
         case .myMeals:
-            shelfNames(myMeals)
+            entryButton(title: "create_meal", identifier: "createMealOpen") {
+                page = .createMeal
+            }
+            shelfNames(myMeals, identifier: "myMealName")
         case .scanned:
-            shelfNames(scanned)
+            shelfNames(scanned, identifier: "shelfName")
         case .described:
-            shelfNames(described)
+            shelfNames(described, identifier: "shelfName")
         }
     }
 
     @ViewBuilder
-    private func shelfNames(_ names: [String]) -> some View {
+    private func shelfNames(_ names: [String], identifier: String) -> some View {
         if names.isEmpty {
             Text("food_empty")
                 .foregroundStyle(.secondary)
@@ -197,7 +239,31 @@ struct AddFoodScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
                     .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 20))
+                    .accessibilityIdentifier(identifier)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func entryButton(
+        title: LocalizedStringKey,
+        identifier: String,
+        action: @escaping () -> Void,
+    ) -> some View {
+        if #available(iOS 26, *) {
+            Button(action: action) {
+                Text(title).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(addGreen)
+            .accessibilityIdentifier(identifier)
+        } else {
+            Button(action: action) {
+                Text(title).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(addGreen)
+            .accessibilityIdentifier(identifier)
         }
     }
 
