@@ -31,6 +31,14 @@ func makeTodayStore(databases: InstalledDatabases) -> HomeDayStore {
     )
 }
 
+func makeMealDetailStore(databases: InstalledDatabases) -> MealDetailStore {
+    MealDetailStore(
+        meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
+        day: SqlDelightDayMeals(user: databases.user),
+        clock: SystemClockKt.systemClock(),
+    )
+}
+
 func readTodayWeight(user: UserDatabase) -> TodayWeight {
     let weights = SqlDelightWeightRepository(database: user)
     let current = weights.currentWeightLb()?.int32Value ?? 0

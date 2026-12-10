@@ -35,6 +35,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +51,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.foodlog.MealDetailIntent
+import com.sarmad.mealin.foodlog.MealDetailScreen
+import com.sarmad.mealin.foodlog.MealDetailState
 import com.sarmad.mealin.nutrition.formatDateToInt
 import java.time.LocalDate
 
@@ -71,8 +75,11 @@ private sealed interface TodayPlace {
 fun TodayBoard(
     state: HomeDayState,
     weight: TodayWeight,
+    mealState: MealDetailState,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
+    onMealIntent: (MealDetailIntent) -> Unit,
+    onMealClosed: () -> Unit,
     onOpenAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -99,12 +106,25 @@ fun TodayBoard(
                 valueTag = "today-page-water",
                 onBack = { place = TodayPlace.Day },
             )
-            is TodayPlace.Meal -> StoredPlace(
-                title = stringResource(mealCaption(current.type)),
-                value = mealCalories(state = state, type = current.type).toString(),
-                valueTag = "today-page-meal",
-                onBack = { place = TodayPlace.Day },
-            )
+            is TodayPlace.Meal -> {
+                LaunchedEffect(current.type, state.date) {
+                    onMealIntent(
+                        MealDetailIntent.Show(
+                            mealType = current.type,
+                            date = state.date,
+                        ),
+                    )
+                }
+                MealDetailScreen(
+                    title = stringResource(mealCaption(current.type)),
+                    state = mealState,
+                    onIntent = onMealIntent,
+                    onBack = {
+                        onMealClosed()
+                        place = TodayPlace.Day
+                    },
+                )
+            }
             TodayPlace.Settings -> StoredPlace(
                 title = stringResource(R.string.home_settings),
                 titleTag = "today-page-settings",
@@ -493,18 +513,6 @@ private fun mealCaption(type: String): Int {
         "dinner" -> R.string.home_caption_dinner
         "snack" -> R.string.home_caption_snacks
         else -> R.string.home_caption_breakfast
-    }
-}
-
-private fun mealCalories(
-    state: HomeDayState,
-    type: String,
-): Int {
-    return when (type) {
-        "lunch" -> state.lunch
-        "dinner" -> state.dinner
-        "snack" -> state.snacks
-        else -> state.breakfast
     }
 }
 

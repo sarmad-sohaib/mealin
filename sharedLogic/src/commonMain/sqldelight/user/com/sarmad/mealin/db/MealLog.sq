@@ -116,3 +116,62 @@ caloriesOnDate:
 SELECT mealType, totalCalories
 FROM MealLog
 WHERE date = :date;
+
+foodsForMeal:
+SELECT
+  MealFoodLog.id,
+  MealFoodLog.mealId,
+  MealFoodLog.foodId,
+  MealFoodLog.quantity,
+  MealFoodLog.calories
+FROM MealFoodLog
+INNER JOIN MealLog ON MealLog.id = MealFoodLog.mealId
+WHERE MealLog.date = :date
+  AND (
+    MealLog.mealType = :mealType
+    OR MealLog.mealType = :also
+  )
+ORDER BY MealFoodLog.id;
+
+updateMealFood:
+UPDATE MealFoodLog
+SET
+  quantity = :quantity,
+  calories = :calories,
+  protein = :protein,
+  fat = :fat,
+  carbohydrates = :carbohydrates,
+  updatedAt = :updatedAt
+WHERE id = :id;
+
+sumFoodsOnMeal:
+SELECT
+  COALESCE(SUM(calories), 0.0) AS calories,
+  COALESCE(SUM(protein), 0.0) AS protein,
+  COALESCE(SUM(fat), 0.0) AS fat,
+  COALESCE(SUM(carbohydrates), 0.0) AS carbohydrates
+FROM MealFoodLog
+WHERE mealId = :mealId;
+
+foodCountOnMeal:
+SELECT COUNT(*) AS foodCount
+FROM MealFoodLog
+WHERE mealId = :mealId;
+
+updateMealTotals:
+UPDATE MealLog
+SET
+  totalCalories = :totalCalories,
+  totalProtein = :totalProtein,
+  totalFat = :totalFat,
+  totalCarbohydrates = :totalCarbohydrates,
+  updatedAt = :updatedAt
+WHERE id = :id;
+
+deleteMealFood:
+DELETE FROM MealFoodLog
+WHERE id = :id;
+
+deleteMeal:
+DELETE FROM MealLog
+WHERE id = :id;

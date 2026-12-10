@@ -20,9 +20,12 @@ private enum TodayPlace: Equatable {
 struct TodayBoard: View {
     let state: HomeDayState
     let weight: TodayWeight
+    let mealState: MealDetailState
     let reduceMotion: Bool
     let onShowDay: (Int32) -> Void
     let onOpenAdd: () -> Void
+    let onMealIntent: (MealDetailIntent) async -> Void
+    let onMealClosed: () -> Void
     @State private var place = TodayPlace.day
 
     var body: some View {
@@ -38,12 +41,7 @@ struct TodayBoard: View {
                     valueIdentifier: "todayPageWater",
                 )
             case .meal(let type):
-                storedPlace(
-                    title: mealCaption(type),
-                    titleIdentifier: nil,
-                    value: mealCalories(type),
-                    valueIdentifier: "todayPageMeal",
-                )
+                mealDetail(type: type)
             case .settings:
                 storedPlace(
                     title: "home_settings",
@@ -61,6 +59,93 @@ struct TodayBoard: View {
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: place)
+        .task(id: mealShowToken) {
+            guard case .meal(let type) = place else { return }
+            await onMealIntent(MealDetailIntentShow(mealType: type, date: state.date))
+        }
+    }
+
+    private var mealShowToken: String {
+        switch place {
+        case .meal(let type):
+            return "\(type)-\(state.date)"
+        default:
+            return "closed"
+        }
+    }
+
+    private func mealDetail(type: String) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                placeButton(title: "home_back", identifier: "todayBack") {
+                    place = .day
+                    onMealClosed()
+                }
+                Text(mealCaption(type))
+                    .font(.title.weight(.semibold))
+                Text(verbatim: String(mealState.calories))
+                    .font(.system(size: 44, weight: .semibold, design: .rounded))
+                    .foregroundStyle(todayBright)
+                    .accessibilityIdentifier("todayPageMeal")
+                ForEach(Array(mealState.foods), id: \.foodLogId) { food in
+                    mealFood(food)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func mealFood(_ food: MealFoodLine) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: food.name)
+                .font(.body.weight(.semibold))
+                .accessibilityIdentifier("mealFoodName")
+            Text(verbatim: food.quantityText)
+                .font(.title2.weight(.semibold))
+                .accessibilityIdentifier("mealFoodQuantity")
+            Text(verbatim: caloriesText(food.calories))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(todayGreen)
+                .accessibilityIdentifier("mealFoodCalories")
+            HStack(spacing: 8) {
+                mealAction(title: "food_less", identifier: "mealFoodLess") {
+                    await onMealIntent(MealDetailIntentDecrease(foodLogId: food.foodLogId))
+                }
+                mealAction(title: "food_more", identifier: "mealFoodMore") {
+                    await onMealIntent(MealDetailIntentIncrease(foodLogId: food.foodLogId))
+                }
+                mealAction(title: "food_remove", identifier: "mealFoodRemove") {
+                    await onMealIntent(MealDetailIntentRemove(foodLogId: food.foodLogId))
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func mealAction(
+        title: LocalizedStringKey,
+        identifier: String,
+        action: @escaping () async -> Void,
+    ) -> some View {
+        Button {
+            Task { await action() }
+        } label: {
+            Text(title)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(todayGreen)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func caloriesText(_ calories: Float) -> String {
+        String(
+            format: String(localized: "food_kcal"),
+            locale: Locale(identifier: "en_US_POSIX"),
+            Int(calories.rounded()),
+        )
     }
 
     private var day: some View {
@@ -303,18 +388,6 @@ struct TodayBoard: View {
         }
     }
 
-    private func mealCalories(_ type: String) -> Int32 {
-        switch type {
-        case "lunch":
-            return state.lunch
-        case "dinner":
-            return state.dinner
-        case "snack":
-            return state.snacks
-        default:
-            return state.breakfast
-        }
-    }
 }
 
 private struct WeightLine: View {
