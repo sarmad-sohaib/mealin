@@ -1,6 +1,6 @@
 # 041 Meal detail
 
-Status: Blocked
+Status: Ready
 
 Depends: 040
 
