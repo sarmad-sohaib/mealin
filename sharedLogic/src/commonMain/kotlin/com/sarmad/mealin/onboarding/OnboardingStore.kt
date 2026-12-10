@@ -109,6 +109,8 @@ data class OnboardingState(
     val durationWeeks: Int = 0,
     val planBeat: Int = 0,
     val openToday: Boolean = false,
+    val storedTargetLb: Int = 0,
+    val goalReturned: Boolean = false,
 )
 
 data class ProfileHeightChoice(
@@ -194,18 +196,58 @@ class OnboardingStore(
     private val locale: AppLocale,
     private val clock: Clock,
     private val opening: OnboardingStep = OnboardingStep.Gender,
+    private val returnAfterGoal: Boolean = false,
+    private val startingWeightLb: Int = 0,
 ) {
-    private val profile = opening == OnboardingStep.Body
-    private var gender: String? = if (profile) maleGender else null
-    private var ageYears: Int? = if (profile) defaultAgeYears else null
-    private var heightCm: Int? = if (profile) defaultMaleHeightCm else null
-    private var weightLb: Int? = if (profile) defaultMaleWeightLb else null
+    private val profile = opening == OnboardingStep.Body || returnAfterGoal
+    private val returningBody: SavedProfile? = if (returnAfterGoal) repository.profile() else null
+    private var gender: String? = when {
+        returnAfterGoal -> returningBody?.gender?.takeIf { it.isNotBlank() } ?: maleGender
+        profile -> maleGender
+        else -> null
+    }
+    private var ageYears: Int? = when {
+        returnAfterGoal -> returningBody?.ageYears?.takeIf { it > 0 } ?: defaultAgeYears
+        profile -> defaultAgeYears
+        else -> null
+    }
+    private var heightCm: Int? = when {
+        returnAfterGoal -> {
+            val stored = returningBody?.heightCm ?: 0
+            if (stored > 0) stored else defaultHeightCm(gender ?: maleGender)
+        }
+        profile -> defaultMaleHeightCm
+        else -> null
+    }
+    private var weightLb: Int? = when {
+        returnAfterGoal ->
+            if (startingWeightLb > 0) {
+                startingWeightLb
+            } else {
+                defaultWeightLb(gender ?: maleGender)
+            }
+        profile -> defaultMaleWeightLb
+        else -> null
+    }
     private var weightKg: Float? = null
     private var goal: String? = null
-    private var activityLevel: String = unreadActivityLevel
-    private var weightUnit: String? = if (profile) weightUnitLb else null
-    private var waterUnit: String? = null
-    private var heightUnit: String? = if (profile) heightUnitCm else null
+    private var activityLevel: String = returningBody?.activityLevel?.takeIf { it.isNotBlank() }
+        ?: unreadActivityLevel
+    private var weightUnit: String? = when {
+        returnAfterGoal -> returningBody?.weightUnit?.takeIf { it.isNotBlank() } ?: weightUnitLb
+        profile -> weightUnitLb
+        else -> null
+    }
+    private var waterUnit: String? = if (returnAfterGoal) {
+        returningBody?.waterUnit?.takeIf { it.isNotBlank() }
+    } else {
+        null
+    }
+    private var heightUnit: String? = when {
+        returnAfterGoal -> returningBody?.heightUnit?.takeIf { it.isNotBlank() } ?: heightUnitCm
+        profile -> heightUnitCm
+        else -> null
+    }
     private var weeks: Int? = null
     private var heightChosen: Boolean = false
     private var weightChosen: Boolean = false
@@ -219,10 +261,15 @@ class OnboardingStore(
     private var planBeat: Int = 0
     private var openToday: Boolean = false
     private var planWritten: Boolean = false
+    private var goalReturned: Boolean = false
 
     private val stateFlow = MutableStateFlow(
         snapshot(
-            step = if (profile) OnboardingStep.Body else OnboardingStep.Gender,
+            step = when {
+                returnAfterGoal -> OnboardingStep.MainGoal
+                profile -> OnboardingStep.Body
+                else -> OnboardingStep.Gender
+            },
             saved = false,
         ),
     )
@@ -392,7 +439,12 @@ class OnboardingStore(
                     return
                 }
                 if (goal == maintainWeightGoal) {
-                    publish(step = OnboardingStep.PartThree)
+                    if (returnAfterGoal) {
+                        goalReturned = true
+                        publish()
+                    } else {
+                        publish(step = OnboardingStep.PartThree)
+                    }
                 } else {
                     publish(step = OnboardingStep.TargetWeight)
                 }
@@ -407,7 +459,14 @@ class OnboardingStore(
                 weeks = weeksForPace()
                 publish(step = OnboardingStep.Achievable)
             }
-            OnboardingStep.Achievable -> publish(step = OnboardingStep.PartThree)
+            OnboardingStep.Achievable -> {
+                if (returnAfterGoal) {
+                    goalReturned = true
+                    publish()
+                } else {
+                    publish(step = OnboardingStep.PartThree)
+                }
+            }
             OnboardingStep.ActivityLevel -> {
                 if (mealStop == 0) {
                     mealStop = defaultMealStop
@@ -435,6 +494,9 @@ class OnboardingStore(
 
     private fun back() {
         if (!profile) {
+            return
+        }
+        if (returnAfterGoal && stateFlow.value.step == OnboardingStep.MainGoal) {
             return
         }
         val previous = when (stateFlow.value.step) {
@@ -681,6 +743,8 @@ class OnboardingStore(
             durationWeeks = weeks ?: 0,
             planBeat = planBeat,
             openToday = openToday,
+            storedTargetLb = targetPounds,
+            goalReturned = goalReturned,
         )
     }
 

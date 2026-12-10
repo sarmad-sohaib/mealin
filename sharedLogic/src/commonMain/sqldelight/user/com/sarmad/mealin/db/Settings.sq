@@ -44,3 +44,8 @@ SET
   ageYears = :ageYears,
   gender = :gender
 WHERE id = (SELECT MIN(id) FROM UserProfile);
+
+updateTargetWeight:
+UPDATE UserPreference
+SET targetWeightLb = :targetWeightLb
+WHERE id = (SELECT MIN(id) FROM UserPreference);

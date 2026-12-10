@@ -616,6 +616,60 @@ class OnboardingStoreTest {
         driver.close()
         maintainDriver.close()
     }
+
+    @Test
+    fun returningGoalStopsOnTheAchievableStep() = runTest {
+        val store = OnboardingStore(
+            repository = MemoryOnboardingRepository(),
+            locale = AppLocale(languageTag = "en"),
+            clock = FixedClock(Instant.parse("2026-12-07T00:00:00Z")),
+            returnAfterGoal = true,
+            startingWeightLb = 180,
+        )
+        assertEquals(OnboardingStep.MainGoal, store.state.value.step)
+        assertEquals(180, store.state.value.weightLb)
+        assertEquals(false, store.state.value.goalReturned)
+
+        store.apply(OnboardingIntent.SetGoal(goal = "LooseWeight"))
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.TargetWeight, store.state.value.step)
+        val target = store.state.value.storedTargetLb
+        assertTrue(target > 0)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.Pace, store.state.value.step)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.Achievable, store.state.value.step)
+        assertEquals(false, store.state.value.goalReturned)
+        assertTrue(store.state.value.calorieBudget > 0)
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.Achievable, store.state.value.step)
+        assertEquals(true, store.state.value.goalReturned)
+        assertEquals("LooseWeight", store.state.value.goal)
+        assertEquals(target, store.state.value.storedTargetLb)
+        assertEquals(false, store.state.value.saved)
+
+        store.apply(OnboardingIntent.Back)
+        assertEquals(OnboardingStep.Pace, store.state.value.step)
+    }
+
+    @Test
+    fun returningMaintainStopsOnTheMainGoal() = runTest {
+        val store = OnboardingStore(
+            repository = MemoryOnboardingRepository(),
+            locale = AppLocale(languageTag = "en"),
+            clock = FixedClock(Instant.parse("2026-12-07T00:00:00Z")),
+            returnAfterGoal = true,
+            startingWeightLb = 180,
+        )
+        store.apply(OnboardingIntent.Back)
+        assertEquals(OnboardingStep.MainGoal, store.state.value.step)
+        store.apply(OnboardingIntent.SetGoal(goal = "MaintainWeight"))
+        store.apply(OnboardingIntent.Next)
+        assertEquals(OnboardingStep.MainGoal, store.state.value.step)
+        assertEquals(true, store.state.value.goalReturned)
+        assertEquals("MaintainWeight", store.state.value.goal)
+        assertEquals(180, store.state.value.storedTargetLb)
+    }
 }
 
 private fun newStore(

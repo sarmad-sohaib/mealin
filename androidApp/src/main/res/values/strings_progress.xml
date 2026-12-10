@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_log">Log weight</string>
+    <string name="progress_settings">Weight settings</string>
+    <string name="progress_change_goal">Change goal</string>
+    <string name="progress_personal">Personal info</string>
+    <string name="progress_back">Back</string>
+    <string name="progress_weight">Weight</string>
+    <string name="progress_goal">Goal</string>
+    <string name="progress_target">Target</string>
+    <string name="progress_pounds">Pounds</string>
+    <string name="progress_gender">Gender</string>
+    <string name="progress_age">Age</string>
+    <string name="progress_height">Height</string>
+</resources>

@@ -73,6 +73,25 @@ class SqlDelightWeightRepository(
         return database.weightLogQueries.currentWeightLb().executeAsOneOrNull()?.toInt()
     }
 
+    override fun replaceGoal(
+        goal: String,
+        targetWeightLb: Int,
+        calorieBudget: Int,
+        atEpochMillis: Long,
+    ): Long {
+        val written = database.weightLogQueries.replaceGoal(
+            targetWeight = targetWeightLb.toLong(),
+            goal = goal,
+            calorieBudget = calorieBudget.toLong(),
+            updatedAt = atEpochMillis,
+            createdAt = atEpochMillis,
+        ).value
+        if (written > 0L) {
+            database.settingsQueries.updateTargetWeight(targetWeightLb = targetWeightLb.toLong())
+        }
+        return written
+    }
+
     override fun latestGoal(): WeightGoal? {
         val row = database.weightLogQueries.latestGoal().executeAsOneOrNull() ?: return null
         return WeightGoal(

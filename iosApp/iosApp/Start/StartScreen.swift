@@ -114,6 +114,9 @@ struct StartScreen: View {
                         Task { await reloadToday() }
                     }
                 },
+                progress: {
+                    ProgressScreen(databases: databases)
+                },
                 onToday: {
                     Task { await reloadToday() }
                 },
@@ -511,5 +514,7 @@ private func makeProfileStore(databases: InstalledDatabases) -> OnboardingStore 
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
         clock: SystemClockKt.systemClock(),
         opening: .body,
+        returnAfterGoal: false,
+        startingWeightLb: 0,
     )
 }

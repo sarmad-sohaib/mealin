@@ -28,7 +28,7 @@ final class ProgressJourneyTest: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         XCTAssertEqual(title.label, "Progress")
         XCTAssertEqual(app.staticTexts["progressWeight"].label, "0")
-        XCTAssertEqual(app.staticTexts["progressGoal"].label, "")
+        XCTAssertFalse(app.staticTexts["progressGoal"].exists)
         XCTAssertFalse(app.staticTexts["startTodayCalories"].isHittable)
 
         let field = app.textFields["progressWeightField"]
@@ -49,7 +49,9 @@ final class ProgressJourneyTest: XCTestCase {
         let lose = app.buttons["goalLose"]
         XCTAssertTrue(lose.waitForExistence(timeout: 8))
         lose.tap()
-        app.buttons["goalNext"].tap()
+        let next = app.buttons["goalNext"]
+        XCTAssertTrue(next.waitForExistence(timeout: 8))
+        next.tap()
         let targetValue = app.staticTexts["goalTargetValue"]
         XCTAssertTrue(targetValue.waitForExistence(timeout: 8))
         let target = targetValue.label

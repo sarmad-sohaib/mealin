@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -86,6 +87,9 @@ class ProgressJourneyTest {
             nodeCount(tag = "goal-lose") == 1
         }
         composeRule.onNodeWithTag("goal-lose").performClick()
+        composeRule.waitUntil(timeoutMillis = 8_000) {
+            nodeCount(tag = "goal-next") == 1
+        }
         composeRule.onNodeWithTag("goal-next").performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {
             textOrEmpty(tag = "goal-target-value").isNotEmpty()

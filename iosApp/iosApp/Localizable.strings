@@ -299,4 +299,16 @@
 "plan_weeks" = "weeks";
 "plan_ml" = "ml";
 "plan_open" = "Today";
+"progress_log" = "Log weight";
+"progress_settings" = "Weight settings";
+"progress_change_goal" = "Change goal";
+"progress_personal" = "Personal info";
+"progress_back" = "Back";
+"progress_weight" = "Weight";
+"progress_goal" = "Goal";
+"progress_target" = "Target";
+"progress_pounds" = "Pounds";
+"progress_gender" = "Gender";
+"progress_age" = "Age";
+"progress_height" = "Height";
 

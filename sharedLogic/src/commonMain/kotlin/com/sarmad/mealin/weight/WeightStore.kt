@@ -29,6 +29,7 @@ data class WeightState(
     val targetWeightLb: Int,
     val loggedGoalId: Long?,
     val loggedAtEpochMillis: Long?,
+    val currentWeightLb: Int = 0,
 )
 
 sealed interface WeightIntent {
@@ -41,6 +42,12 @@ sealed interface WeightIntent {
     data object CompleteGoal : WeightIntent
 
     data object SwitchToMaintain : WeightIntent
+
+    data class SetGoal(
+        val goal: String,
+        val targetWeightLb: Int,
+        val calorieBudget: Int,
+    ) : WeightIntent
 }
 
 class WeightStore(
@@ -62,6 +69,18 @@ class WeightStore(
                 repository.switchToMaintain(
                     targetDate = weightLogDate(instant),
                     atEpochMillis = instant.toEpochMilliseconds(),
+                )
+                stateFlow.value = read(result = stateFlow.value.result)
+            }
+            is WeightIntent.SetGoal -> {
+                if (intent.goal.isBlank() || intent.targetWeightLb < 1) {
+                    return
+                }
+                repository.replaceGoal(
+                    goal = intent.goal,
+                    targetWeightLb = intent.targetWeightLb,
+                    calorieBudget = intent.calorieBudget,
+                    atEpochMillis = clock.now().toEpochMilliseconds(),
                 )
                 stateFlow.value = read(result = stateFlow.value.result)
             }
@@ -117,6 +136,7 @@ class WeightStore(
             targetWeightLb = goal?.targetWeightLb ?: 0,
             loggedGoalId = repository.goalIdOnLatestLog(),
             loggedAtEpochMillis = repository.mostRecentTimestamp(),
+            currentWeightLb = repository.currentWeightLb() ?: 0,
         )
     }
 }

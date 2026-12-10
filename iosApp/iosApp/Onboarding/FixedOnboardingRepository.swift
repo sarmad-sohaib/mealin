@@ -19,6 +19,8 @@ func makeOnboardingStore() -> OnboardingStore {
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
         clock: SystemClockKt.systemClock(),
         opening: .gender,
+        returnAfterGoal: false,
+        startingWeightLb: 0,
     )
 }
 
@@ -87,5 +89,7 @@ func fedOnboardingState(store: OnboardingStore, budget: Int32) -> OnboardingStat
         durationWeeks: current.durationWeeks,
         planBeat: current.planBeat,
         openToday: current.openToday,
+        storedTargetLb: current.storedTargetLb,
+        goalReturned: current.goalReturned,
     )
 }
