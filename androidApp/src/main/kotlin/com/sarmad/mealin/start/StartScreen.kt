@@ -58,6 +58,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.foodlog.MealDetailIntent
+import com.sarmad.mealin.foodlog.MealDetailState
 import com.sarmad.mealin.home.HomeDayIntent
 import com.sarmad.mealin.home.HomeDayState
 import com.sarmad.mealin.home.HomePlaces
@@ -78,8 +80,11 @@ fun StartScreen(
     profileState: OnboardingState,
     onProfileIntent: (OnboardingIntent) -> Unit,
     homeState: HomeDayState,
+    mealState: MealDetailState,
     weight: TodayWeight,
     onHomeIntent: (HomeDayIntent) -> Unit,
+    onMealIntent: (MealDetailIntent) -> Unit,
+    onMealClosed: () -> Unit,
     reduceMotion: Boolean,
     add: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -129,9 +134,12 @@ fun StartScreen(
                 )
                 StartStep.Today -> Today(
                     state = homeState,
+                    mealState = mealState,
                     weight = weight,
                     reduceMotion = reduceMotion,
                     onIntent = onHomeIntent,
+                    onMealIntent = onMealIntent,
+                    onMealClosed = onMealClosed,
                     add = add,
                 )
             }
@@ -347,9 +355,12 @@ private fun Guest(
 @Composable
 private fun Today(
     state: HomeDayState,
+    mealState: MealDetailState,
     weight: TodayWeight,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
+    onMealIntent: (MealDetailIntent) -> Unit,
+    onMealClosed: () -> Unit,
     add: @Composable () -> Unit,
 ) {
     HomePlaces(
@@ -360,8 +371,11 @@ private fun Today(
             TodayBoard(
                 state = state,
                 weight = weight,
+                mealState = mealState,
                 reduceMotion = reduceMotion,
                 onIntent = onIntent,
+                onMealIntent = onMealIntent,
+                onMealClosed = onMealClosed,
                 onOpenAdd = openAdd,
             )
         },

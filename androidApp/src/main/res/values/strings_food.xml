@@ -10,4 +10,7 @@
     <string name="food_tab_scanned">Scanned</string>
     <string name="food_tab_described">Described</string>
     <string name="food_empty">Nothing saved</string>
+    <string name="food_more">More</string>
+    <string name="food_less">Less</string>
+    <string name="food_remove">Remove</string>
 </resources>

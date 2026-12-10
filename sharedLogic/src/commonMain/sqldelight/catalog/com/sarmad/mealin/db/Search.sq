@@ -104,3 +104,8 @@ FROM FoodMeasurement
 WHERE foodId = :foodId
 ORDER BY id
 LIMIT 1;
+
+foodName:
+SELECT name
+FROM Food
+WHERE id = :id;

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.AddFoodScreen
 import com.sarmad.mealin.home.HomeDayIntent
+import com.sarmad.mealin.home.mealDetailStore
 import com.sarmad.mealin.home.todayStore
 import com.sarmad.mealin.home.todayWeight
 import com.sarmad.mealin.onboarding.OnboardingStep
@@ -45,10 +46,12 @@ fun StartRoute(databases: InstalledDatabases) {
         )
     }
     val homeStore = remember(databases) { todayStore(databases) }
+    val mealStore = remember(databases) { mealDetailStore(databases) }
     var weight by remember(databases) { mutableStateOf(todayWeight(user = databases.user)) }
     val state by store.state.collectAsState()
     val profileState by profileStore.state.collectAsState()
     val homeState by homeStore.state.collectAsState()
+    val mealState by mealStore.state.collectAsState()
     val scope = rememberCoroutineScope()
     LaunchedEffect(state.step) {
         if (state.step == StartStep.Today) {
@@ -60,6 +63,7 @@ fun StartRoute(databases: InstalledDatabases) {
         state = state,
         profileState = profileState,
         homeState = homeState,
+        mealState = mealState,
         weight = weight,
         reduceMotion = rememberReduceMotion(),
         onIntent = { intent ->
@@ -75,6 +79,18 @@ fun StartRoute(databases: InstalledDatabases) {
         onHomeIntent = { intent ->
             scope.launch {
                 homeStore.apply(intent)
+            }
+        },
+        onMealIntent = { intent ->
+            scope.launch {
+                mealStore.apply(intent)
+            }
+        },
+        onMealClosed = {
+            scope.launch {
+                homeStore.apply(
+                    HomeDayIntent.ShowDay(date = homeStore.state.value.date),
+                )
             }
         },
         add = {

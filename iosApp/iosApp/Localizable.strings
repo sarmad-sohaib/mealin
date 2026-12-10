@@ -36,6 +36,9 @@
 "food_tab_scanned" = "Scanned";
 "food_tab_described" = "Described";
 "food_empty" = "Nothing saved";
+"food_more" = "More";
+"food_less" = "Less";
+"food_remove" = "Remove";
 
 /* Recipes. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 

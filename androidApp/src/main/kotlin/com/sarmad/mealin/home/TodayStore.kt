@@ -5,6 +5,8 @@ package com.sarmad.mealin.home
 // The screen reads this state. It does not subtract calories.
 
 import com.sarmad.mealin.activitylog.ActivityDayBurn
+import com.sarmad.mealin.foodlog.MealDetailStore
+import com.sarmad.mealin.foodlog.SqlDelightMealLogRepository
 import com.sarmad.mealin.activitylog.SqlDelightActivityLogRepository
 import com.sarmad.mealin.budget.OnboardingGoal
 import com.sarmad.mealin.db.InstalledDatabases
@@ -36,6 +38,17 @@ fun todayStore(databases: InstalledDatabases): HomeDayStore {
                 user = databases.user,
             ),
         ),
+        clock = Clock.System,
+    )
+}
+
+fun mealDetailStore(databases: InstalledDatabases): MealDetailStore {
+    return MealDetailStore(
+        meals = SqlDelightMealLogRepository(
+            catalog = databases.catalog,
+            user = databases.user,
+        ),
+        day = SqlDelightDayMeals(user = databases.user),
         clock = Clock.System,
     )
 }

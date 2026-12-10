@@ -22,6 +22,8 @@ struct StartScreen: View {
     @State private var state: StartState
     @State private var homeStore: HomeDayStore
     @State private var homeState: HomeDayState
+    @State private var mealStore: MealDetailStore
+    @State private var mealState: MealDetailState
     @State private var weight: TodayWeight
     @State private var splashBeatArmed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -32,8 +34,11 @@ struct StartScreen: View {
         self.databases = databases
         _state = State(initialValue: store.state.value)
         let today = makeTodayStore(databases: databases)
+        let meals = makeMealDetailStore(databases: databases)
         _homeStore = State(initialValue: today)
         _homeState = State(initialValue: today.state.value)
+        _mealStore = State(initialValue: meals)
+        _mealState = State(initialValue: meals.state.value)
         _weight = State(initialValue: readTodayWeight(user: databases.user))
     }
 
@@ -62,6 +67,11 @@ struct StartScreen: View {
             .task {
                 for await next in homeStore.state {
                     homeState = next
+                }
+            }
+            .task {
+                for await next in mealStore.state {
+                    mealState = next
                 }
             }
             .task(id: splashTaskId) {
@@ -288,6 +298,7 @@ struct StartScreen: View {
         TodayBoard(
             state: homeState,
             weight: weight,
+            mealState: mealState,
             reduceMotion: uiTestLaunch || reduceMotion,
             onShowDay: { date in
                 Task {
@@ -296,6 +307,13 @@ struct StartScreen: View {
                 }
             },
             onOpenAdd: openAdd,
+            onMealIntent: { intent in
+                try? await mealStore.apply(intent: intent)
+                mealState = mealStore.state.value
+            },
+            onMealClosed: {
+                Task { await reloadToday() }
+            },
         )
     }
 
