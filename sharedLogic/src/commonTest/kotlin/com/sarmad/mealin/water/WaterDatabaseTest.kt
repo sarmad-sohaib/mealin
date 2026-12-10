@@ -84,6 +84,44 @@ class WaterDatabaseTest {
         )
         driver.close()
     }
+
+    @Test
+    fun editContainerKeepsTheLoggedAmount() = runTest {
+        val driver = migratedUserDriver()
+        val database = WaterDatabase(driver)
+        val instant = Instant.parse("2026-11-29T23:30:00Z")
+        val store = WaterStore(
+            repository = SqlDelightWaterRepository(database),
+            clock = DatabaseFixedClock(instant),
+        )
+
+        store.apply(WaterIntent.LogWater)
+        store.apply(
+            WaterIntent.EditContainer(
+                containerId = 9L,
+                name = "Travel Bottle",
+                millilitres = 810,
+            ),
+        )
+
+        assertEquals(250, store.state.value.consumedMillilitres)
+        val travel = database.waterContainerQueries.containersInIdOrder().executeAsList()
+            .first { row -> row.id == 9L }
+        assertEquals("Travel Bottle", travel.name)
+        assertEquals(810.0, travel.containerSize)
+
+        store.apply(
+            WaterIntent.EditContainer(
+                containerId = 9L,
+                name = " ",
+                millilitres = 900,
+            ),
+        )
+        val still = database.waterContainerQueries.containersInIdOrder().executeAsList()
+            .first { row -> row.id == 9L }
+        assertEquals(810.0, still.containerSize)
+        driver.close()
+    }
 }
 
 private data class SeededContainer(

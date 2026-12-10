@@ -29,6 +29,9 @@ final class FixedWaterRepository: NSObject, WaterRepository {
 
     func logWater(containerId: Int64, date: Int32, atEpochMillis: Int64) {
     }
+
+    func updateContainer(containerId: Int64, name: String, millilitres: Int32, atEpochMillis: Int64) {
+    }
 }
 
 func makeWaterStore(graph: AppGraph, fixture: Bool) -> WaterStore {

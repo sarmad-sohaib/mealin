@@ -3,6 +3,7 @@ package com.sarmad.mealin.water
 // Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
 // Clock: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
 // Log date: docs/decisions/2026-11-30-water-log-date-is-utc.md
+// Edit: docs/decisions/2026-12-10-water-tracker-edits-a-container.md
 
 import com.sarmad.mealin.nutrition.formatDateToInt
 import kotlin.time.Clock
@@ -28,6 +29,12 @@ sealed interface WaterIntent {
     ) : WaterIntent
 
     data object LogWater : WaterIntent
+
+    data class EditContainer(
+        val containerId: Long,
+        val name: String,
+        val millilitres: Int,
+    ) : WaterIntent
 }
 
 class WaterStore(
@@ -41,7 +48,26 @@ class WaterStore(
         when (intent) {
             is WaterIntent.SelectContainer -> select(intent.containerId)
             WaterIntent.LogWater -> logSelectedContainer()
+            is WaterIntent.EditContainer -> edit(intent)
         }
+    }
+
+    private fun edit(intent: WaterIntent.EditContainer) {
+        if (intent.millilitres < 1 || intent.name.isBlank()) {
+            return
+        }
+        val current = stateFlow.value
+        if (current.containers.none { container -> container.id == intent.containerId }) {
+            return
+        }
+        val instant = clock.now()
+        repository.updateContainer(
+            containerId = intent.containerId,
+            name = intent.name,
+            millilitres = intent.millilitres,
+            atEpochMillis = instant.toEpochMilliseconds(),
+        )
+        stateFlow.value = read(selectedContainerId = current.selectedContainerId)
     }
 
     private fun select(containerId: Long) {

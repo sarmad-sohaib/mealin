@@ -6,7 +6,7 @@ import XCTest
 final class JourneysTest: XCTestCase {
     func testFinishesOnboardingFromWater() {
         let app = launch()
-        app.buttons["waterOpenOnboarding"].tap()
+        tap(app.buttons["waterOpenOnboarding"], in: app)
 
         let budget = app.staticTexts["onboardingBudget"]
         XCTAssertTrue(budget.waitForExistence(timeout: 10))
@@ -19,7 +19,7 @@ final class JourneysTest: XCTestCase {
 
     func testLogsBananaFromWaterWhileRecipesStayOffline() {
         let app = launch()
-        app.buttons["waterOpenFood"].tap()
+        tap(app.buttons["waterOpenFood"], in: app)
 
         let query = app.textFields["foodQuery"]
         XCTAssertTrue(query.waitForExistence(timeout: 10))
@@ -39,7 +39,7 @@ final class JourneysTest: XCTestCase {
         let app = launch()
         let consumed = app.staticTexts["waterConsumed"]
         let before = consumed.label
-        app.buttons["waterLog"].tap()
+        tap(app.buttons["waterLog"], in: app)
         let changed = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label != %@", before),
             object: consumed,
@@ -53,7 +53,7 @@ final class JourneysTest: XCTestCase {
 
     func testBookmarkStubAppearsBeforeTheDetail() {
         let app = launch()
-        app.buttons["waterOpenBookmarks"].tap()
+        tap(app.buttons["waterOpenBookmarks"], in: app)
 
         let open = app.buttons["bookmarkOpen"]
         XCTAssertTrue(open.waitForExistence(timeout: 10))
@@ -78,5 +78,16 @@ final class JourneysTest: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["waterOpenOnboarding"].waitForExistence(timeout: 10))
         return app
+    }
+
+    private func tap(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<8 {
+            if element.isHittable {
+                element.tap()
+                return
+            }
+            app.swipeUp()
+        }
+        element.tap()
     }
 }
