@@ -1,6 +1,6 @@
 # 045 Create food and create meal
 
-Status: Blocked
+Status: Ready
 
 Depends: 044
 
