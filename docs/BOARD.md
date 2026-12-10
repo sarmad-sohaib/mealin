@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [042 Water](042-water.md) — Depends: 041
+None.
 
 ## In progress
 
-None.
+- [042 Water](042-water.md) — Depends: 041
 
 ## Blocked
 
