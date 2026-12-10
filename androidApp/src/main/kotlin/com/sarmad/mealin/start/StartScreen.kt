@@ -92,6 +92,7 @@ fun StartScreen(
     onWaterClosed: () -> Unit,
     reduceMotion: Boolean,
     add: @Composable () -> Unit,
+    progress: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MaterialExpressiveTheme(
@@ -149,6 +150,7 @@ fun StartScreen(
                     onWaterIntent = onWaterIntent,
                     onWaterClosed = onWaterClosed,
                     add = add,
+                    progress = progress,
                 )
             }
         }
@@ -373,11 +375,13 @@ private fun Today(
     onWaterIntent: (WaterIntent) -> Unit,
     onWaterClosed: () -> Unit,
     add: @Composable () -> Unit,
+    progress: @Composable () -> Unit,
 ) {
     HomePlaces(
         reduceMotion = reduceMotion,
         onToday = { onIntent(HomeDayIntent.ShowDay(date = state.date)) },
         add = add,
+        progress = progress,
         today = { openAdd ->
             TodayBoard(
                 state = state,

@@ -83,6 +83,7 @@ fun HomePlaces(
     reduceMotion: Boolean,
     onToday: () -> Unit,
     add: @Composable () -> Unit,
+    progress: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     today: @Composable (openAdd: () -> Unit) -> Unit,
 ) {
@@ -112,6 +113,7 @@ fun HomePlaces(
             when (current) {
                 HomePlace.Today -> today { place = HomePlace.Add }
                 HomePlace.Add -> add()
+                HomePlace.Progress -> progress()
                 else -> PlacePage(place = current)
             }
         }

@@ -49,4 +49,11 @@ interface WeightRepository {
     fun currentWeightLb(): Int?
 
     fun latestGoal(): WeightGoal?
+
+    fun replaceGoal(
+        goal: String,
+        targetWeightLb: Int,
+        calorieBudget: Int,
+        atEpochMillis: Long,
+    ): Long
 }

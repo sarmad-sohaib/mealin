@@ -151,3 +151,31 @@ SELECT weight
 FROM WeightLog
 ORDER BY id DESC
 LIMIT 1;
+
+replaceGoal:
+INSERT INTO WeightGoal(
+  isCompleted,
+  targetWeight,
+  goal,
+  activityLevel,
+  calorieBudget,
+  targetDate,
+  updatedAt,
+  createdAt
+)
+SELECT
+  0,
+  :targetWeight,
+  :goal,
+  activityLevel,
+  :calorieBudget,
+  targetDate,
+  :updatedAt,
+  :createdAt
+FROM WeightGoal
+WHERE id = (
+  SELECT id
+  FROM WeightGoal
+  ORDER BY id DESC
+  LIMIT 1
+);

@@ -373,6 +373,78 @@ class WeighInTest {
     }
 
     @Test
+    fun loggedWeightAndTheReplacementGoalStay() = runTest {
+        val driver = inMemorySqlDriver()
+        UserDatabase.Schema.create(driver)
+        val database = UserDatabase(driver)
+        database.userPreferenceQueries.insertPreference(
+            weightUnit = "lb",
+            waterUnit = "ml",
+            heightUnit = "cm",
+            languageCode = "en",
+            calorieBudget = 1800L,
+            waterTargetMillilitres = 2000L,
+            targetWeightLb = 0L,
+        )
+        insertGoal(
+            database = database,
+            goal = "LooseWeight",
+            calorieBudget = 1800L,
+            targetWeight = 0L,
+            activityLevel = "MOSTLY_SEATED",
+        )
+        val store = WeightStore(
+            repository = SqlDelightWeightRepository(database),
+            clock = FixedClock(weighInInstant),
+        )
+
+        assertEquals(0, store.state.value.currentWeightLb)
+        store.apply(
+            WeightIntent.WeighIn(
+                weightLb = 180,
+                goalId = null,
+                updateCurrent = false,
+            ),
+        )
+        assertEquals(WeighInResult.Success, store.state.value.result)
+        assertEquals(180, store.state.value.currentWeightLb)
+
+        store.apply(
+            WeightIntent.SetGoal(
+                goal = " ",
+                targetWeightLb = 170,
+                calorieBudget = 1900,
+            ),
+        )
+        assertEquals(1, goalRows(driver).size)
+        assertEquals(0, store.state.value.targetWeightLb)
+
+        store.apply(
+            WeightIntent.SetGoal(
+                goal = "LooseWeight",
+                targetWeightLb = 170,
+                calorieBudget = 1900,
+            ),
+        )
+        assertEquals(180, store.state.value.currentWeightLb)
+        assertEquals("LooseWeight", store.state.value.goal)
+        assertEquals(170, store.state.value.targetWeightLb)
+        assertEquals(1900, store.state.value.calorieBudget)
+        val goals = goalRows(driver)
+        assertEquals(2, goals.size)
+        assertEquals("LooseWeight", goals[1].goal)
+        assertEquals(170L, goals[1].targetWeight)
+        assertEquals(1900L, goals[1].calorieBudget)
+        assertEquals("MOSTLY_SEATED", goals[1].activityLevel)
+        assertEquals(
+            170,
+            database.userPreferenceQueries.preference().executeAsOne().targetWeightLb.toInt(),
+        )
+        assertEquals(180, database.weightLogQueries.currentWeightLb().executeAsOne().toInt())
+        driver.close()
+    }
+
+    @Test
     fun migrationFromTheMealVersionCreatesWeightTables() {
         val driver = inMemorySqlDriver()
         UserDatabase.Schema.migrate(
@@ -508,6 +580,13 @@ private class FakeWeightRepository(
     override fun currentWeightLb(): Int? = null
 
     override fun latestGoal(): WeightGoal? = null
+
+    override fun replaceGoal(
+        goal: String,
+        targetWeightLb: Int,
+        calorieBudget: Int,
+        atEpochMillis: Long,
+    ): Long = 0L
 }
 
 private class FixedClock(

@@ -15,19 +15,22 @@ private enum HomePlace: Hashable {
     case progress
 }
 
-struct HomePlaces<TodayContent: View, AddContent: View>: View {
+struct HomePlaces<TodayContent: View, AddContent: View, ProgressContent: View>: View {
     private let today: (_ openAdd: @escaping () -> Void) -> TodayContent
     private let add: () -> AddContent
+    private let progress: () -> ProgressContent
     private let onToday: () -> Void
     @State private var place = HomePlace.today
 
     init(
         @ViewBuilder today: @escaping (_ openAdd: @escaping () -> Void) -> TodayContent,
         @ViewBuilder add: @escaping () -> AddContent,
+        @ViewBuilder progress: @escaping () -> ProgressContent,
         onToday: @escaping () -> Void,
     ) {
         self.today = today
         self.add = add
+        self.progress = progress
         self.onToday = onToday
     }
 
@@ -46,7 +49,7 @@ struct HomePlaces<TodayContent: View, AddContent: View>: View {
                 placePage(key: "home_place_recipes", identifier: "homePlacePageRecipes")
             }
             Tab("home_place_progress", systemImage: "chart.line.uptrend.xyaxis", value: HomePlace.progress) {
-                placePage(key: "home_place_progress", identifier: "homePlacePageProgress")
+                progress()
             }
         }
         .tint(placeGreen)
