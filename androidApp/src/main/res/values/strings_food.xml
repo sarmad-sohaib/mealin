@@ -13,4 +13,14 @@
     <string name="food_more">More</string>
     <string name="food_less">Less</string>
     <string name="food_remove">Remove</string>
+    <string name="create_food">Create food</string>
+    <string name="create_meal">Create meal</string>
+    <string name="create_name">Name</string>
+    <string name="create_calories">Calories</string>
+    <string name="create_protein">Protein</string>
+    <string name="create_carbs">Carbs</string>
+    <string name="create_fat">Fat</string>
+    <string name="create_serving">Serving</string>
+    <string name="create_save_food">Save food</string>
+    <string name="create_save_meal">Save meal</string>
 </resources>

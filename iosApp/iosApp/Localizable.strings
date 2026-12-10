@@ -42,6 +42,16 @@
 "food_more" = "More";
 "food_less" = "Less";
 "food_remove" = "Remove";
+"create_food" = "Create food";
+"create_meal" = "Create meal";
+"create_name" = "Name";
+"create_calories" = "Calories";
+"create_protein" = "Protein";
+"create_carbs" = "Carbs";
+"create_fat" = "Fat";
+"create_serving" = "Serving";
+"create_save_food" = "Save food";
+"create_save_meal" = "Save meal";
 
 /* Recipes. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 

@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [045 Create food and create meal](045-create-food-and-meal.md) — Depends: 044
+None.
 
 ## In progress
 
-None.
+- [045 Create food and create meal](045-create-food-and-meal.md) — Depends: 044
 
 ## Blocked
 
