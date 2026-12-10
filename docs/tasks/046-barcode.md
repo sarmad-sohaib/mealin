@@ -1,6 +1,6 @@
 # 046 Barcode
 
-Status: Blocked
+Status: Ready
 
 Depends: 045
 
