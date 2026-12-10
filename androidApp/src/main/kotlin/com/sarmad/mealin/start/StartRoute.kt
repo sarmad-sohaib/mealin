@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.activity.ActivityScreen
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.AddFoodScreen
 import com.sarmad.mealin.progress.ProgressScreen
@@ -118,6 +119,12 @@ fun StartRoute(databases: InstalledDatabases) {
                     HomeDayIntent.ShowDay(date = homeStore.state.value.date),
                 )
             }
+        },
+        activities = {
+            ActivityScreen(
+                databases = databases,
+                reduceMotion = rememberReduceMotion(),
+            )
         },
         add = {
             AddFoodScreen(

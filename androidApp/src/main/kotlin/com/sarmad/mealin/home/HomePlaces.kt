@@ -82,6 +82,7 @@ private enum class HomePlace(
 fun HomePlaces(
     reduceMotion: Boolean,
     onToday: () -> Unit,
+    activities: @Composable () -> Unit,
     add: @Composable () -> Unit,
     progress: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -112,6 +113,7 @@ fun HomePlaces(
         ) { current ->
             when (current) {
                 HomePlace.Today -> today { place = HomePlace.Add }
+                HomePlace.Activities -> activities()
                 HomePlace.Add -> add()
                 HomePlace.Progress -> progress()
                 else -> PlacePage(place = current)

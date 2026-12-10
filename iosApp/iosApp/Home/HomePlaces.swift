@@ -3,7 +3,7 @@ import SwiftUI
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // One place is visible. The tab bar is the system bar.
-// Today and Add are passed in. This file does not read a calorie budget.
+// Today, Activities, Add, and Progress are passed in. This file does not read a calorie budget.
 
 private let placeGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 
@@ -15,8 +15,14 @@ private enum HomePlace: Hashable {
     case progress
 }
 
-struct HomePlaces<TodayContent: View, AddContent: View, ProgressContent: View>: View {
+struct HomePlaces<
+    TodayContent: View,
+    ActivitiesContent: View,
+    AddContent: View,
+    ProgressContent: View,
+>: View {
     private let today: (_ openAdd: @escaping () -> Void) -> TodayContent
+    private let activities: () -> ActivitiesContent
     private let add: () -> AddContent
     private let progress: () -> ProgressContent
     private let onToday: () -> Void
@@ -24,11 +30,13 @@ struct HomePlaces<TodayContent: View, AddContent: View, ProgressContent: View>: 
 
     init(
         @ViewBuilder today: @escaping (_ openAdd: @escaping () -> Void) -> TodayContent,
+        @ViewBuilder activities: @escaping () -> ActivitiesContent,
         @ViewBuilder add: @escaping () -> AddContent,
         @ViewBuilder progress: @escaping () -> ProgressContent,
         onToday: @escaping () -> Void,
     ) {
         self.today = today
+        self.activities = activities
         self.add = add
         self.progress = progress
         self.onToday = onToday
@@ -40,7 +48,7 @@ struct HomePlaces<TodayContent: View, AddContent: View, ProgressContent: View>: 
                 today { place = .add }
             }
             Tab("home_place_activities", systemImage: "figure.walk", value: HomePlace.activities) {
-                placePage(key: "home_place_activities", identifier: "homePlacePageActivities")
+                activities()
             }
             Tab("home_place_add", systemImage: "plus.circle.fill", value: HomePlace.add) {
                 add()

@@ -109,6 +109,9 @@ struct StartScreen: View {
                 today: { openAdd in
                     todayBoard(openAdd: openAdd)
                 },
+                activities: {
+                    ActivityScreen(databases: databases)
+                },
                 add: {
                     AddFoodScreen(databases: databases) {
                         Task { await reloadToday() }

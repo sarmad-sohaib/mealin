@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_list">Activity list</string>
+    <string name="activity_log">Log activity</string>
+    <string name="activity_back">Back</string>
+    <string name="activity_minutes">Minutes</string>
+    <string name="activity_burned">Burned</string>
+</resources>
