@@ -1,0 +1,353 @@
+package com.sarmad.mealin.activity
+
+// Screen store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
+// Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
+// Activities: docs/decisions/2026-12-10-activities-show-the-stored-burn.md
+// The numbers on screen are already on the store. This file does not multiply a MET.
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import com.sarmad.mealin.R
+import com.sarmad.mealin.activitylog.ActivityChoice
+import com.sarmad.mealin.activitylog.ActivityIntent
+import com.sarmad.mealin.activitylog.ActivityLevelChoice
+import com.sarmad.mealin.activitylog.ActivityState
+import com.sarmad.mealin.activitylog.ActivityStore
+import com.sarmad.mealin.activitylog.SqlDelightActivityLogRepository
+import com.sarmad.mealin.db.InstalledDatabases
+import kotlin.time.Clock
+import kotlinx.coroutines.launch
+
+private val DeepGreen = Color(0xFF01493E)
+private val BrightGreen = Color(0xFF22C55E)
+
+private enum class ActivityPage {
+    Today,
+    List,
+    Log,
+}
+
+@Composable
+fun ActivityScreen(
+    databases: InstalledDatabases,
+    reduceMotion: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val store = remember(databases) {
+        ActivityStore(
+            repository = SqlDelightActivityLogRepository(
+                catalog = databases.catalog,
+                user = databases.user,
+            ),
+            clock = Clock.System,
+        )
+    }
+    val state by store.state.collectAsState()
+    var page by remember { mutableStateOf(ActivityPage.Today) }
+    val scope = rememberCoroutineScope()
+    MaterialExpressiveTheme(
+        colorScheme = lightColorScheme(
+            primary = DeepGreen,
+            onPrimary = Color.White,
+            primaryContainer = Color(0xFFD7F5E8),
+            onPrimaryContainer = DeepGreen,
+            secondary = BrightGreen,
+            onSecondary = Color(0xFF052E16),
+            background = Color(0xFFF4FBF7),
+            surface = Color(0xFFF4FBF7),
+            onSurface = Color(0xFF10211E),
+            onSurfaceVariant = Color(0xFF3E534C),
+        ),
+    ) {
+        val motion = MaterialTheme.motionScheme
+        AnimatedContent(
+            targetState = page,
+            modifier = modifier.fillMaxSize(),
+            transitionSpec = { pageTransition(reduceMotion = reduceMotion, motion = motion) },
+            label = "activity-page",
+        ) { current ->
+            when (current) {
+                ActivityPage.Today -> TodayPage(
+                    state = state,
+                    onList = { page = ActivityPage.List },
+                )
+                ActivityPage.List -> ListPage(
+                    state = state,
+                    onOpen = { activityId ->
+                        scope.launch {
+                            store.apply(ActivityIntent.OpenActivity(activityId = activityId))
+                            if (store.state.value.selectedActivityId != 0L) {
+                                page = ActivityPage.Log
+                            }
+                        }
+                    },
+                    onBack = { page = ActivityPage.Today },
+                )
+                ActivityPage.Log -> LogPage(
+                    state = state,
+                    onLevel = { levelId ->
+                        scope.launch {
+                            store.apply(ActivityIntent.SelectLevel(levelId = levelId))
+                        }
+                    },
+                    onLog = { minutes ->
+                        scope.launch {
+                            store.apply(ActivityIntent.Log(minutes = minutes))
+                            if (store.state.value.selectedActivityId == 0L) {
+                                page = ActivityPage.Today
+                            }
+                        }
+                    },
+                    onBack = {
+                        scope.launch {
+                            store.apply(ActivityIntent.CloseActivity)
+                            page = ActivityPage.List
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayPage(
+    state: ActivityState,
+    onList: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .safeContentPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.home_place_activities),
+            modifier = Modifier.testTag("home-place-page-activities"),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = stringResource(R.string.activity_burned),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = state.burned.toString(),
+            modifier = Modifier.testTag("activity-burn"),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        state.logged.forEach { line ->
+            Text(
+                text = line.name,
+                modifier = Modifier.testTag("activity-logged-name"),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = line.durationMinutes.toString(),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Button(
+            onClick = onList,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("activity-open-list"),
+        ) {
+            Text(text = stringResource(R.string.activity_list))
+        }
+    }
+}
+
+@Composable
+private fun ListPage(
+    state: ActivityState,
+    onOpen: (Long) -> Unit,
+    onBack: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .safeContentPadding(),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("activity-back"),
+            ) {
+                Text(text = stringResource(R.string.activity_back))
+            }
+        }
+        item {
+            Text(
+                text = stringResource(R.string.activity_list),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        items(
+            items = state.choices,
+            key = { choice -> choice.id },
+        ) { choice ->
+            ChoiceButton(
+                choice = choice,
+                onOpen = onOpen,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChoiceButton(
+    choice: ActivityChoice,
+    onOpen: (Long) -> Unit,
+) {
+    OutlinedButton(
+        onClick = { onOpen(choice.id) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("activity-choice-${choice.id}"),
+    ) {
+        Text(text = choice.name)
+    }
+}
+
+@Composable
+private fun LogPage(
+    state: ActivityState,
+    onLevel: (Long) -> Unit,
+    onLog: (Int) -> Unit,
+    onBack: () -> Unit,
+) {
+    var typed by remember(state.selectedActivityId) { mutableStateOf("") }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .safeContentPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("activity-back"),
+        ) {
+            Text(text = stringResource(R.string.activity_back))
+        }
+        Text(
+            text = state.selectedName,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        state.levels.forEach { level ->
+            LevelButton(
+                level = level,
+                onLevel = onLevel,
+            )
+        }
+        OutlinedTextField(
+            value = typed,
+            onValueChange = { typed = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("activity-duration"),
+            label = { Text(text = stringResource(R.string.activity_minutes)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+        )
+        Button(
+            onClick = { onLog(typed.toIntOrNull() ?: 0) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("activity-log"),
+        ) {
+            Text(text = stringResource(R.string.activity_log))
+        }
+    }
+}
+
+@Composable
+private fun LevelButton(
+    level: ActivityLevelChoice,
+    onLevel: (Long) -> Unit,
+) {
+    OutlinedButton(
+        onClick = { onLevel(level.id) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("activity-level-${level.name}"),
+    ) {
+        Text(text = level.name)
+    }
+}
+
+private fun pageTransition(
+    reduceMotion: Boolean,
+    motion: MotionScheme,
+): ContentTransform {
+    if (reduceMotion) {
+        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
+            fadeOut(animationSpec = motion.fastEffectsSpec())
+    }
+    val enter = slideInHorizontally(
+        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
+    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
+    val exit = slideOutHorizontally(
+        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
+    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
+    return enter togetherWith exit
+}
