@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [043 Progress](043-progress.md) — Depends: 042
+None.
 
 ## In progress
 
-None.
+- [043 Progress](043-progress.md) — Depends: 042
 
 ## Blocked
 
