@@ -111,3 +111,8 @@ SELECT
   carbohydrates
 FROM MealFoodLog
 WHERE id = :id;
+
+caloriesOnDate:
+SELECT mealType, totalCalories
+FROM MealLog
+WHERE date = :date;

@@ -65,3 +65,21 @@ SELECT
   updatedAt
 FROM CustomFood
 WHERE id = :id;
+
+allFoods:
+SELECT
+  id,
+  userId,
+  name,
+  imageId,
+  brand,
+  calories,
+  protein,
+  carbs,
+  fat,
+  category,
+  upcCode,
+  createdAt,
+  updatedAt
+FROM CustomFood
+ORDER BY name COLLATE NOCASE, id;

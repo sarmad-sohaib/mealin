@@ -22,7 +22,7 @@ data class TodayWeight(
 
 fun todayStore(databases: InstalledDatabases): HomeDayStore {
     return HomeDayStore(
-        meals = NoMealRows(),
+        meals = SqlDelightDayMeals(user = databases.user),
         water = SqlDelightWaterRepository(
             database = databases.water,
             userDatabase = databases.user,
@@ -58,15 +58,3 @@ class ProfileDayBudget(
     override fun weightGoal(): OnboardingGoal? = null
 }
 
-// MealLog.sq has no day total. A logged meal arrives in task 040.
-private class NoMealRows : DayMeals {
-    override fun forDate(date: Int): LoggedDay {
-        return LoggedDay(
-            eaten = 0,
-            breakfast = 0,
-            lunch = 0,
-            dinner = 0,
-            snacks = 0,
-        )
-    }
-}

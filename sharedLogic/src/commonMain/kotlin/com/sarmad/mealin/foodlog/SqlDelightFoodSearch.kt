@@ -25,6 +25,10 @@ class SqlDelightFoodSearch(
             )
         }
     }
+
+    override fun firstServingId(foodId: Long): Long? {
+        return database.searchQueries.firstServing(foodId = foodId).executeAsOneOrNull()
+    }
 }
 
 private val searchableToken = Regex("[\\p{L}\\p{N}]+")

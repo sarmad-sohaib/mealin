@@ -30,6 +30,12 @@
 "food_search" = "Search";
 "food_log" = "Log food";
 "food_kcal" = "%d kcal";
+"food_tab_all" = "All";
+"food_tab_my_foods" = "My foods";
+"food_tab_my_meals" = "My meals";
+"food_tab_scanned" = "Scanned";
+"food_tab_described" = "Described";
+"food_empty" = "Nothing saved";
 
 /* Recipes. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 

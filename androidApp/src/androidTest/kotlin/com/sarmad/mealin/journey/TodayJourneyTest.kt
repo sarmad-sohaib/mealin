@@ -96,7 +96,9 @@ class TodayJourneyTest {
         val selected = text(tag = "today-day-selected")
         assertTrue(selected.isNotEmpty())
         assertTrue(nodeCount(tag = "today-day") >= 1)
-        composeRule.onAllNodesWithTag("today-day", useUnmergedTree = true)[0].performClick()
+        composeRule.onAllNodesWithTag("today-day", useUnmergedTree = true)[0]
+            .performScrollTo()
+            .performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {
             val next = textOrEmpty(tag = "today-day-selected")
             next.isNotEmpty() && next != selected

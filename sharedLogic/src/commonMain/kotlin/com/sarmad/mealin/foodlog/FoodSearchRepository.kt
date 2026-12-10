@@ -13,4 +13,6 @@ interface FoodSearchRepository {
         offset: Int,
         limit: Int,
     ): List<FoodSearchHit>
+
+    fun firstServingId(foodId: Long): Long?
 }

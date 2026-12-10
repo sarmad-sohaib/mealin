@@ -14,9 +14,16 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 
+data class ShownFood(
+    val id: Long,
+    val name: String,
+    val servingId: Long,
+)
+
 data class FoodLogState(
     val results: List<FoodSearchHit> = emptyList(),
     val logged: LoggedFood? = null,
+    val shown: ShownFood? = null,
 )
 
 sealed interface FoodLogIntent {
@@ -24,6 +31,10 @@ sealed interface FoodLogIntent {
         val query: String,
         val offset: Int,
         val limit: Int,
+    ) : FoodLogIntent
+
+    data class ShowFood(
+        val foodId: Long,
     ) : FoodLogIntent
 
     data class LogMeal(
@@ -45,6 +56,7 @@ class FoodLogStore(
     suspend fun apply(intent: FoodLogIntent) {
         when (intent) {
             is FoodLogIntent.Search -> showSearch(intent)
+            is FoodLogIntent.ShowFood -> showFood(intent)
             is FoodLogIntent.LogMeal -> logMeal(intent)
         }
     }
@@ -55,6 +67,21 @@ class FoodLogStore(
                 query = intent.query,
                 offset = intent.offset,
                 limit = intent.limit,
+            ),
+            shown = null,
+        )
+    }
+
+    private fun showFood(intent: FoodLogIntent.ShowFood) {
+        val hit = stateFlow.value.results.firstOrNull { result ->
+            result.id == intent.foodId
+        } ?: return
+        val servingId = search.firstServingId(hit.id) ?: return
+        stateFlow.value = stateFlow.value.copy(
+            shown = ShownFood(
+                id = hit.id,
+                name = hit.name,
+                servingId = servingId,
             ),
         )
     }

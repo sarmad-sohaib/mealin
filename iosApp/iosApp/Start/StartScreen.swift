@@ -86,9 +86,19 @@ struct StartScreen: View {
         case "Guest":
             guest
         default:
-            HomePlaces {
-                today
-            }
+            HomePlaces(
+                today: { openAdd in
+                    todayBoard(openAdd: openAdd)
+                },
+                add: {
+                    AddFoodScreen(databases: databases) {
+                        Task { await reloadToday() }
+                    }
+                },
+                onToday: {
+                    Task { await reloadToday() }
+                },
+            )
         }
     }
 
@@ -274,7 +284,7 @@ struct StartScreen: View {
         .accessibilityLabel(label)
     }
 
-    private var today: some View {
+    private func todayBoard(openAdd: @escaping () -> Void) -> some View {
         TodayBoard(
             state: homeState,
             weight: weight,
@@ -285,7 +295,13 @@ struct StartScreen: View {
                     homeState = homeStore.state.value
                 }
             },
+            onOpenAdd: openAdd,
         )
+    }
+
+    private func reloadToday() async {
+        try? await homeStore.apply(intent: HomeDayIntentShowDay(date: homeStore.state.value.date))
+        homeState = homeStore.state.value
     }
 
     private var bandSentence: String {

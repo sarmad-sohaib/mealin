@@ -22,6 +22,7 @@ struct TodayBoard: View {
     let weight: TodayWeight
     let reduceMotion: Bool
     let onShowDay: (Int32) -> Void
+    let onOpenAdd: () -> Void
     @State private var place = TodayPlace.day
 
     var body: some View {
@@ -70,6 +71,9 @@ struct TodayBoard: View {
                         .font(.title.weight(.semibold))
                         .accessibilityIdentifier("startToday")
                     Spacer()
+                    placeButton(title: "home_place_add", identifier: "todayOpenAdd") {
+                        onOpenAdd()
+                    }
                     placeButton(title: "home_settings", identifier: "todaySettings") {
                         place = .settings
                     }

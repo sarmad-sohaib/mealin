@@ -81,6 +81,7 @@ fun StartScreen(
     weight: TodayWeight,
     onHomeIntent: (HomeDayIntent) -> Unit,
     reduceMotion: Boolean,
+    add: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MaterialExpressiveTheme(
@@ -131,6 +132,7 @@ fun StartScreen(
                     weight = weight,
                     reduceMotion = reduceMotion,
                     onIntent = onHomeIntent,
+                    add = add,
                 )
             }
         }
@@ -348,13 +350,20 @@ private fun Today(
     weight: TodayWeight,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
+    add: @Composable () -> Unit,
 ) {
-    HomePlaces(reduceMotion = reduceMotion) {
-        TodayBoard(
-            state = state,
-            weight = weight,
-            reduceMotion = reduceMotion,
-            onIntent = onIntent,
-        )
-    }
+    HomePlaces(
+        reduceMotion = reduceMotion,
+        onToday = { onIntent(HomeDayIntent.ShowDay(date = state.date)) },
+        add = add,
+        today = { openAdd ->
+            TodayBoard(
+                state = state,
+                weight = weight,
+                reduceMotion = reduceMotion,
+                onIntent = onIntent,
+                onOpenAdd = openAdd,
+            )
+        },
+    )
 }
