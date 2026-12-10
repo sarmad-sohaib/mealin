@@ -1,6 +1,6 @@
 # 044 Activities
 
-Status: Blocked
+Status: Ready
 
 Depends: 043
 
