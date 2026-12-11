@@ -1,6 +1,6 @@
 # 047 Camera and describe
 
-Status: Blocked
+Status: Ready
 
 Depends: 046
 

@@ -1,6 +1,6 @@
 # 046 Barcode
 
-Status: In progress
+Status: Done
 
 Depends: 045
 
