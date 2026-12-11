@@ -26,7 +26,7 @@ final class CameraJourneyTest: XCTestCase {
         XCTAssertTrue(logged.label.hasSuffix(" kcal"))
         let loggedLabel = logged.label
 
-        app.tabBars.buttons["Today"].tap()
+        openToday(in: app)
         let breakfast = app.staticTexts["todayBreakfast"]
         XCTAssertTrue(breakfast.waitForExistence(timeout: 8))
         XCTAssertNotEqual(breakfast.label, "0")
@@ -52,7 +52,7 @@ final class CameraJourneyTest: XCTestCase {
         XCTAssertTrue(logged.label.hasSuffix(" kcal"))
         let loggedLabel = logged.label
 
-        app.tabBars.buttons["Today"].tap()
+        openToday(in: app)
         let breakfast = app.staticTexts["todayBreakfast"]
         XCTAssertTrue(breakfast.waitForExistence(timeout: 8))
         XCTAssertNotEqual(breakfast.label, "0")
@@ -67,6 +67,31 @@ final class CameraJourneyTest: XCTestCase {
         app.launchEnvironment["MEALIN_UI_TEST"] = "1"
         app.launch()
         return app
+    }
+
+    private func openToday(in app: XCUIApplication) {
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists {
+            let labels = ["Done", "done", "Return", "return", "Continue"]
+            var dismissed = false
+            for label in labels {
+                let key = keyboard.buttons[label]
+                if key.exists {
+                    key.tap()
+                    dismissed = true
+                    break
+                }
+            }
+            if !dismissed {
+                app.buttons["cameraHeading"].tap()
+            }
+        }
+        let today = app.tabBars.buttons["Today"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        if !today.isHittable {
+            app.swipeDown()
+        }
+        today.tap()
     }
 
     private func openAdd(in app: XCUIApplication) {

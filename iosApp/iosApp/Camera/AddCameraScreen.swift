@@ -17,6 +17,7 @@ struct AddCameraScreen: View {
     @State private var store: CameraStore
     @State private var cameraState: CameraState
     @State private var prompt = ""
+    @FocusState private var promptFocused: Bool
 
     @MainActor
     init(
@@ -45,6 +46,8 @@ struct AddCameraScreen: View {
                     .textFieldStyle(.roundedBorder)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused($promptFocused)
                     .accessibilityIdentifier("cameraPrompt")
                 analyzeButton
                 scanButton
@@ -71,6 +74,7 @@ struct AddCameraScreen: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollDismissesKeyboard(.immediately)
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
         .task {
             for await next in store.state {
@@ -148,6 +152,7 @@ struct AddCameraScreen: View {
     }
 
     private func describe() async {
+        promptFocused = false
         try? await store.apply(intent: CameraIntentDescribe(prompt: prompt))
         cameraState = store.state.value
     }
