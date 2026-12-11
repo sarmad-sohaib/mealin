@@ -1,6 +1,6 @@
 # 046 Barcode
 
-Status: Ready
+Status: In progress
 
 Depends: 045
 
@@ -12,15 +12,28 @@ Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/barcode/`
   - `androidApp/src/main/kotlin/com/sarmad/mealin/foodlog/`
   - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/journey/`
+  - `androidApp/src/main/AndroidManifest.xml`
+  - `androidApp/src/main/res/values/strings_food.xml`
+  - `androidApp/build.gradle.kts`
   - `iosApp/iosApp/Barcode/`
   - `iosApp/iosApp/FoodLog/`
+  - `iosApp/iosApp/Info.plist`
+  - `iosApp/iosApp/Localizable.strings`
   - `iosApp/iosAppUITests/`
+  - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/barcode/`
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/barcode/`
+  - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/db/InstalledDatabases.kt`
+  - `sharedLogic/src/androidMain/kotlin/com/sarmad/mealin/db/OpenInstalledDatabases.android.kt`
+  - `sharedLogic/src/iosMain/kotlin/com/sarmad/mealin/db/OpenInstalledDatabases.kt`
+  - `sharedLogic/build.gradle.kts`
+  - `gradle/libs.versions.toml`
 
 Does not touch:
   - `catalog/catalog.db`
 
 Decisions:
   - `docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md`
+  - `docs/decisions/2026-12-11-add-scans-a-barcode.md`
   - `docs/product-plan.md`
 
 Outcome:
