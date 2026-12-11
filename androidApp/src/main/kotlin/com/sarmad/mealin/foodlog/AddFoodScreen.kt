@@ -4,6 +4,7 @@ package com.sarmad.mealin.foodlog
 // Stored day: docs/decisions/2026-12-09-add-food-reads-the-stored-day.md
 // Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
 // Barcode: docs/decisions/2026-12-11-add-scans-a-barcode.md
+// Camera: docs/decisions/2026-12-11-add-opens-camera-and-describe.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The calorie line is logged.calories. This file does not calculate it.
 
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
 import com.sarmad.mealin.barcode.BarcodeScreen
+import com.sarmad.mealin.camera.AddCameraScreen
 import com.sarmad.mealin.customfood.CreateFoodScreen
 import com.sarmad.mealin.customfood.CreateMealScreen
 import com.sarmad.mealin.customfood.FoodShelves
@@ -116,6 +118,7 @@ private enum class AddPage {
     CreateFood,
     CreateMeal,
     Barcode,
+    Camera,
 }
 
 private enum class AddFrame {
@@ -124,6 +127,7 @@ private enum class AddFrame {
     CreateFood,
     CreateMeal,
     Barcode,
+    Camera,
 }
 
 @Composable
@@ -155,6 +159,7 @@ fun AddFoodScreen(
         AddPage.CreateFood -> AddFrame.CreateFood
         AddPage.CreateMeal -> AddFrame.CreateMeal
         AddPage.Barcode -> AddFrame.Barcode
+        AddPage.Camera -> AddFrame.Camera
         AddPage.Search -> if (opened && state.shown != null) AddFrame.Detail else AddFrame.Search
     }
     AnimatedContent(
@@ -212,6 +217,12 @@ fun AddFoodScreen(
                 },
                 onLogged = onLogged,
             )
+            AddFrame.Camera -> AddCameraScreen(
+                databases = databases,
+                mealType = meal.type,
+                onBack = { page = AddPage.Search },
+                onLogged = onLogged,
+            )
             AddFrame.Search -> SearchPage(
                 query = query,
                 onQuery = { query = it },
@@ -244,6 +255,8 @@ fun AddFoodScreen(
                 onCreateFood = { page = AddPage.CreateFood },
                 onCreateMeal = { page = AddPage.CreateMeal },
                 onScan = { page = AddPage.Barcode },
+                onCamera = { page = AddPage.Camera },
+                onDescribe = { page = AddPage.Camera },
             )
         }
     }
@@ -265,6 +278,8 @@ private fun SearchPage(
     onCreateFood: () -> Unit,
     onCreateMeal: () -> Unit,
     onScan: () -> Unit,
+    onCamera: () -> Unit,
+    onDescribe: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -321,6 +336,22 @@ private fun SearchPage(
                 .testTag("barcode-open"),
         ) {
             Text(text = stringResource(R.string.barcode_open))
+        }
+        Button(
+            onClick = onCamera,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("camera-open"),
+        ) {
+            Text(text = stringResource(R.string.camera_open))
+        }
+        Button(
+            onClick = onDescribe,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("describe-open"),
+        ) {
+            Text(text = stringResource(R.string.describe_open))
         }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
