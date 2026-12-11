@@ -52,6 +52,12 @@
 "create_serving" = "Serving";
 "create_save_food" = "Save food";
 "create_save_meal" = "Save meal";
+"barcode_open" = "Scan barcode";
+"barcode_title" = "Barcode";
+"barcode_scan" = "Scan";
+"barcode_not_found" = "No food for that barcode";
+"barcode_unreadable" = "That response could not be read";
+"barcode_transport" = "The food lookup did not finish";
 
 /* Recipes. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 

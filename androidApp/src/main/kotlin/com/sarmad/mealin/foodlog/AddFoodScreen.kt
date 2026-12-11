@@ -3,6 +3,7 @@ package com.sarmad.mealin.foodlog
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Stored day: docs/decisions/2026-12-09-add-food-reads-the-stored-day.md
 // Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
+// Barcode: docs/decisions/2026-12-11-add-scans-a-barcode.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The calorie line is logged.calories. This file does not calculate it.
 
@@ -50,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.barcode.BarcodeScreen
 import com.sarmad.mealin.customfood.CreateFoodScreen
 import com.sarmad.mealin.customfood.CreateMealScreen
 import com.sarmad.mealin.customfood.FoodShelves
@@ -113,6 +115,7 @@ private enum class AddPage {
     Search,
     CreateFood,
     CreateMeal,
+    Barcode,
 }
 
 private enum class AddFrame {
@@ -120,6 +123,7 @@ private enum class AddFrame {
     Detail,
     CreateFood,
     CreateMeal,
+    Barcode,
 }
 
 @Composable
@@ -150,6 +154,7 @@ fun AddFoodScreen(
     val frame = when (page) {
         AddPage.CreateFood -> AddFrame.CreateFood
         AddPage.CreateMeal -> AddFrame.CreateMeal
+        AddPage.Barcode -> AddFrame.Barcode
         AddPage.Search -> if (opened && state.shown != null) AddFrame.Detail else AddFrame.Search
     }
     AnimatedContent(
@@ -198,6 +203,15 @@ fun AddFoodScreen(
                     shelves = readFoodShelves(databases)
                 },
             )
+            AddFrame.Barcode -> BarcodeScreen(
+                databases = databases,
+                mealType = meal.type,
+                onBack = {
+                    page = AddPage.Search
+                    shelves = readFoodShelves(databases)
+                },
+                onLogged = onLogged,
+            )
             AddFrame.Search -> SearchPage(
                 query = query,
                 onQuery = { query = it },
@@ -229,6 +243,7 @@ fun AddFoodScreen(
                 },
                 onCreateFood = { page = AddPage.CreateFood },
                 onCreateMeal = { page = AddPage.CreateMeal },
+                onScan = { page = AddPage.Barcode },
             )
         }
     }
@@ -249,6 +264,7 @@ private fun SearchPage(
     onOpen: (Long) -> Unit,
     onCreateFood: () -> Unit,
     onCreateMeal: () -> Unit,
+    onScan: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -297,6 +313,14 @@ private fun SearchPage(
             ) {
                 Text(text = stringResource(R.string.food_search))
             }
+        }
+        Button(
+            onClick = onScan,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("barcode-open"),
+        ) {
+            Text(text = stringResource(R.string.barcode_open))
         }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

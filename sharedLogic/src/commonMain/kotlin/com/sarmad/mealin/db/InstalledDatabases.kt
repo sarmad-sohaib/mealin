@@ -11,6 +11,8 @@ class InstalledDatabases(
     val catalog: CatalogDatabase,
     val user: UserDatabase,
     val water: WaterDatabase,
+    val catalogDriver: SqlDriver,
+    val userDriver: SqlDriver,
 )
 
 internal fun SqlDriver.ensureSchema(schema: SqlSchema<QueryResult.Value<Unit>>) {

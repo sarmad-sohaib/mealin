@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [046 Barcode](046-barcode.md) — Depends: 045
+None.
 
 ## In progress
 
-None.
+- [046 Barcode](046-barcode.md) — Depends: 045
 
 ## Blocked
 

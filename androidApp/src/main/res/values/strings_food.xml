@@ -23,4 +23,10 @@
     <string name="create_serving">Serving</string>
     <string name="create_save_food">Save food</string>
     <string name="create_save_meal">Save meal</string>
+    <string name="barcode_open">Scan barcode</string>
+    <string name="barcode_title">Barcode</string>
+    <string name="barcode_scan">Scan</string>
+    <string name="barcode_not_found">No food for that barcode</string>
+    <string name="barcode_unreadable">That response could not be read</string>
+    <string name="barcode_transport">The food lookup did not finish</string>
 </resources>
