@@ -4,6 +4,7 @@ import SharedLogic
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Stored day: docs/decisions/2026-12-09-add-food-reads-the-stored-day.md
 // Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
+// Barcode: docs/decisions/2026-12-11-add-scans-a-barcode.md
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The calorie line is logged.calories. This file does not calculate it.
 
@@ -66,6 +67,7 @@ private enum AddPage {
     case search
     case createFood
     case createMeal
+    case barcode
 }
 
 struct AddFoodScreen: View {
@@ -116,6 +118,16 @@ struct AddFoodScreen: View {
                         shelf = .myMeals
                         loadShelves()
                     },
+                )
+            case .barcode:
+                BarcodeScreen(
+                    databases: databases,
+                    mealType: mealType,
+                    onBack: {
+                        page = .search
+                        loadShelves()
+                    },
+                    onLogged: onLogged,
                 )
             case .search:
                 ScrollView {
@@ -173,6 +185,9 @@ struct AddFoodScreen: View {
                 .buttonStyle(.borderedProminent)
                 .tint(addGreen)
                 .accessibilityIdentifier("addSearch")
+            }
+            entryButton(title: "barcode_open", identifier: "barcodeOpen") {
+                page = .barcode
             }
             chipGrid {
                 ForEach(AddShelf.allCases, id: \.self) { item in

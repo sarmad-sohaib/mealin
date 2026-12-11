@@ -26,11 +26,11 @@ final class FixedMealLogRepository: NSObject, MealLogRepository {
         quantity: Float,
         atEpochMillis: Int64,
         date: Int32,
-    ) -> LoggedFood_ {
+    ) -> LoggedFood {
         fixtureLoggedFood()
     }
 
-    func loggedFood(foodLogId: Int64) -> LoggedFood_? {
+    func loggedFood(foodLogId: Int64) -> LoggedFood? {
         nil
     }
 }
@@ -62,8 +62,8 @@ private func fixtureFoodHit() -> FoodSearchHit {
     FoodSearchHit(id: 2, name: "Banana")
 }
 
-private func fixtureLoggedFood() -> LoggedFood_ {
-    LoggedFood_(
+private func fixtureLoggedFood() -> LoggedFood {
+    LoggedFood(
         mealId: 0,
         foodLogId: 0,
         foodId: 2,

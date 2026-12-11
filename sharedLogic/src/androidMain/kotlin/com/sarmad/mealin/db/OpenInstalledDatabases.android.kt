@@ -18,6 +18,8 @@ fun openInstalledDatabases(context: Context): InstalledDatabases {
         catalog = CatalogDatabase(installed.driver),
         user = UserDatabase(userDriver),
         water = WaterDatabase(waterDriver),
+        catalogDriver = installed.driver,
+        userDriver = userDriver,
     )
 }
 
