@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [047 Camera and describe](047-camera-and-describe.md) — Depends: 046
+None.
 
 ## In progress
 
-None.
+- [047 Camera and describe](047-camera-and-describe.md) — Depends: 046
 
 ## Blocked
 

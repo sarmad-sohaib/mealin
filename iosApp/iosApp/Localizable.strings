@@ -156,6 +156,13 @@
 "camera_analyze" = "Analyze";
 "camera_scan" = "Scan";
 "camera_food_name" = "%@";
+"camera_open" = "Camera";
+"describe_open" = "Describe";
+"camera_heading" = "Camera";
+"camera_no_food" = "No food in that photo or description";
+"camera_invalid" = "That result had no usable nutrition";
+"camera_unreadable" = "That result could not be read";
+"camera_transport" = "The recognizer did not finish";
 
 /* First launch. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 /* docs/decisions/2026-12-07-first-launch-is-a-start-store.md */
