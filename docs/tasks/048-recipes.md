@@ -1,6 +1,6 @@
 # 048 Recipes
 
-Status: Blocked
+Status: Ready
 
 Depends: 047
 

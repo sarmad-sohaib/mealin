@@ -1,6 +1,6 @@
 # 047 Camera and describe
 
-Status: In progress
+Status: Done
 
 Depends: 046
 
