@@ -1,6 +1,6 @@
 # 047 Camera and describe
 
-Status: Ready
+Status: In progress
 
 Depends: 046
 
@@ -12,9 +12,13 @@ Owns:
   - `androidApp/src/main/kotlin/com/sarmad/mealin/camera/`
   - `androidApp/src/main/kotlin/com/sarmad/mealin/foodlog/`
   - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/journey/`
+  - `androidApp/src/main/res/values/strings_camera.xml`
   - `iosApp/iosApp/Camera/`
   - `iosApp/iosApp/FoodLog/`
+  - `iosApp/iosApp/Localizable.strings`
   - `iosApp/iosAppUITests/`
+  - `sharedLogic/src/commonMain/kotlin/com/sarmad/mealin/camera/`
+  - `sharedLogic/src/commonTest/kotlin/com/sarmad/mealin/camera/`
 
 Does not touch:
   - `catalog/catalog.db`
@@ -22,6 +26,7 @@ Does not touch:
 Decisions:
   - `docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md`
   - `docs/decisions/2026-12-07-camera-screen-collects-a-shared-store.md`
+  - `docs/decisions/2026-12-11-add-opens-camera-and-describe.md`
   - `docs/product-plan.md`
 
 Outcome:

@@ -5,6 +5,7 @@ import SharedLogic
 // Stored day: docs/decisions/2026-12-09-add-food-reads-the-stored-day.md
 // Create: docs/decisions/2026-12-11-create-food-and-meal-from-add.md
 // Barcode: docs/decisions/2026-12-11-add-scans-a-barcode.md
+// Camera: docs/decisions/2026-12-11-add-opens-camera-and-describe.md
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The calorie line is logged.calories. This file does not calculate it.
 
@@ -68,6 +69,7 @@ private enum AddPage {
     case createFood
     case createMeal
     case barcode
+    case camera
 }
 
 struct AddFoodScreen: View {
@@ -129,6 +131,13 @@ struct AddFoodScreen: View {
                     },
                     onLogged: onLogged,
                 )
+            case .camera:
+                AddCameraScreen(
+                    databases: databases,
+                    mealType: mealType,
+                    onBack: { page = .search },
+                    onLogged: onLogged,
+                )
             case .search:
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
@@ -188,6 +197,12 @@ struct AddFoodScreen: View {
             }
             entryButton(title: "barcode_open", identifier: "barcodeOpen") {
                 page = .barcode
+            }
+            entryButton(title: "camera_open", identifier: "cameraOpen") {
+                page = .camera
+            }
+            entryButton(title: "describe_open", identifier: "describeOpen") {
+                page = .camera
             }
             chipGrid {
                 ForEach(AddShelf.allCases, id: \.self) { item in

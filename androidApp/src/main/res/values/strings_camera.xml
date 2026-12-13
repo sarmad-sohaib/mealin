@@ -4,4 +4,11 @@
     <string name="camera_scan">Scan</string>
     <string name="camera_analyze">Analyze</string>
     <string name="camera_food_name">%1$s</string>
+    <string name="camera_open">Camera</string>
+    <string name="describe_open">Describe</string>
+    <string name="camera_heading">Camera</string>
+    <string name="camera_no_food">No food in that photo or description</string>
+    <string name="camera_invalid">That result had no usable nutrition</string>
+    <string name="camera_unreadable">That result could not be read</string>
+    <string name="camera_transport">The recognizer did not finish</string>
 </resources>
