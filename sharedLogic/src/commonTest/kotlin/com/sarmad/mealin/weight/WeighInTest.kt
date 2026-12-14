@@ -475,7 +475,8 @@ class WeighInTest {
 
         assertTrue("WeightLog" in after)
         assertTrue("WeightGoal" in after)
-        assertEquals(7L, UserDatabase.Schema.version)
+        // Forkue text ids: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
+        assertEquals(8L, UserDatabase.Schema.version)
         driver.close()
     }
 }

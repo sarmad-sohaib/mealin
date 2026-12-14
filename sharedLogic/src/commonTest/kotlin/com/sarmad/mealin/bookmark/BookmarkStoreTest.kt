@@ -1,9 +1,10 @@
 package com.sarmad.mealin.bookmark
 
 // Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
+// Forkue ids: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
 // Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
-// Detail: docs/decisions/2026-11-30-recipe-list-calls-filtered-page.md
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import com.sarmad.mealin.db.UserDatabase
 import com.sarmad.mealin.db.inMemorySqlDriver
@@ -32,8 +33,10 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
-private const val recipeDetailJson =
-    """{"status_code":true,"message":"listed","response":{"id":42,"title":"Oat bowl","category":"Breakfast","time":15,"procedures":["Boil","Stir"],"notes":["Serve warm"],"dietType":["Vegetarian"],"ingredients":["Oats","Milk"],"serving_size":"1 bowl","servings_per_recipe":"2","calories":320,"calories_from_fat":40,"total_fat":6,"saturated_fat":1,"cholesterol":5,"sodium":80,"total_carbohydrates":54,"dietary_fiber":8,"sugars":12,"protein":14,"vitamin_a":2,"vitamin_c":0,"calcium":110,"iron":3,"countries":["Pakistan"],"difficulty":1,"image_url":"https://example.test/oat.jpg"}}"""
+private const val shrimpId = "15-minute-garlic-shrimp-linguine"
+
+private const val recipeCardJson =
+    """{"id":"15-minute-garlic-shrimp-linguine","name":"Garlic Shrimp Linguine","url":"https://forkue.com/recipe/15-minute-garlic-shrimp-linguine/","minutes":{"total":25},"diet":["pescatarian","nut-free"],"ingredients":["12 oz linguine, dried","1 lb shrimp"],"nutrition":{"calories":550},"image":{"url":"https://example.test/shrimp.webp"},"instructions":["Boil","Toss"]}"""
 
 private val bookmarkInstant = Instant.parse("2026-12-06T12:00:00Z")
 
@@ -47,17 +50,17 @@ class BookmarkStoreTest {
         val gate = ResponseGate()
         val engine = MockEngine { request ->
             assertEquals("example.test", request.url.host)
-            assertEquals("/recipes/42", request.url.encodedPath)
+            assertEquals("/open/v1/recipes/$shrimpId.json", request.url.encodedPath)
             assertEquals(true, request.url.parameters.isEmpty())
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
-                id = 42,
-                title = "Listed oats",
+                id = shrimpId,
+                title = "Listed shrimp",
             )
             gate.pause()
             respond(
-                content = recipeDetailJson,
+                content = recipeCardJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
@@ -65,7 +68,7 @@ class BookmarkStoreTest {
         opened = openBookmarks(engine)
         val collector = watch(
             store = opened.store,
-            id = 42,
+            id = shrimpId,
             seen = seen,
         )
 
@@ -73,23 +76,26 @@ class BookmarkStoreTest {
             val bookmarking = launch {
                 opened.store.apply(
                     BookmarkIntent.Bookmark(
-                        id = 42,
-                        title = "Listed oats",
+                        id = shrimpId,
+                        title = "Listed shrimp",
                     ),
                 )
             }
             gate.untilPaused()
             advanceUntilIdle()
-            assertEquals(listOf("Listed oats"), seen.map { bookmark -> bookmark.title })
+            assertEquals(listOf("Listed shrimp"), seen.map { bookmark -> bookmark.title })
             gate.resume()
             bookmarking.join()
             advanceUntilIdle()
 
-            assertEquals(listOf("Listed oats", "Oat bowl"), seen.map { bookmark -> bookmark.title })
-            assertOatDetail(seen.last())
-            assertOatDetail(opened.store.state.value.opened ?: error("opened bookmark is missing"))
-            assertEquals(listOf(42), opened.store.state.value.bookmarks.map { bookmark -> bookmark.id })
-            assertEquals(setOf(42), opened.store.state.value.bookmarkedIds)
+            assertEquals(
+                listOf("Listed shrimp", "Garlic Shrimp Linguine"),
+                seen.map { bookmark -> bookmark.title },
+            )
+            assertShrimpDetail(seen.last())
+            assertShrimpDetail(opened.store.state.value.opened ?: error("opened bookmark is missing"))
+            assertEquals(listOf(shrimpId), opened.store.state.value.bookmarks.map { bookmark -> bookmark.id })
+            assertEquals(setOf(shrimpId), opened.store.state.value.bookmarkedIds)
             assertNull(opened.store.state.value.error)
         } finally {
             collector.cancel()
@@ -103,16 +109,16 @@ class BookmarkStoreTest {
         lateinit var opened: OpenedBookmarks
         val gate = ResponseGate()
         val engine = MockEngine { request ->
-            assertEquals("/recipes/42", request.url.encodedPath)
+            assertEquals("/open/v1/recipes/$shrimpId.json", request.url.encodedPath)
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
-                id = 42,
+                id = shrimpId,
                 title = null,
             )
             gate.pause()
             respond(
-                content = recipeDetailJson,
+                content = recipeCardJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
@@ -120,7 +126,7 @@ class BookmarkStoreTest {
         opened = openBookmarks(engine)
         val collector = watch(
             store = opened.store,
-            id = 42,
+            id = shrimpId,
             seen = seen,
         )
 
@@ -128,7 +134,7 @@ class BookmarkStoreTest {
             val bookmarking = launch {
                 opened.store.apply(
                     BookmarkIntent.Bookmark(
-                        id = 42,
+                        id = shrimpId,
                         title = null,
                     ),
                 )
@@ -140,8 +146,11 @@ class BookmarkStoreTest {
             bookmarking.join()
             advanceUntilIdle()
 
-            assertEquals(listOf(null, "Oat bowl"), seen.map { bookmark -> bookmark.title })
-            assertOatDetail(seen.last())
+            assertEquals(
+                listOf(null, "Garlic Shrimp Linguine"),
+                seen.map { bookmark -> bookmark.title },
+            )
+            assertShrimpDetail(seen.last())
             assertNull(opened.store.state.value.error)
         } finally {
             collector.cancel()
@@ -153,12 +162,12 @@ class BookmarkStoreTest {
     fun failedDetailLeavesTheStubAndAnErrorCode() = runTest {
         lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
-            assertEquals("/recipes/42", request.url.encodedPath)
+            assertEquals("/open/v1/recipes/$shrimpId.json", request.url.encodedPath)
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
-                id = 42,
-                title = "Oat bowl",
+                id = shrimpId,
+                title = "Garlic Shrimp Linguine",
             )
             respond(
                 content = "",
@@ -171,8 +180,8 @@ class BookmarkStoreTest {
         try {
             opened.store.apply(
                 BookmarkIntent.Bookmark(
-                    id = 42,
-                    title = "Oat bowl",
+                    id = shrimpId,
+                    title = "Garlic Shrimp Linguine",
                 ),
             )
 
@@ -180,11 +189,11 @@ class BookmarkStoreTest {
             val row = state.bookmarks.single()
             assertStub(
                 bookmark = row,
-                id = 42,
-                title = "Oat bowl",
+                id = shrimpId,
+                title = "Garlic Shrimp Linguine",
             )
             assertEquals(SeamError.Transport, state.error)
-            assertEquals(setOf(42), state.bookmarkedIds)
+            assertEquals(setOf(shrimpId), state.bookmarkedIds)
         } finally {
             opened.close()
         }
@@ -194,15 +203,15 @@ class BookmarkStoreTest {
     fun detailForAnotherIdLeavesTheStub() = runTest {
         lateinit var opened: OpenedBookmarks
         val engine = MockEngine { request ->
-            assertEquals("/recipes/7", request.url.encodedPath)
+            assertEquals("/open/v1/recipes/soup.json", request.url.encodedPath)
             val stub = opened.store.state.value.opened ?: error("stub is missing")
             assertStub(
                 bookmark = stub,
-                id = 7,
+                id = "soup",
                 title = "Soup",
             )
             respond(
-                content = recipeDetailJson,
+                content = recipeCardJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
@@ -212,7 +221,7 @@ class BookmarkStoreTest {
         try {
             opened.store.apply(
                 BookmarkIntent.Bookmark(
-                    id = 7,
+                    id = "soup",
                     title = "Soup",
                 ),
             )
@@ -221,11 +230,11 @@ class BookmarkStoreTest {
             val row = state.opened ?: error("opened bookmark is missing")
             assertStub(
                 bookmark = row,
-                id = 7,
+                id = "soup",
                 title = "Soup",
             )
             assertEquals(SeamError.Unreadable, state.error)
-            assertEquals(setOf(7), state.bookmarkedIds)
+            assertEquals(setOf("soup"), state.bookmarkedIds)
         } finally {
             opened.close()
         }
@@ -234,12 +243,13 @@ class BookmarkStoreTest {
     @Test
     fun listOrdersBookmarksAndIdsMatchTheFlag() = runTest {
         val engine = MockEngine { request ->
-            val id = request.url.encodedPath.substringAfterLast('/').toInt()
-            assertEquals("/recipes/$id", request.url.encodedPath)
+            val id = request.url.encodedPath.substringAfterLast('/').removeSuffix(".json")
+            assertEquals("/open/v1/recipes/$id.json", request.url.encodedPath)
+            val title = if (id == "recipe-b") "Bowl" else "Soup"
             respond(
                 content = detailJson(
                     id = id,
-                    title = "Recipe $id",
+                    title = title,
                 ),
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
@@ -249,63 +259,66 @@ class BookmarkStoreTest {
 
         opened.store.apply(
             BookmarkIntent.Bookmark(
-                id = 7,
+                id = "recipe-a",
                 title = "Soup",
             ),
         )
         opened.store.apply(
             BookmarkIntent.Bookmark(
-                id = 42,
-                title = "Listed oats",
+                id = "recipe-b",
+                title = "Bowl",
             ),
         )
 
-        assertEquals(listOf(42, 7), opened.store.state.value.bookmarks.map { bookmark -> bookmark.id })
         assertEquals(
-            listOf("Recipe 42", "Recipe 7"),
+            listOf("recipe-b", "recipe-a"),
+            opened.store.state.value.bookmarks.map { bookmark -> bookmark.id },
+        )
+        assertEquals(
+            listOf("Bowl", "Soup"),
             opened.store.state.value.bookmarks.map { bookmark -> bookmark.title },
         )
-        assertEquals(setOf(7, 42), opened.store.state.value.bookmarkedIds)
+        assertEquals(setOf("recipe-a", "recipe-b"), opened.store.state.value.bookmarkedIds)
         assertNull(opened.store.state.value.error)
         opened.close()
     }
 
     @Test
     fun setBookmarkedTogglesTheFlagAndOpenStillReadsTheRow() = runTest {
-        val opened = openBookmarks(oatEngine())
+        val opened = openBookmarks(shrimpEngine())
 
         opened.store.apply(
             BookmarkIntent.Bookmark(
-                id = 42,
-                title = "Listed oats",
+                id = shrimpId,
+                title = "Listed shrimp",
             ),
         )
         opened.store.apply(
             BookmarkIntent.SetBookmarked(
-                id = 42,
+                id = shrimpId,
                 isBookmarked = false,
             ),
         )
 
         assertEquals(emptyList(), opened.store.state.value.bookmarks)
         assertEquals(emptySet(), opened.store.state.value.bookmarkedIds)
-        opened.store.apply(BookmarkIntent.Open(id = 42))
+        opened.store.apply(BookmarkIntent.Open(id = shrimpId))
         val hidden = opened.store.state.value.opened ?: error("opened bookmark is missing")
-        assertOatDetail(
+        assertShrimpDetail(
             bookmark = hidden,
             isBookmarked = false,
         )
 
         opened.store.apply(
             BookmarkIntent.SetBookmarked(
-                id = 42,
+                id = shrimpId,
                 isBookmarked = true,
             ),
         )
 
-        assertEquals(listOf(42), opened.store.state.value.bookmarks.map { bookmark -> bookmark.id })
-        assertEquals(setOf(42), opened.store.state.value.bookmarkedIds)
-        assertOatDetail(opened.store.state.value.bookmarks.single())
+        assertEquals(listOf(shrimpId), opened.store.state.value.bookmarks.map { bookmark -> bookmark.id })
+        assertEquals(setOf(shrimpId), opened.store.state.value.bookmarkedIds)
+        assertShrimpDetail(opened.store.state.value.bookmarks.single())
         opened.close()
     }
 
@@ -334,7 +347,37 @@ class BookmarkStoreTest {
         val names = tableNames(driver)
 
         assertTrue("Bookmark" in names)
-        assertEquals(7L, UserDatabase.Schema.version)
+        assertEquals(8L, UserDatabase.Schema.version)
+        driver.close()
+    }
+
+    @Test
+    fun migrationFromVersion7StoresTheForkueTextId() {
+        val driver = inMemorySqlDriver()
+        UserDatabase.Schema.migrate(
+            driver = driver,
+            oldVersion = 0,
+            newVersion = 7,
+        )
+        driver.execute(
+            identifier = null,
+            sql = """
+                INSERT INTO Bookmark(id, isBookmarked, title, createdAt, updatedAt)
+                VALUES (42, 1, 'Listed oats', 1, 1)
+            """.trimIndent(),
+            parameters = 0,
+        )
+        UserDatabase.Schema.migrate(
+            driver = driver,
+            oldVersion = 7,
+            newVersion = 8,
+        )
+
+        val row = UserDatabase(driver).bookmarkQueries.bookmarkById(id = "42").executeAsOne()
+        assertEquals("42", row.id)
+        assertEquals("Listed oats", row.title)
+        assertEquals("TEXT", columnType(driver = driver, table = "Bookmark", column = "id"))
+        assertEquals(8L, UserDatabase.Schema.version)
         driver.close()
     }
 }
@@ -359,7 +402,7 @@ private class ResponseGate {
 
 private fun TestScope.watch(
     store: BookmarkStore,
-    id: Int,
+    id: String,
     seen: MutableList<Bookmark>,
 ): Job {
     return launch {
@@ -394,11 +437,11 @@ private fun openBookmarks(
     )
 }
 
-private fun oatEngine(): MockEngine {
+private fun shrimpEngine(): MockEngine {
     return MockEngine { request ->
-        assertEquals("/recipes/42", request.url.encodedPath)
+        assertEquals("/open/v1/recipes/$shrimpId.json", request.url.encodedPath)
         respond(
-            content = recipeDetailJson,
+            content = recipeCardJson,
             status = HttpStatusCode.OK,
             headers = jsonHeaders(),
         )
@@ -406,18 +449,10 @@ private fun oatEngine(): MockEngine {
 }
 
 private fun detailJson(
-    id: Int,
+    id: String,
     title: String,
 ): String {
-    return recipeDetailJson
-        .replace(
-            oldValue = "\"id\":42",
-            newValue = "\"id\":$id",
-        )
-        .replace(
-            oldValue = "\"title\":\"Oat bowl\"",
-            newValue = "\"title\":\"$title\"",
-        )
+    return """{"id":"$id","name":"$title","url":"https://example.test/$id","minutes":{"total":25},"diet":["pescatarian"],"ingredients":["12 oz linguine, dried"],"nutrition":{"calories":550},"image":{"url":"https://example.test/shrimp.webp"}}"""
 }
 
 private fun jsonHeaders() = headersOf(
@@ -427,7 +462,7 @@ private fun jsonHeaders() = headersOf(
 
 private fun assertStub(
     bookmark: Bookmark,
-    id: Int,
+    id: String,
     title: String?,
 ) {
     assertEquals(id, bookmark.id)
@@ -463,41 +498,60 @@ private fun assertStub(
     assertEquals(bookmarkInstant.toEpochMilliseconds(), bookmark.updatedAt)
 }
 
-private fun assertOatDetail(
+private fun assertShrimpDetail(
     bookmark: Bookmark,
     isBookmarked: Boolean = true,
 ) {
-    assertEquals(42, bookmark.id)
+    assertEquals(shrimpId, bookmark.id)
     assertEquals(isBookmarked, bookmark.isBookmarked)
-    assertEquals("Oat bowl", bookmark.title)
-    assertEquals("https://example.test/oat.jpg", bookmark.imageUrl)
-    assertEquals("Breakfast", bookmark.category)
-    assertEquals(15, bookmark.time)
-    assertEquals(listOf("Boil", "Stir"), bookmark.procedures)
-    assertEquals(listOf("Serve warm"), bookmark.notes)
-    assertEquals(listOf("Vegetarian"), bookmark.dietType)
-    assertEquals("1 bowl", bookmark.servingSize)
-    assertEquals("2", bookmark.servingsPerRecipe)
-    assertEquals(320, bookmark.calories)
-    assertEquals(40, bookmark.caloriesFromFat)
-    assertEquals(6, bookmark.totalFat)
-    assertEquals(1, bookmark.saturatedFat)
-    assertEquals(5, bookmark.cholesterol)
-    assertEquals(80, bookmark.sodium)
-    assertEquals(54, bookmark.totalCarbohydrates)
-    assertEquals(8, bookmark.dietaryFiber)
-    assertEquals(12, bookmark.sugars)
-    assertEquals(14, bookmark.protein)
-    assertEquals(2, bookmark.vitaminA)
-    assertEquals(0, bookmark.vitaminC)
-    assertEquals(110, bookmark.calcium)
-    assertEquals(3, bookmark.iron)
-    assertEquals(listOf("Oats", "Milk"), bookmark.ingredients)
-    assertEquals(listOf("Pakistan"), bookmark.countries)
+    assertEquals("Garlic Shrimp Linguine", bookmark.title)
+    assertEquals("https://example.test/shrimp.webp", bookmark.imageUrl)
+    assertNull(bookmark.category)
+    assertEquals(25, bookmark.time)
+    assertEquals(emptyList(), bookmark.procedures)
+    assertEquals(emptyList(), bookmark.notes)
+    assertEquals(listOf("pescatarian", "nut-free"), bookmark.dietType)
+    assertNull(bookmark.servingSize)
+    assertNull(bookmark.servingsPerRecipe)
+    assertEquals(550, bookmark.calories)
+    assertNull(bookmark.caloriesFromFat)
+    assertNull(bookmark.totalFat)
+    assertNull(bookmark.saturatedFat)
+    assertNull(bookmark.cholesterol)
+    assertNull(bookmark.sodium)
+    assertNull(bookmark.totalCarbohydrates)
+    assertNull(bookmark.dietaryFiber)
+    assertNull(bookmark.sugars)
+    assertNull(bookmark.protein)
+    assertNull(bookmark.vitaminA)
+    assertNull(bookmark.vitaminC)
+    assertNull(bookmark.calcium)
+    assertNull(bookmark.iron)
+    assertEquals(listOf("12 oz linguine, dried", "1 lb shrimp"), bookmark.ingredients)
+    assertEquals(emptyList(), bookmark.countries)
     assertNull(bookmark.categories)
-    assertEquals(1, bookmark.difficulty)
+    assertNull(bookmark.difficulty)
     assertEquals(bookmarkInstant.toEpochMilliseconds(), bookmark.createdAt)
     assertEquals(bookmarkInstant.toEpochMilliseconds(), bookmark.updatedAt)
+}
+
+private fun columnType(
+    driver: SqlDriver,
+    table: String,
+    column: String,
+): String {
+    return driver.executeQuery(
+        identifier = null,
+        sql = "SELECT type FROM pragma_table_info('$table') WHERE name = ?",
+        mapper = { cursor ->
+            check(cursor.next().value)
+            QueryResult.Value(checkNotNull(cursor.getString(0)))
+        },
+        parameters = 1,
+        binders = {
+            bindString(0, column)
+        },
+    ).value
 }
 
 private class OpenedBookmarks(
