@@ -15,6 +15,7 @@ import com.sarmad.mealin.activity.ActivityScreen
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.AddFoodScreen
 import com.sarmad.mealin.progress.ProgressScreen
+import com.sarmad.mealin.recipes.RecipesTab
 import com.sarmad.mealin.home.HomeDayIntent
 import com.sarmad.mealin.home.mealDetailStore
 import com.sarmad.mealin.home.todayStore
@@ -122,6 +123,12 @@ fun StartRoute(databases: InstalledDatabases) {
         },
         activities = {
             ActivityScreen(
+                databases = databases,
+                reduceMotion = rememberReduceMotion(),
+            )
+        },
+        recipes = {
+            RecipesTab(
                 databases = databases,
                 reduceMotion = rememberReduceMotion(),
             )

@@ -26,6 +26,7 @@ import kotlinx.cinterop.value
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSRecursiveLock
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.RTLD_NOW
 import platform.posix.dlerror
@@ -183,20 +184,37 @@ private fun replaceFile(storageDirectory: String, destination: String, bytes: By
 private class IosSqliteConnection private constructor(
     private val database: COpaquePointer,
 ) : CatalogConnection {
+    // One connection is used from Today and from a store dispatcher. SQLite crashes if those overlap.
+    // The SQL bytes stay pinned for prepare. A temporary cstr can be freed while SQLite is still parsing.
+    private val lock = NSRecursiveLock()
+
     override fun prepare(sql: String): CatalogStatement {
-        val statement = memScoped {
-            val out = alloc<COpaquePointerVar>()
-            val code = sqliteApi.prepare(
-                database,
-                sql.cstr.ptr,
-                -1,
-                out.ptr,
-                null,
+        lock.lock()
+        try {
+            val statement = memScoped {
+                val out = alloc<COpaquePointerVar>()
+                val bytes = sql.encodeToByteArray()
+                val code = bytes.usePinned { pinned ->
+                    sqliteApi.prepare(
+                        database,
+                        if (bytes.isEmpty()) null else pinned.addressOf(0),
+                        bytes.size,
+                        out.ptr,
+                        null,
+                    )
+                }
+                check(code == sqliteOk) { sqliteMessage(database, code) }
+                out.value ?: error(sqliteMessage(database, code))
+            }
+            return IosSqliteStatement(
+                database = database,
+                statement = statement,
+                unlock = lock::unlock,
             )
-            check(code == sqliteOk) { sqliteMessage(database, code) }
-            out.value ?: error(sqliteMessage(database, code))
+        } catch (error: Throwable) {
+            lock.unlock()
+            throw error
         }
-        return IosSqliteStatement(database, statement)
     }
 
     override fun close() {
@@ -243,7 +261,9 @@ internal fun openWritableSqlite(path: String): CatalogConnection {
 private class IosSqliteStatement(
     private val database: COpaquePointer,
     private val statement: COpaquePointer,
+    private val unlock: () -> Unit,
 ) : CatalogStatement {
+    private var closed = false
     override fun bindNull(index: Int) {
         checkCode(sqliteApi.bindNull(statement, index))
     }
@@ -332,7 +352,15 @@ private class IosSqliteStatement(
     }
 
     override fun close() {
-        sqliteApi.finalize(statement)
+        if (closed) {
+            return
+        }
+        closed = true
+        try {
+            sqliteApi.finalize(statement)
+        } finally {
+            unlock()
+        }
     }
 
     private fun checkCode(code: Int) {

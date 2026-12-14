@@ -14,7 +14,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -31,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -84,6 +82,7 @@ fun HomePlaces(
     onToday: () -> Unit,
     activities: @Composable () -> Unit,
     add: @Composable () -> Unit,
+    recipes: @Composable () -> Unit,
     progress: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     today: @Composable (openAdd: () -> Unit) -> Unit,
@@ -115,28 +114,13 @@ fun HomePlaces(
                 HomePlace.Today -> today { place = HomePlace.Add }
                 HomePlace.Activities -> activities()
                 HomePlace.Add -> add()
+                HomePlace.Recipes -> recipes()
                 HomePlace.Progress -> progress()
-                else -> PlacePage(place = current)
             }
         }
         HomeBar(
             place = place,
             onPlace = { selected -> place = selected },
-        )
-    }
-}
-
-@Composable
-private fun PlacePage(place: HomePlace) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(place.label),
-            modifier = Modifier.testTag(place.pageTag),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }

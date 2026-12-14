@@ -1,13 +1,14 @@
 package com.sarmad.mealin.bookmark
 
 // Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
+// Forkue text ids: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
 // Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
 // Errors: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 
 import com.sarmad.mealin.seam.SeamError
 
 data class Bookmark(
-    val id: Int,
+    val id: String,
     val isBookmarked: Boolean,
     val title: String?,
     val imageUrl: String?,
@@ -43,22 +44,22 @@ data class Bookmark(
 data class BookmarkState(
     val opened: Bookmark?,
     val bookmarks: List<Bookmark>,
-    val bookmarkedIds: Set<Int>,
+    val bookmarkedIds: Set<String>,
     val error: SeamError?,
 )
 
 sealed interface BookmarkIntent {
     data class Bookmark(
-        val id: Int,
+        val id: String,
         val title: String?,
     ) : BookmarkIntent
 
     data class Open(
-        val id: Int,
+        val id: String,
     ) : BookmarkIntent
 
     data class SetBookmarked(
-        val id: Int,
+        val id: String,
         val isBookmarked: Boolean,
     ) : BookmarkIntent
 }
@@ -66,14 +67,14 @@ sealed interface BookmarkIntent {
 interface BookmarkRepository {
     fun upsert(bookmark: Bookmark)
 
-    fun bookmark(id: Int): Bookmark?
+    fun bookmark(id: String): Bookmark?
 
     fun bookmarks(): List<Bookmark>
 
-    fun bookmarkedIds(): Set<Int>
+    fun bookmarkedIds(): Set<String>
 
     fun setBookmarked(
-        id: Int,
+        id: String,
         isBookmarked: Boolean,
     )
 }

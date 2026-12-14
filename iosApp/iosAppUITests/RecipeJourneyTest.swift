@@ -48,8 +48,14 @@ final class RecipeJourneyTest: XCTestCase {
         let calories = app.staticTexts["recipe-calories"]
         XCTAssertTrue(calories.waitForExistence(timeout: 8))
         XCTAssertEqual(calories.label, "550")
-        XCTAssertEqual(app.staticTexts["recipe-ingredient"].label, "12 oz linguine, dried")
-        XCTAssertEqual(app.staticTexts["recipe-diet"].label, "pescatarian")
+        XCTAssertEqual(
+            app.staticTexts.matching(identifier: "recipe-ingredient").firstMatch.label,
+            "12 oz linguine, dried",
+        )
+        XCTAssertEqual(
+            app.staticTexts.matching(identifier: "recipe-diet").firstMatch.label,
+            "pescatarian",
+        )
         XCTAssertEqual(app.staticTexts["recipe-credit"].label, "Recipe by Forkue")
         XCTAssertEqual(
             app.staticTexts["recipe-url"].label,

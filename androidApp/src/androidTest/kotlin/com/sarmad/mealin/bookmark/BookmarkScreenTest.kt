@@ -85,7 +85,7 @@ private fun bookmarkState(opened: Bookmark): BookmarkState {
 
 private fun listedOatsStub(): Bookmark {
     return Bookmark(
-        id = 42,
+        id = "42",
         isBookmarked = true,
         title = "Listed oats",
         imageUrl = null,
@@ -121,7 +121,7 @@ private fun listedOatsStub(): Bookmark {
 
 private fun oatBowl(): Bookmark {
     return Bookmark(
-        id = 42,
+        id = "42",
         isBookmarked = true,
         title = "Oat bowl",
         imageUrl = "https://example.test/oat.jpg",

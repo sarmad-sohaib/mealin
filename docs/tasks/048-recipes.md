@@ -28,6 +28,7 @@ Does not touch:
   - a user migration other than `7.sqm`
 
 Decisions:
+  - `docs/decisions/2026-12-15-ios-sqlite-stays-locked-for-one-statement.md`
   - `docs/decisions/2026-12-14-forkue-is-the-recipe-source.md`
   - `docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md`
   - `docs/product-plan.md`

@@ -30,7 +30,7 @@ struct BookmarkScreen: View {
         let row = state.opened
         ScrollView {
             VStack(alignment: .leading, spacing: 2) {
-                intLine("bookmarkId", String(localized: "bookmark_id"), row?.id)
+                textLine("bookmarkId", String(localized: "bookmark_id"), row?.id)
                 textLine(
                     "bookmarkBookmarked",
                     String(localized: "bookmark_bookmarked"),
@@ -71,7 +71,7 @@ struct BookmarkScreen: View {
                 longLine("bookmarkUpdatedAt", String(localized: "bookmark_updated"), row.map(\.updatedAt))
                 if row == nil {
                     Button {
-                        let intent = BookmarkIntentBookmark(id: 42, title: "Listed oats")
+                        let intent = BookmarkIntentBookmark(id: "42", title: "Listed oats")
                         recordedIntent = recorded(intent)
                         Task {
                             await send(intent)
