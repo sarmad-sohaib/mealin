@@ -42,7 +42,7 @@ A store takes interfaces in its constructor. It does not construct SQLDelight, K
 
 Opening files, SQLite, the camera, and the barcode scanner stays in the platform app, behind the interfaces the stores already use. `expect`/`actual` stays limited to copying `catalog.db`.
 
-Recipes do not use the CaloSync host. Before task 048 starts, we pick an open-source recipe API. The agent does not choose that API on its own, and it does not call `https://api.quantumgrove.tech:8002`. A barcode that is not in the catalog uses Open Food Facts, which the shared resolver already calls. The camera slice reads the recognizer call in CalorieCounter and uses that same contract. If that call needs a key, the agent stops and asks. It does not invent a key.
+Task 048 uses Forkue. It does not call `https://api.quantumgrove.tech:8002`. A barcode that is not in the catalog uses Open Food Facts, which the shared resolver already calls. The camera slice reads the recognizer call in CalorieCounter and uses that same contract. If that call needs a key, the agent stops and asks. It does not invent a key.
 
 ## How an agent works
 
@@ -88,7 +88,7 @@ Each step is one task, one branch, and one pull request. Both phones are in the 
 13. **045 Create food and create meal.** From Add, create a food and a meal. They appear under My foods and My meals after a restart.
 14. **046 Barcode.** From Add, scan. A catalog hit opens that food and does not use the network. A miss uses Open Food Facts, then the result can be logged.
 15. **047 Camera and describe.** From Add, open the camera, describe a meal, and see the recognizer result. The result can be logged. The screen does not compute calories.
-16. **048 Recipes.** The Recipes tab lists, opens See all, opens a recipe, and bookmarks it. The stub shows before the detail. This task waits until an open-source recipe API is chosen. The CaloSync host is not used.
+16. **048 Recipes.** The Recipes tab uses Forkue. It lists, opens See all, opens a recipe, and bookmarks it. The stub shows before the detail. The CaloSync host is not used.
 17. **049 Settings.** From Today: personal info, language, height unit, weight unit, water settings, weight settings, and dark mode. A change is still there after a restart, and the other screens show it.
 18. **050 The first day.** Splash, intro, profile, goal, activity, meals, meal quality, the plan, Today, add a catalog food, log water. Restart. The budget, the meal, and the water are still there. Language is not in this walk.
 
@@ -99,6 +99,6 @@ These are the choices this plan is using. Correct them before the first task if 
 - Offline search imports `catalog/catalog.db` only. It does not import a person's existing CaloSync meals.
 - One Ready task at a time. You ask to build or continue. The words "let's go" do not start a chunk. If you say them, the agent asks whether you want the next Ready task.
 - A different session reviews and merges. The author stops when the pull request is open and the local tests are green.
-- Recipes wait for an open-source API chosen later. The CaloSync host is not used.
+- Task 048 uses Forkue. The CaloSync host is not used.
 - Language is not part of the first-run path. It stays in Settings.
 - The color is green. Android is Material 3 Expressive. iOS 26 and later is Liquid Glass. Earlier iOS is solid green SwiftUI. Motion is on every screen change, and it yields when the system asks for less motion.
