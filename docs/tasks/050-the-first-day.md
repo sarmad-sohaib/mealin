@@ -1,6 +1,6 @@
 # 050 The first day
 
-Status: Blocked
+Status: Ready
 
 Depends: 049
 

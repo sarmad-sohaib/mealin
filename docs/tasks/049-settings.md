@@ -1,6 +1,6 @@
 # 049 Settings
 
-Status: In progress
+Status: Done
 
 Depends: 048
 
