@@ -2,4 +2,13 @@
 <resources>
     <string name="settings_water_unit">%1$s</string>
     <string name="settings_language">%1$s</string>
+    <string name="settings_value">%1$s</string>
+    <string name="settings_personal">Personal info</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_height_title">Height unit</string>
+    <string name="settings_weight_unit_title">Weight unit</string>
+    <string name="settings_water_title">Water settings</string>
+    <string name="settings_weight_settings">Weight settings</string>
+    <string name="settings_dark_mode">Dark mode</string>
+    <string name="settings_back">Back</string>
 </resources>

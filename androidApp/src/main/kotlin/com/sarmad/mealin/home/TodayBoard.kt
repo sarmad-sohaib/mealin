@@ -4,6 +4,7 @@ package com.sarmad.mealin.home
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The numbers on screen are already on HomeDayState and TodayWeight.
 // This file does not subtract calories and does not convert pounds.
+// Settings: docs/decisions/2026-12-15-today-opens-the-settings-destinations.md
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
@@ -51,7 +53,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.MealDetailIntent
+import com.sarmad.mealin.settings.InstalledSettings
+import com.sarmad.mealin.settings.installedDarkTheme
+import com.sarmad.mealin.settings.rememberInstalledTheme
+import com.sarmad.mealin.settings.settingsColorScheme
 import com.sarmad.mealin.foodlog.MealDetailScreen
 import com.sarmad.mealin.foodlog.MealDetailState
 import com.sarmad.mealin.nutrition.formatDateToInt
@@ -87,65 +94,78 @@ fun TodayBoard(
     onWaterIntent: (WaterIntent) -> Unit,
     onWaterClosed: () -> Unit,
     onOpenAdd: () -> Unit,
+    databases: InstalledDatabases,
     modifier: Modifier = Modifier,
 ) {
     var place by remember { mutableStateOf<TodayPlace>(TodayPlace.Day) }
-    val motion = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = place,
-        modifier = modifier.fillMaxSize(),
-        transitionSpec = { todayTransition(reduceMotion = reduceMotion, motion = motion) },
-        label = "today-place",
-    ) { current ->
-        when (current) {
-            TodayPlace.Day -> DayDashboard(
-                state = state,
-                weight = weight,
-                reduceMotion = reduceMotion,
-                onIntent = onIntent,
-                onOpenAdd = onOpenAdd,
-                onPlace = { place = it },
-            )
-            TodayPlace.Water -> WaterScreen(
-                state = waterState,
-                onIntent = onWaterIntent,
-                onBack = {
-                    onWaterClosed()
-                    place = TodayPlace.Day
-                },
-                reduceMotion = reduceMotion,
-            )
-            is TodayPlace.Meal -> {
-                LaunchedEffect(current.type, state.date) {
-                    onMealIntent(
-                        MealDetailIntent.Show(
-                            mealType = current.type,
-                            date = state.date,
-                        ),
+    val theme = rememberInstalledTheme()
+    MaterialExpressiveTheme(
+        colorScheme = settingsColorScheme(dark = theme == installedDarkTheme),
+    ) {
+        val motion = MaterialTheme.motionScheme
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            AnimatedContent(
+                targetState = place,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = { todayTransition(reduceMotion = reduceMotion, motion = motion) },
+                label = "today-place",
+            ) { current ->
+                when (current) {
+                    TodayPlace.Day -> DayDashboard(
+                        state = state,
+                        weight = weight,
+                        theme = theme,
+                        reduceMotion = reduceMotion,
+                        onIntent = onIntent,
+                        onOpenAdd = onOpenAdd,
+                        onPlace = { place = it },
+                    )
+                    TodayPlace.Water -> WaterScreen(
+                        state = waterState,
+                        onIntent = onWaterIntent,
+                        onBack = {
+                            onWaterClosed()
+                            place = TodayPlace.Day
+                        },
+                        reduceMotion = reduceMotion,
+                    )
+                    is TodayPlace.Meal -> {
+                        LaunchedEffect(current.type, state.date) {
+                            onMealIntent(
+                                MealDetailIntent.Show(
+                                    mealType = current.type,
+                                    date = state.date,
+                                ),
+                            )
+                        }
+                        MealDetailScreen(
+                            title = stringResource(mealCaption(current.type)),
+                            state = mealState,
+                            onIntent = onMealIntent,
+                            onBack = {
+                                onMealClosed()
+                                place = TodayPlace.Day
+                            },
+                        )
+                    }
+                    TodayPlace.Settings -> InstalledSettings(
+                        databases = databases,
+                        reduceMotion = reduceMotion,
+                        onBack = { place = TodayPlace.Day },
+                    )
+                    TodayPlace.WeighIn -> StoredPlace(
+                        title = stringResource(R.string.home_weigh_in),
+                        titleTag = "today-page-weigh-in",
+                        value = weight.currentLb.toString(),
+                        valueTag = "today-page-weight",
+                        onBack = { place = TodayPlace.Day },
                     )
                 }
-                MealDetailScreen(
-                    title = stringResource(mealCaption(current.type)),
-                    state = mealState,
-                    onIntent = onMealIntent,
-                    onBack = {
-                        onMealClosed()
-                        place = TodayPlace.Day
-                    },
-                )
             }
-            TodayPlace.Settings -> StoredPlace(
-                title = stringResource(R.string.home_settings),
-                titleTag = "today-page-settings",
-                onBack = { place = TodayPlace.Day },
-            )
-            TodayPlace.WeighIn -> StoredPlace(
-                title = stringResource(R.string.home_weigh_in),
-                titleTag = "today-page-weigh-in",
-                value = weight.currentLb.toString(),
-                valueTag = "today-page-weight",
-                onBack = { place = TodayPlace.Day },
-            )
         }
     }
 }
@@ -154,6 +174,7 @@ fun TodayBoard(
 private fun DayDashboard(
     state: HomeDayState,
     weight: TodayWeight,
+    theme: String,
     reduceMotion: Boolean,
     onIntent: (HomeDayIntent) -> Unit,
     onOpenAdd: () -> Unit,
@@ -190,6 +211,12 @@ private fun DayDashboard(
                 Text(text = stringResource(R.string.home_settings))
             }
         }
+        Text(
+            text = stringResource(R.string.settings_value, theme),
+            modifier = Modifier.testTag("today-theme"),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         DayStrip(
             selected = state.date,
             onShowDay = { date -> onIntent(HomeDayIntent.ShowDay(date = date)) },

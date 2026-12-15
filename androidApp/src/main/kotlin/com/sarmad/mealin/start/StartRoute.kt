@@ -152,5 +152,6 @@ fun StartRoute(databases: InstalledDatabases) {
                 reduceMotion = rememberReduceMotion(),
             )
         },
+        databases = databases,
     )
 }
