@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="recipes_load_filters">Load filters</string>
+    <string name="recipes_see_all">See all</string>
+    <string name="recipes_open">Open</string>
+    <string name="recipes_bookmark">Bookmark</string>
+    <string name="recipes_credit">Recipe by Forkue</string>
+    <string name="recipes_back">Back</string>
 </resources>

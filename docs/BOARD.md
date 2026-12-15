@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [048 Recipes](048-recipes.md) — Depends: 047
+None.
 
 ## In progress
 
-None.
+- [048 Recipes](048-recipes.md) — Depends: 047
 
 ## Blocked
 

@@ -22,7 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.sarmad.mealin.bookmark.Bookmark
 import com.sarmad.mealin.bookmark.BookmarkRepository
 import com.sarmad.mealin.bookmark.BookmarkScreen
+import com.sarmad.mealin.bookmark.BookmarkState
 import com.sarmad.mealin.bookmark.BookmarkStore
+import com.sarmad.mealin.recipes.forkueBaseUrl
 import com.sarmad.mealin.budget.OnboardingGoal
 import com.sarmad.mealin.camera.CameraScreen
 import com.sarmad.mealin.camera.CameraStore
@@ -226,7 +228,7 @@ private fun FoodRoute(databases: InstalledDatabases) {
 }
 
 private const val oatDetailJson =
-    """{"status_code":true,"message":"listed","response":{"id":42,"title":"Oat bowl","category":"Breakfast","time":15,"procedures":["Boil","Stir"],"notes":["Serve warm"],"dietType":["Vegetarian"],"ingredients":["Oats","Milk"],"serving_size":"1 bowl","servings_per_recipe":"2","calories":320,"calories_from_fat":40,"total_fat":6,"saturated_fat":1,"cholesterol":5,"sodium":80,"total_carbohydrates":54,"dietary_fiber":8,"sugars":12,"protein":14,"vitamin_a":2,"vitamin_c":0,"calcium":110,"iron":3,"countries":["Pakistan"],"difficulty":1,"image_url":"https://example.test/oat.jpg"}}"""
+    """{"id":"42","name":"Oat bowl","url":"https://example.test/oat","minutes":{"total":15},"diet":["Vegetarian"],"ingredients":["Oats","Milk"],"nutrition":{"calories":320}}"""
 
 private fun localRecipeEngine() = MockEngine {
     delay(400)
@@ -241,24 +243,24 @@ private fun localRecipeEngine() = MockEngine {
 }
 
 private class MemoryBookmarkRepository : BookmarkRepository {
-    private val rows = linkedMapOf<Int, Bookmark>()
+    private val rows = linkedMapOf<String, Bookmark>()
 
     override fun upsert(bookmark: Bookmark) {
         rows[bookmark.id] = bookmark
     }
 
-    override fun bookmark(id: Int): Bookmark? = rows[id]
+    override fun bookmark(id: String): Bookmark? = rows[id]
 
     override fun bookmarks(): List<Bookmark> {
         return rows.values.filter { bookmark -> bookmark.isBookmarked }
     }
 
-    override fun bookmarkedIds(): Set<Int> {
+    override fun bookmarkedIds(): Set<String> {
         return rows.values.filter { bookmark -> bookmark.isBookmarked }.map { bookmark -> bookmark.id }.toSet()
     }
 
     override fun setBookmarked(
-        id: Int,
+        id: String,
         isBookmarked: Boolean,
     ) {
         val row = rows[id] ?: return
@@ -270,7 +272,7 @@ private class MemoryBookmarkRepository : BookmarkRepository {
 private fun RecipesRoute() {
     val recipeStore = remember {
         RecipeStore(
-            baseUrl = "https://example.test",
+            baseUrl = forkueBaseUrl,
             http = mealHttpClient(androidHttpEngine()),
         )
     }
@@ -278,11 +280,19 @@ private fun RecipesRoute() {
     val scope = rememberCoroutineScope()
     RecipeScreen(
         state = state,
+        bookmarks = BookmarkState(
+            opened = null,
+            bookmarks = emptyList(),
+            bookmarkedIds = emptySet(),
+            error = null,
+        ),
+        reduceMotion = true,
         onIntent = { intent ->
             scope.launch {
                 recipeStore.apply(intent)
             }
         },
+        onBookmark = {},
     )
 }
 

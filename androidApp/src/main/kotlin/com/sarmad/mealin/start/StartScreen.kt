@@ -93,6 +93,7 @@ fun StartScreen(
     reduceMotion: Boolean,
     activities: @Composable () -> Unit,
     add: @Composable () -> Unit,
+    recipes: @Composable () -> Unit,
     progress: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -152,6 +153,7 @@ fun StartScreen(
                     onWaterClosed = onWaterClosed,
                     activities = activities,
                     add = add,
+                    recipes = recipes,
                     progress = progress,
                 )
             }
@@ -378,6 +380,7 @@ private fun Today(
     onWaterClosed: () -> Unit,
     activities: @Composable () -> Unit,
     add: @Composable () -> Unit,
+    recipes: @Composable () -> Unit,
     progress: @Composable () -> Unit,
 ) {
     HomePlaces(
@@ -385,6 +388,7 @@ private fun Today(
         onToday = { onIntent(HomeDayIntent.ShowDay(date = state.date)) },
         activities = activities,
         add = add,
+        recipes = recipes,
         progress = progress,
         today = { openAdd ->
             TodayBoard(

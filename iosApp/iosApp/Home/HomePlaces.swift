@@ -19,11 +19,13 @@ struct HomePlaces<
     TodayContent: View,
     ActivitiesContent: View,
     AddContent: View,
+    RecipesContent: View,
     ProgressContent: View,
 >: View {
     private let today: (_ openAdd: @escaping () -> Void) -> TodayContent
     private let activities: () -> ActivitiesContent
     private let add: () -> AddContent
+    private let recipes: () -> RecipesContent
     private let progress: () -> ProgressContent
     private let onToday: () -> Void
     @State private var place = HomePlace.today
@@ -32,12 +34,14 @@ struct HomePlaces<
         @ViewBuilder today: @escaping (_ openAdd: @escaping () -> Void) -> TodayContent,
         @ViewBuilder activities: @escaping () -> ActivitiesContent,
         @ViewBuilder add: @escaping () -> AddContent,
+        @ViewBuilder recipes: @escaping () -> RecipesContent,
         @ViewBuilder progress: @escaping () -> ProgressContent,
         onToday: @escaping () -> Void,
     ) {
         self.today = today
         self.activities = activities
         self.add = add
+        self.recipes = recipes
         self.progress = progress
         self.onToday = onToday
     }
@@ -54,7 +58,7 @@ struct HomePlaces<
                 add()
             }
             Tab("home_place_recipes", systemImage: "book", value: HomePlace.recipes) {
-                placePage(key: "home_place_recipes", identifier: "homePlacePageRecipes")
+                recipes()
             }
             Tab("home_place_progress", systemImage: "chart.line.uptrend.xyaxis", value: HomePlace.progress) {
                 progress()
@@ -66,12 +70,5 @@ struct HomePlaces<
                 onToday()
             }
         }
-    }
-
-    private func placePage(key: LocalizedStringKey, identifier: String) -> some View {
-        Text(key)
-            .font(.largeTitle.weight(.semibold))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityIdentifier(identifier)
     }
 }

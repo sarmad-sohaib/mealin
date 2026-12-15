@@ -13,16 +13,12 @@ final class RecipeScreenTest: XCTestCase {
         XCTAssertTrue(listTitle.waitForExistence(timeout: 10))
         XCTAssertEqual(listTitle.label, "Oat bowl")
         XCTAssertEqual(app.staticTexts["recipeDetailTitle"].label, "Oat bowl")
-        XCTAssertEqual(app.staticTexts["recipeFilter"].label, "Breakfast")
 
         app.buttons["recipeLoadList"].tap()
         XCTAssertEqual(app.staticTexts["recipeRecordedIntent"].label, "LoadList")
 
-        app.buttons["recipeLoadFilters"].tap()
-        XCTAssertEqual(app.staticTexts["recipeRecordedIntent"].label, "LoadFilters")
-
         app.buttons["recipeLoadDetail"].tap()
-        XCTAssertEqual(app.staticTexts["recipeRecordedIntent"].label, "LoadDetail")
+        XCTAssertEqual(app.staticTexts["recipeRecordedIntent"].label, "LoadCard")
         XCTAssertEqual(app.staticTexts["recipeListTitle"].label, "Oat bowl")
         XCTAssertEqual(app.staticTexts["recipeDetailTitle"].label, "Oat bowl")
     }

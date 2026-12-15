@@ -1,8 +1,8 @@
 package com.sarmad.mealin.recipes
 
-// List path: docs/decisions/2026-11-30-recipe-list-calls-filtered-page.md
-// Recorded bodies: sharedLogic/src/commonTest/resources/recipes/
-// The quotes below are those files. commonTest does not open them.
+// Forkue: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
+// The quotes below are the index and the card. This test does not open a file.
+// Cooking steps in the card are not part of the decoded recipe.
 
 import com.sarmad.mealin.seam.SeamError
 import com.sarmad.mealin.seam.mealHttpClient
@@ -17,138 +17,56 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 
-private const val recipeListJson =
-    """{"status_code":true,"message":"listed","response":{"total_rows":1,"page":1,"results_per_page":10,"rows":[{"id":42,"title":"Oat bowl","time":15,"calories":320.5,"image_url":"https://example.test/oat.jpg"}]}}"""
+private const val shrimpId = "15-minute-garlic-shrimp-linguine"
 
-private const val recipeFiltersJson =
-    """{"status_code":true,"message":"listed","response":{"categories":["Breakfast","Soup"],"dietTypes":["Vegetarian","Vegan"],"countries":{"IT":"Italy","PK":"Pakistan"},"timeRange":[0,1470],"caloriesRange":[0,9999]}}"""
+private const val recipeIndexJson =
+    """{"recipes":[{"id":"15-minute-garlic-shrimp-linguine","name":"Garlic Shrimp Linguine","total":25,"thumb":"https://example.test/shrimp.webp","url":"https://forkue.com/recipe/15-minute-garlic-shrimp-linguine/"},{"id":"oat-bowl","name":"Oat bowl","total":15},{"id":"plain","name":"Plain","total":5,"thumb":"  "}]}"""
 
-private const val recipeDetailJson =
-    """{"status_code":true,"message":"listed","response":{"id":42,"title":"Oat bowl","category":"Breakfast","time":15,"procedures":["Boil","Stir"],"notes":["Serve warm"],"dietType":["Vegetarian"],"ingredients":["Oats","Milk"],"serving_size":"1 bowl","servings_per_recipe":"2","calories":320,"calories_from_fat":40,"total_fat":6,"saturated_fat":1,"cholesterol":5,"sodium":80,"total_carbohydrates":54,"dietary_fiber":8,"sugars":12,"protein":14,"vitamin_a":2,"vitamin_c":0,"calcium":110,"iron":3,"countries":["Pakistan"],"difficulty":1,"image_url":"https://example.test/oat.jpg"}}"""
+private const val recipeCardJson =
+    """{"id":"15-minute-garlic-shrimp-linguine","name":"Garlic Shrimp Linguine","url":"https://forkue.com/recipe/15-minute-garlic-shrimp-linguine/","minutes":{"total":25},"diet":["pescatarian","nut-free"],"ingredients":["12 oz linguine, dried","1 lb shrimp"],"nutrition":{"calories":550},"image":{"url":"https://example.test/shrimp-card.webp"},"instructions":["Boil","Toss"],"license":"CC-BY-4.0"}"""
 
 class RecipeStoreTest {
 
     @Test
-    fun listSendsTheFilteredPageQueryAndDecodesTheFixture() = runTest {
+    fun listReadsTheForkueIndex() = runTest {
         val engine = MockEngine { request ->
             assertEquals("example.test", request.url.host)
-            assertEquals("/recipes_filter_paginated", request.url.encodedPath)
-            assertEquals("oat", request.url.parameters["query"])
-            assertEquals(
-                listOf("Pakistan", "Italy"),
-                request.url.parameters.getAll("country"),
-            )
-            assertEquals(
-                listOf("Vegetarian", "Vegan"),
-                request.url.parameters.getAll("dietType"),
-            )
-            assertEquals(listOf("Breakfast"), request.url.parameters.getAll("category"))
-            assertEquals("2", request.url.parameters["page"])
-            assertEquals("10", request.url.parameters["results_per_page"])
-            assertEquals("100", request.url.parameters["calories_min"])
-            assertEquals("500", request.url.parameters["calories_max"])
-            assertEquals("5", request.url.parameters["time_min"])
-            assertEquals("30", request.url.parameters["time_max"])
-            respond(
-                content = recipeListJson,
-                status = HttpStatusCode.OK,
-                headers = jsonHeaders(),
-            )
-        }
-        val store = recipeStore(engine)
-
-        store.apply(
-            RecipeIntent.LoadList(
-                query = RecipeQuery(
-                    query = "oat",
-                    categories = listOf("Breakfast"),
-                    countries = listOf("Pakistan:PK", "Italy"),
-                    dietTypes = listOf("Vegetarian", "Vegan"),
-                    caloriesMin = 100,
-                    caloriesMax = 500,
-                    timeMin = 5,
-                    timeMax = 30,
-                    page = 2,
-                    resultsPerPage = 10,
-                ),
-            ),
-        )
-
-        assertEquals(oatPage(), store.state.value.list)
-        assertNull(store.state.value.error)
-    }
-
-    @Test
-    fun listSendsTimeMaxOnlyBelow1470() = runTest {
-        val sent = mutableListOf<String?>()
-        val engine = MockEngine { request ->
-            assertEquals("/recipes_filter_paginated", request.url.encodedPath)
-            sent += request.url.parameters["time_max"]
-            respond(
-                content = recipeListJson,
-                status = HttpStatusCode.OK,
-                headers = jsonHeaders(),
-            )
-        }
-        val store = recipeStore(engine)
-
-        store.apply(RecipeIntent.LoadList(query = RecipeQuery(timeMax = 1469)))
-        store.apply(RecipeIntent.LoadList(query = RecipeQuery(timeMax = 1470)))
-
-        assertEquals(listOf("1469", null), sent)
-        assertEquals("Oat bowl", store.state.value.list?.recipes?.single()?.title)
-        assertNull(store.state.value.error)
-    }
-
-    @Test
-    fun filtersDecodeTheFixtureChoices() = runTest {
-        val engine = MockEngine { request ->
-            assertEquals("example.test", request.url.host)
-            assertEquals("/recipe_filters", request.url.encodedPath)
+            assertEquals("/open/v1/index.json", request.url.encodedPath)
             assertEquals(true, request.url.parameters.isEmpty())
+            assertEquals(false, request.url.toString().contains("recipe.php"))
+            assertEquals(false, request.url.host.contains("quantumgrove"))
             respond(
-                content = recipeFiltersJson,
+                content = recipeIndexJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
         }
         val store = recipeStore(engine)
 
-        store.apply(RecipeIntent.LoadFilters)
+        store.apply(RecipeIntent.LoadList)
 
-        assertEquals(
-            RecipeFilters(
-                categories = listOf("Breakfast", "Soup"),
-                dietTypes = listOf("Vegetarian", "Vegan"),
-                countries = mapOf(
-                    "IT" to "Italy",
-                    "PK" to "Pakistan",
-                ),
-                timeRange = listOf(0, 1470),
-                caloriesRange = listOf(0, 9999),
-            ),
-            store.state.value.filters,
-        )
+        assertEquals(forkueIndex(), store.state.value.recipes)
         assertNull(store.state.value.error)
     }
 
     @Test
-    fun detailDecodesTheFixtureFields() = runTest {
+    fun cardReadsCaloriesIngredientsAndDiet() = runTest {
         val engine = MockEngine { request ->
             assertEquals("example.test", request.url.host)
-            assertEquals("/recipes/42", request.url.encodedPath)
+            assertEquals("/open/v1/recipes/$shrimpId.json", request.url.encodedPath)
             assertEquals(true, request.url.parameters.isEmpty())
+            assertEquals(false, request.url.toString().contains("recipe.php"))
             respond(
-                content = recipeDetailJson,
+                content = recipeCardJson,
                 status = HttpStatusCode.OK,
                 headers = jsonHeaders(),
             )
         }
         val store = recipeStore(engine)
 
-        store.apply(RecipeIntent.LoadDetail(id = 42))
+        store.apply(RecipeIntent.LoadCard(id = shrimpId))
 
-        assertEquals(oatDetail(), store.state.value.detail)
+        assertEquals(shrimpCard(), store.state.value.card)
         assertNull(store.state.value.error)
     }
 
@@ -163,10 +81,10 @@ class RecipeStoreTest {
         }
         val store = recipeStore(engine)
 
-        store.apply(RecipeIntent.LoadList(query = RecipeQuery()))
+        store.apply(RecipeIntent.LoadList)
 
         assertEquals(SeamError.Transport, store.state.value.error)
-        assertNull(store.state.value.list)
+        assertEquals(emptyList(), store.state.value.recipes)
     }
 
     @Test
@@ -180,10 +98,10 @@ class RecipeStoreTest {
         }
         val store = recipeStore(engine)
 
-        store.apply(RecipeIntent.LoadDetail(id = 42))
+        store.apply(RecipeIntent.LoadCard(id = shrimpId))
 
         assertEquals(SeamError.Unreadable, store.state.value.error)
-        assertNull(store.state.value.detail)
+        assertNull(store.state.value.card)
     }
 }
 
@@ -199,51 +117,38 @@ private fun jsonHeaders() = headersOf(
     ContentType.Application.Json.toString(),
 )
 
-private fun oatPage(): RecipePage {
-    return RecipePage(
-        totalRows = 1,
-        page = 1,
-        resultsPerPage = 10,
-        recipes = listOf(
-            RecipeSummary(
-                id = 42,
-                title = "Oat bowl",
-                time = 15,
-                calories = 320.5f,
-                imageUrl = "https://example.test/oat.jpg",
-            ),
+private fun forkueIndex(): List<RecipeSummary> {
+    return listOf(
+        RecipeSummary(
+            id = shrimpId,
+            title = "Garlic Shrimp Linguine",
+            minutes = 25,
+            imageUrl = "https://example.test/shrimp.webp",
+        ),
+        RecipeSummary(
+            id = "oat-bowl",
+            title = "Oat bowl",
+            minutes = 15,
+            imageUrl = null,
+        ),
+        RecipeSummary(
+            id = "plain",
+            title = "Plain",
+            minutes = 5,
+            imageUrl = null,
         ),
     )
 }
 
-private fun oatDetail(): RecipeDetail {
-    return RecipeDetail(
-        id = 42,
-        title = "Oat bowl",
-        category = "Breakfast",
-        time = 15,
-        procedures = listOf("Boil", "Stir"),
-        notes = listOf("Serve warm"),
-        dietType = listOf("Vegetarian"),
-        ingredients = listOf("Oats", "Milk"),
-        servingSize = "1 bowl",
-        servingsPerRecipe = "2",
-        calories = 320,
-        caloriesFromFat = 40,
-        totalFat = 6,
-        saturatedFat = 1,
-        cholesterol = 5,
-        sodium = 80,
-        totalCarbohydrates = 54,
-        dietaryFiber = 8,
-        sugars = 12,
-        protein = 14,
-        vitaminA = 2,
-        vitaminC = 0,
-        calcium = 110,
-        iron = 3,
-        countries = listOf("Pakistan"),
-        difficulty = 1,
-        imageUrl = "https://example.test/oat.jpg",
+private fun shrimpCard(): RecipeCard {
+    return RecipeCard(
+        id = shrimpId,
+        title = "Garlic Shrimp Linguine",
+        minutes = 25,
+        calories = 550,
+        ingredients = listOf("12 oz linguine, dried", "1 lb shrimp"),
+        diet = listOf("pescatarian", "nut-free"),
+        url = "https://forkue.com/recipe/15-minute-garlic-shrimp-linguine/",
+        imageUrl = "https://example.test/shrimp-card.webp",
     )
 }

@@ -1,12 +1,12 @@
 package com.sarmad.mealin.bookmark
 
 // Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
+// Forkue text ids: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
 // Store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
-// Detail: docs/decisions/2026-11-30-recipe-list-calls-filtered-page.md
 // Clock: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
 // Constructor injection: docs/decisions/2026-11-27-constructor-injection.md
 
-import com.sarmad.mealin.recipes.RecipeDetail
+import com.sarmad.mealin.recipes.RecipeCard
 import com.sarmad.mealin.recipes.RecipeIntent
 import com.sarmad.mealin.recipes.RecipeStore
 import com.sarmad.mealin.seam.SeamError
@@ -52,7 +52,7 @@ class BookmarkStore(
     }
 
     private suspend fun bookmark(
-        id: Int,
+        id: String,
         title: String?,
     ) {
         val now = clock.now().toEpochMilliseconds()
@@ -68,9 +68,9 @@ class BookmarkStore(
             openedId = id,
             error = null,
         )
-        recipes.apply(RecipeIntent.LoadDetail(id = id))
+        recipes.apply(RecipeIntent.LoadCard(id = id))
         val recipeState = recipes.state.value
-        val detail = recipeState.detail
+        val detail = recipeState.card
         if (recipeState.error != null || detail == null || detail.id != id) {
             publish(
                 openedId = id,
@@ -93,7 +93,7 @@ class BookmarkStore(
     }
 
     private fun publish(
-        openedId: Int?,
+        openedId: String?,
         error: SeamError?,
     ) {
         bookmarkState.value = read(
@@ -103,7 +103,7 @@ class BookmarkStore(
     }
 
     private fun read(
-        openedId: Int?,
+        openedId: String?,
         error: SeamError?,
     ): BookmarkState {
         return BookmarkState(
@@ -116,7 +116,7 @@ class BookmarkStore(
 }
 
 private fun stubBookmark(
-    id: Int,
+    id: String,
     title: String?,
     createdAt: Long,
     updatedAt: Long,
@@ -156,7 +156,7 @@ private fun stubBookmark(
     )
 }
 
-private fun RecipeDetail.toBookmark(
+private fun RecipeCard.toBookmark(
     isBookmarked: Boolean,
     createdAt: Long,
     updatedAt: Long,
@@ -166,31 +166,31 @@ private fun RecipeDetail.toBookmark(
         isBookmarked = isBookmarked,
         title = title,
         imageUrl = imageUrl,
-        category = category,
-        time = time,
-        procedures = procedures,
-        notes = notes,
-        dietType = dietType,
-        servingSize = servingSize,
-        servingsPerRecipe = servingsPerRecipe,
+        category = null,
+        time = minutes,
+        procedures = emptyList(),
+        notes = emptyList(),
+        dietType = diet,
+        servingSize = null,
+        servingsPerRecipe = null,
         calories = calories,
-        caloriesFromFat = caloriesFromFat,
-        totalFat = totalFat,
-        saturatedFat = saturatedFat,
-        cholesterol = cholesterol,
-        sodium = sodium,
-        totalCarbohydrates = totalCarbohydrates,
-        dietaryFiber = dietaryFiber,
-        sugars = sugars,
-        protein = protein,
-        vitaminA = vitaminA,
-        vitaminC = vitaminC,
-        calcium = calcium,
-        iron = iron,
+        caloriesFromFat = null,
+        totalFat = null,
+        saturatedFat = null,
+        cholesterol = null,
+        sodium = null,
+        totalCarbohydrates = null,
+        dietaryFiber = null,
+        sugars = null,
+        protein = null,
+        vitaminA = null,
+        vitaminC = null,
+        calcium = null,
+        iron = null,
         ingredients = ingredients,
-        countries = countries,
+        countries = emptyList(),
         categories = null,
-        difficulty = difficulty,
+        difficulty = null,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )

@@ -66,6 +66,11 @@
 "recipes_load_list" = "Load recipes";
 "recipes_load_filters" = "Load filters";
 "recipes_load_detail" = "Open recipe";
+"recipes_see_all" = "See all";
+"recipes_open" = "Open";
+"recipes_bookmark" = "Bookmark";
+"recipes_credit" = "Recipe by Forkue";
+"recipes_back" = "Back";
 
 /* Home. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 
@@ -116,7 +121,7 @@
 
 "bookmark_title" = "Bookmarks";
 "bookmark_bookmark" = "Bookmark";
-"bookmark_id" = "%d";
+"bookmark_id" = "%@";
 "bookmark_bookmarked" = "%@";
 "bookmark_name" = "%@";
 "bookmark_image" = "%@";

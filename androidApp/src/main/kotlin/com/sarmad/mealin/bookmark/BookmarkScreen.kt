@@ -41,7 +41,7 @@ fun BookmarkScreen(
                 onClick = {
                     onIntent(
                         BookmarkIntent.Bookmark(
-                            id = 42,
+                            id = "42",
                             title = "Listed oats",
                         ),
                     )

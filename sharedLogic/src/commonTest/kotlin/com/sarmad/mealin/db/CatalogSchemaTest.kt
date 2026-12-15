@@ -39,7 +39,8 @@ class CatalogSchemaTest {
         // Activity log: docs/decisions/2026-12-05-activity-log-rows-are-user-database-version-5.md
         // Custom food: docs/decisions/2026-12-06-custom-food-rows-are-user-database-version-6.md
         // Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
-        // Schema.create builds version 7. Migration 1 is still this empty step.
+        // Forkue text ids: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
+        // Schema.create builds version 8. Migration 1 is still this empty step.
         UserDatabase.Schema.migrate(
             driver = driver,
             oldVersion = 0,
@@ -47,7 +48,7 @@ class CatalogSchemaTest {
         )
         val names = tableNames(driver)
 
-        assertEquals(7L, UserDatabase.Schema.version)
+        assertEquals(8L, UserDatabase.Schema.version)
         assertTrue("UserProfile" !in names)
         assertTrue("UserPreference" !in names)
         assertTrue("WaterLog" !in names)

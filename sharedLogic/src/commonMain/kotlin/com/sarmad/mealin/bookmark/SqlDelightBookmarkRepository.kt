@@ -1,6 +1,7 @@
 package com.sarmad.mealin.bookmark
 
 // Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
+// Forkue text ids: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
 
 import com.sarmad.mealin.db.Bookmark as BookmarkRow
 import com.sarmad.mealin.db.UserDatabase
@@ -10,7 +11,7 @@ class SqlDelightBookmarkRepository(
 ) : BookmarkRepository {
     override fun upsert(bookmark: Bookmark) {
         user.bookmarkQueries.upsertBookmark(
-            id = bookmark.id.toLong(),
+            id = bookmark.id,
             isBookmarked = bookmark.isBookmarked.toStoredFlag(),
             title = bookmark.title,
             imageUrl = bookmark.imageUrl,
@@ -44,8 +45,8 @@ class SqlDelightBookmarkRepository(
         )
     }
 
-    override fun bookmark(id: Int): Bookmark? {
-        return user.bookmarkQueries.bookmarkById(id = id.toLong())
+    override fun bookmark(id: String): Bookmark? {
+        return user.bookmarkQueries.bookmarkById(id = id)
             .executeAsOneOrNull()
             ?.toBookmark()
     }
@@ -56,27 +57,26 @@ class SqlDelightBookmarkRepository(
             .map { row -> row.toBookmark() }
     }
 
-    override fun bookmarkedIds(): Set<Int> {
+    override fun bookmarkedIds(): Set<String> {
         return user.bookmarkQueries.bookmarkedIds()
             .executeAsList()
-            .map { id -> id.toInt() }
             .toSet()
     }
 
     override fun setBookmarked(
-        id: Int,
+        id: String,
         isBookmarked: Boolean,
     ) {
         user.bookmarkQueries.setBookmarked(
             isBookmarked = isBookmarked.toStoredFlag(),
-            id = id.toLong(),
+            id = id,
         )
     }
 }
 
 private fun BookmarkRow.toBookmark(): Bookmark {
     return Bookmark(
-        id = id.toInt(),
+        id = id,
         isBookmarked = isBookmarked == 1L,
         title = title,
         imageUrl = imageUrl,

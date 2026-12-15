@@ -40,9 +40,9 @@ func detailBookmarkState() -> BookmarkState {
 }
 
 final class FixedBookmarkRepository: NSObject, BookmarkRepository {
-    private var rows: [Int32: Bookmark] = [:]
+    private var rows: [String: Bookmark] = [:]
 
-    func bookmark(id: Int32) -> Bookmark? {
+    func bookmark(id: String) -> Bookmark? {
         rows[id]
     }
 
@@ -50,13 +50,13 @@ final class FixedBookmarkRepository: NSObject, BookmarkRepository {
         rows.values.filter(\.isBookmarked)
     }
 
-    func bookmarkedIds() -> Set<KotlinInt> {
+    func bookmarkedIds() -> Set<String> {
         Set(rows.values.compactMap { row in
-            row.isBookmarked ? KotlinInt(int: row.id) : nil
+            row.isBookmarked ? row.id : nil
         })
     }
 
-    func setBookmarked(id: Int32, isBookmarked: Bool) {
+    func setBookmarked(id: String, isBookmarked: Bool) {
         guard let current = rows[id] else {
             return
         }
@@ -68,13 +68,13 @@ final class FixedBookmarkRepository: NSObject, BookmarkRepository {
     }
 }
 
-private func fixtureIds() -> Set<KotlinInt> {
-    Set([KotlinInt(int: 42)])
+private func fixtureIds() -> Set<String> {
+    Set(["42"])
 }
 
 private func stubBookmark() -> Bookmark {
     Bookmark(
-        id: 42,
+        id: "42",
         isBookmarked: true,
         title: "Listed oats",
         imageUrl: nil,
@@ -110,7 +110,7 @@ private func stubBookmark() -> Bookmark {
 
 private func detailBookmark() -> Bookmark {
     Bookmark(
-        id: 42,
+        id: "42",
         isBookmarked: true,
         title: "Oat bowl",
         imageUrl: "https://example.test/oat.jpg",

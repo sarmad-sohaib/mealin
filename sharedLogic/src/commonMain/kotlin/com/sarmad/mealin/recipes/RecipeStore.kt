@@ -1,19 +1,19 @@
 package com.sarmad.mealin.recipes
 
-// List path: docs/decisions/2026-11-30-recipe-list-calls-filtered-page.md
+// Forkue: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
 // HTTP: docs/decisions/2026-11-27-kotlinx-datetime-serialization-ktor.md
 
 import com.sarmad.mealin.seam.RemoteBody
-import com.sarmad.mealin.seam.readJson
+import com.sarmad.mealin.seam.SeamError
 import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.URLBuilder
 import io.ktor.http.appendPathSegments
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-// recipes_filter_paginated sends time_max only when the value is below this.
-private const val timeMaxSentBelow = 1470
 
 class RecipeStore(
     private val baseUrl: String,
@@ -24,17 +24,16 @@ class RecipeStore(
 
     suspend fun apply(intent: RecipeIntent) {
         when (intent) {
-            is RecipeIntent.LoadList -> loadList(intent.query)
-            RecipeIntent.LoadFilters -> loadFilters()
-            is RecipeIntent.LoadDetail -> loadDetail(intent.id)
+            RecipeIntent.LoadList -> loadList()
+            is RecipeIntent.LoadCard -> loadCard(intent.id)
         }
     }
 
-    private suspend fun loadList(query: RecipeQuery) {
-        when (val body = http.readJson<RecipeListBody>(listUrl(query))) {
+    private suspend fun loadList() {
+        when (val body = http.readForkue<ForkueIndexBody>(indexUrl())) {
             is RemoteBody.Decoded -> {
                 recipeState.value = recipeState.value.copy(
-                    list = body.value.toRecipePage(),
+                    recipes = body.value.toSummaries(),
                     error = null,
                 )
             }
@@ -44,11 +43,11 @@ class RecipeStore(
         }
     }
 
-    private suspend fun loadFilters() {
-        when (val body = http.readJson<RecipeFiltersBody>(recipeUrl("recipe_filters"))) {
+    private suspend fun loadCard(id: String) {
+        when (val body = http.readForkue<ForkueCardBody>(cardUrl(id))) {
             is RemoteBody.Decoded -> {
                 recipeState.value = recipeState.value.copy(
-                    filters = body.value.toRecipeFilters(),
+                    card = body.value.toRecipeCard(),
                     error = null,
                 )
             }
@@ -58,60 +57,51 @@ class RecipeStore(
         }
     }
 
-    private suspend fun loadDetail(id: Int) {
-        when (val body = http.readJson<RecipeDetailBody>(recipeUrl("recipes/$id"))) {
-            is RemoteBody.Decoded -> {
-                recipeState.value = recipeState.value.copy(
-                    detail = body.value.toRecipeDetail(),
-                    error = null,
-                )
-            }
-            is RemoteBody.Failed -> {
-                recipeState.value = recipeState.value.copy(error = body.code)
-            }
-        }
+    private fun indexUrl(): String {
+        return forkueUrl("open", "v1", "index.json")
     }
 
-    private fun listUrl(query: RecipeQuery): String {
-        return recipeUrl(
-            path = "recipes_filter_paginated",
-            parameters = listParameters(query),
-        )
+    private fun cardUrl(id: String): String {
+        return forkueUrl("open", "v1", "recipes", "$id.json")
     }
 
-    private fun recipeUrl(
-        path: String,
-        parameters: List<Pair<String, String>> = emptyList(),
-    ): String {
+    private fun forkueUrl(vararg segments: String): String {
         val builder = URLBuilder(baseUrl.trimEnd('/'))
-        builder.appendPathSegments(path.split('/').filter { segment -> segment.isNotEmpty() })
-        parameters.forEach { (name, value) ->
-            builder.parameters.append(name, value)
-        }
+        builder.appendPathSegments(segments.toList())
         return builder.buildString()
     }
 }
 
-private fun listParameters(query: RecipeQuery): List<Pair<String, String>> {
-    return buildList {
-        query.query?.let { text -> add("query" to text) }
-        query.countries.forEach { country ->
-            add("country" to country.substringBeforeLast(':'))
+private suspend inline fun <reified T> HttpClient.readForkue(url: String): RemoteBody<T> {
+    val response = try {
+        get(url)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        return RemoteBody.Failed(code = SeamError.Transport)
+    }
+    if (response.status.value !in 200..299) {
+        try {
+            response.bodyAsText()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return RemoteBody.Failed(code = SeamError.Transport)
         }
-        query.dietTypes.forEach { dietType ->
-            add("dietType" to dietType)
-        }
-        query.categories.forEach { category ->
-            add("category" to category)
-        }
-        add("page" to query.page.toString())
-        add("results_per_page" to query.resultsPerPage.toString())
-        query.caloriesMin?.let { caloriesMin -> add("calories_min" to caloriesMin.toString()) }
-        query.caloriesMax?.let { caloriesMax -> add("calories_max" to caloriesMax.toString()) }
-        query.timeMin?.let { timeMin -> add("time_min" to timeMin.toString()) }
-        val timeMax = query.timeMax
-        if (timeMax != null && timeMax < timeMaxSentBelow) {
-            add("time_max" to timeMax.toString())
-        }
+        return RemoteBody.Failed(code = SeamError.Transport)
+    }
+    val text = try {
+        response.bodyAsText()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        return RemoteBody.Failed(code = SeamError.Transport)
+    }
+    return try {
+        RemoteBody.Decoded(value = forkueJson.decodeFromString(text))
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        RemoteBody.Failed(code = SeamError.Unreadable)
     }
 }

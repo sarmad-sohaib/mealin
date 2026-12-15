@@ -117,6 +117,9 @@ struct StartScreen: View {
                         Task { await reloadToday() }
                     }
                 },
+                recipes: {
+                    RecipesTab(databases: databases)
+                },
                 progress: {
                     ProgressScreen(databases: databases)
                 },

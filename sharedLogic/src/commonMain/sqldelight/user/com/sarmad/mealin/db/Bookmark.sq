@@ -1,7 +1,8 @@
 -- Bookmark rows: docs/decisions/2026-12-06-bookmark-rows-are-user-database-version-7.md
+-- Forkue text ids: docs/decisions/2026-12-14-forkue-is-the-recipe-source.md
 
 CREATE TABLE Bookmark (
-  id INTEGER PRIMARY KEY NOT NULL,
+  id TEXT PRIMARY KEY NOT NULL,
   isBookmarked INTEGER NOT NULL,
   title TEXT,
   imageUrl TEXT,
