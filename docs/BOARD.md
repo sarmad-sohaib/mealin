@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-- [050 The first day](050-the-first-day.md) — Depends: 049
+None.
 
 ## Blocked
 
@@ -76,4 +76,5 @@ None.
 - [047 Camera and describe](047-camera-and-describe.md) — Depends: 046
 - [048 Recipes](048-recipes.md) — Depends: 047
 - [049 Settings](049-settings.md) — Depends: 048
+- [050 The first day](050-the-first-day.md) — Depends: 049
 

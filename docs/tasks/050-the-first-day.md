@@ -1,6 +1,6 @@
 # 050 The first day
 
-Status: In progress
+Status: Done
 
 Depends: 049
 
