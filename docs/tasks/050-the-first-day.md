@@ -1,6 +1,6 @@
 # 050 The first day
 
-Status: Ready
+Status: In progress
 
 Depends: 049
 

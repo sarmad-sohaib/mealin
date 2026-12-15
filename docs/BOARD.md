@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [050 The first day](050-the-first-day.md) — Depends: 049
+None.
 
 ## In progress
 
-None.
+- [050 The first day](050-the-first-day.md) — Depends: 049
 
 ## Blocked
 
