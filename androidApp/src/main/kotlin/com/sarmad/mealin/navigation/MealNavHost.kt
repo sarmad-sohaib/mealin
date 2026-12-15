@@ -2,7 +2,7 @@ package com.sarmad.mealin.navigation
 
 // Screen store: docs/decisions/2026-11-27-screen-store-in-shared-logic.md
 // Composition root: docs/decisions/2026-11-27-constructor-injection.md
-// Routes: docs/decisions/2026-12-02-nav-host-shows-one-named-route.md
+// Routes: docs/decisions/2026-12-15-official-navigation-owns-the-back-stack.md
 // First launch: docs/decisions/2026-12-07-first-launch-is-a-start-store.md
 // Ports: docs/decisions/2026-12-05-home-day-reads-through-ports.md
 // Settings: docs/decisions/2026-12-06-settings-screen-shows-the-water-unit-code.md
@@ -14,11 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import kotlinx.serialization.Serializable
 import com.sarmad.mealin.bookmark.Bookmark
 import com.sarmad.mealin.bookmark.BookmarkRepository
 import com.sarmad.mealin.bookmark.BookmarkScreen
@@ -72,7 +75,8 @@ import java.util.Locale
 import kotlin.time.Clock
 import kotlinx.coroutines.launch
 
-enum class MealRoute {
+@Serializable
+enum class MealRoute : NavKey {
     Water,
     Onboarding,
     Food,
@@ -95,59 +99,63 @@ fun MealNavHost(
         StartRoute(databases = databases)
         return
     }
-    var current by remember { mutableStateOf(opened) }
-    if (current == MealRoute.Onboarding) {
-        OnboardingRoute()
-        return
-    }
-    if (current == MealRoute.Food) {
-        FoodRoute(databases)
-        return
-    }
-    if (current == MealRoute.Recipes) {
-        RecipesRoute()
-        return
-    }
-    if (current == MealRoute.Home) {
-        HomeRoute()
-        return
-    }
-    if (current == MealRoute.Settings) {
-        SettingsRoute()
-        return
-    }
-    if (current == MealRoute.Bookmarks) {
-        BookmarksRoute()
-        return
-    }
-    if (current == MealRoute.Camera) {
-        CameraRoute()
-        return
-    }
-    val waterStore = remember(databases) {
-        WaterStore(
-            repository = SqlDelightWaterRepository(
-                database = databases.water,
-                userDatabase = databases.user,
-            ),
-            clock = Clock.System,
-        )
-    }
-    val state by waterStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
-    WaterScreen(
-        state = state,
-        onIntent = { intent ->
-            scope.launch {
-                waterStore.apply(intent)
+    val backStack = rememberNavBackStack(opened)
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.pop() },
+        entryProvider = entryProvider {
+            entry(MealRoute.Water) {
+                val waterStore = remember(databases) {
+                    WaterStore(
+                        repository = SqlDelightWaterRepository(
+                            database = databases.water,
+                            userDatabase = databases.user,
+                        ),
+                        clock = Clock.System,
+                    )
+                }
+                val state by waterStore.state.collectAsState()
+                val scope = rememberCoroutineScope()
+                WaterScreen(
+                    state = state,
+                    onIntent = { intent ->
+                        scope.launch {
+                            waterStore.apply(intent)
+                        }
+                    },
+                    onOpen = { name ->
+                        val next = when (name) {
+                            "onboarding" -> MealRoute.Onboarding
+                            "food" -> MealRoute.Food
+                            "bookmarks" -> MealRoute.Bookmarks
+                            else -> null
+                        }
+                        if (next != null) {
+                            backStack.add(next)
+                        }
+                    },
+                )
             }
-        },
-        onOpen = { name ->
-            current = when (name) {
-                "onboarding" -> MealRoute.Onboarding
-                "food" -> MealRoute.Food
-                "bookmarks" -> MealRoute.Bookmarks
-                else -> current
+            entry(MealRoute.Onboarding) {
+                OnboardingRoute()
+            }
+            entry(MealRoute.Food) {
+                FoodRoute(databases)
+            }
+            entry(MealRoute.Recipes) {
+                RecipesRoute()
+            }
+            entry(MealRoute.Home) {
+                HomeRoute()
+            }
+            entry(MealRoute.Settings) {
+                SettingsRoute()
+            }
+            entry(MealRoute.Bookmarks) {
+                BookmarksRoute()
+            }
+            entry(MealRoute.Camera) {
+                CameraRoute()
             }
         },
     )

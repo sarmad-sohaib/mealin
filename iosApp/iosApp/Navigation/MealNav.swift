@@ -1,7 +1,7 @@
 import SwiftUI
 import SharedLogic
 
-private enum MealRoute {
+private enum MealRoute: Hashable {
     case water
     case onboarding
     case food
@@ -16,23 +16,38 @@ struct MealNav: View {
     private let store: WaterStore
     private let databases: InstalledDatabases
     private let io: Kotlinx_coroutines_coreCoroutineDispatcher
-    @State private var opened: MealRoute?
+    @State private var root: MealRoute?
+    @State private var path = NavigationPath()
 
     init(store: WaterStore, databases: InstalledDatabases, io: Kotlinx_coroutines_coreCoroutineDispatcher) {
         self.store = store
         self.databases = databases
         self.io = io
-        _opened = State(initialValue: MealNav.argumentRoute())
+        _root = State(initialValue: MealNav.argumentRoute())
     }
 
     var body: some View {
-        switch opened {
-        case .water:
-            NavigationStack {
-                WaterScreen(store: store) { name in
-                    opened = route(named: name)
-                }
+        if let root {
+            NavigationStack(path: $path) {
+                screen(root)
+                    .navigationDestination(for: MealRoute.self) { route in
+                        screen(route)
+                    }
             }
+        } else {
+            StartRoute(databases: databases, io: io)
+        }
+    }
+
+    @ViewBuilder
+    private func screen(_ route: MealRoute) -> some View {
+        switch route {
+        case .water:
+            WaterScreen(store: store, path: $path, onOpen: { name in
+                if let next = self.route(named: name) {
+                    path.append(next)
+                }
+            })
         case .onboarding:
             OnboardingRoute()
         case .food:
@@ -47,8 +62,6 @@ struct MealNav: View {
             BookmarkRoute()
         case .camera:
             CameraRoute()
-        case nil:
-            StartRoute(databases: databases, io: io)
         }
     }
 
@@ -99,9 +112,7 @@ private struct OnboardingRoute: View {
     @State private var store = makeOnboardingStore()
 
     var body: some View {
-        NavigationStack {
-            OnboardingScreen(store: store)
-        }
+        OnboardingScreen(store: store)
     }
 }
 
@@ -115,9 +126,7 @@ private struct FoodRoute: View {
     }
 
     var body: some View {
-        NavigationStack {
-            FoodLogScreen(store: store)
-        }
+        FoodLogScreen(store: store)
     }
 }
 
@@ -125,9 +134,7 @@ private struct RecipeRoute: View {
     @State private var store = makeRecipeStore()
 
     var body: some View {
-        NavigationStack {
-            RecipeScreen(store: store)
-        }
+        RecipeScreen(store: store)
     }
 }
 
@@ -135,9 +142,7 @@ private struct HomeRoute: View {
     @State private var store = makeHomeStore()
 
     var body: some View {
-        NavigationStack {
-            HomeScreen(store: store)
-        }
+        HomeScreen(store: store)
     }
 }
 
@@ -145,9 +150,7 @@ private struct SettingsRoute: View {
     @State private var store = makeSettingsStore()
 
     var body: some View {
-        NavigationStack {
-            SettingsScreen(store: store)
-        }
+        SettingsScreen(store: store)
     }
 }
 
@@ -155,9 +158,7 @@ private struct BookmarkRoute: View {
     @State private var store = makeBookmarkStore()
 
     var body: some View {
-        NavigationStack {
-            BookmarkScreen(store: store)
-        }
+        BookmarkScreen(store: store)
     }
 }
 
@@ -165,8 +166,6 @@ private struct CameraRoute: View {
     @State private var store = makeCameraStore()
 
     var body: some View {
-        NavigationStack {
-            CameraScreen(store: store)
-        }
+        CameraScreen(store: store)
     }
 }

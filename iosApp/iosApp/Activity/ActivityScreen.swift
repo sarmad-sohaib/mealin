@@ -8,8 +8,7 @@ import SharedLogic
 
 private let activityGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 
-private enum ActivityPage {
-    case today
+private enum ActivityPage: Hashable {
     case list
     case log
 }
@@ -17,7 +16,7 @@ private enum ActivityPage {
 struct ActivityScreen: View {
     private let store: ActivityStore
     @State private var activityState: ActivityState
-    @State private var page = ActivityPage.today
+    @State private var path = NavigationPath()
     @State private var typed = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -34,19 +33,24 @@ struct ActivityScreen: View {
     }
 
     var body: some View {
-        Group {
-            switch page {
-            case .today:
-                todayPage
-            case .list:
-                listPage
-            case .log:
-                logPage
-            }
+        NavigationStack(path: $path) {
+            todayPage
+                .navigationDestination(for: ActivityPage.self) { page in
+                    switch page {
+                    case .list:
+                        listPage
+                    case .log:
+                        logPage
+                    }
+                }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
-        .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: page)
+        .transaction { transaction in
+            if reduceMotion {
+                transaction.animation = .easeOut(duration: 0.01)
+            }
+        }
     }
 
     private var todayPage: some View {
@@ -69,7 +73,7 @@ struct ActivityScreen: View {
                         .foregroundStyle(.secondary)
                 }
                 actionButton(title: "activity_list", identifier: "activityOpenList") {
-                    page = .list
+                    path.append(ActivityPage.list)
                 }
             }
             .padding(24)
@@ -79,7 +83,7 @@ struct ActivityScreen: View {
     private var listPage: some View {
         List {
             borderButton(title: "activity_back", identifier: "activityBack") {
-                page = .today
+                pop()
             }
             Text("activity_list")
                 .font(.title.weight(.semibold))
@@ -131,7 +135,7 @@ struct ActivityScreen: View {
         activityState = store.state.value
         if store.state.value.selectedActivityId != 0 {
             typed = ""
-            page = .log
+            path.append(ActivityPage.log)
         }
     }
 
@@ -146,7 +150,7 @@ struct ActivityScreen: View {
         activityState = store.state.value
         if activityState.selectedActivityId == 0 {
             typed = ""
-            page = .today
+            path = NavigationPath()
         }
     }
 
@@ -154,7 +158,13 @@ struct ActivityScreen: View {
         try? await store.apply(intent: ActivityIntentCloseActivity())
         activityState = store.state.value
         typed = ""
-        page = .list
+        pop()
+    }
+
+    private func pop() {
+        if !path.isEmpty {
+            path.removeLast()
+        }
     }
 
     private func actionButton(

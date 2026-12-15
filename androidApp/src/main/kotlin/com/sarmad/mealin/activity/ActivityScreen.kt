@@ -5,13 +5,6 @@ package com.sarmad.mealin.activity
 // Activities: docs/decisions/2026-12-10-activities-show-the-stored-burn.md
 // The numbers on screen are already on the store. This file does not multiply a MET.
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -45,9 +37,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import com.sarmad.mealin.navigation.popToRoot
+import kotlinx.serialization.Serializable
 import com.sarmad.mealin.activitylog.ActivityChoice
 import com.sarmad.mealin.activitylog.ActivityIntent
 import com.sarmad.mealin.activitylog.ActivityLevelChoice
@@ -61,7 +60,8 @@ import kotlinx.coroutines.launch
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
 
-private enum class ActivityPage {
+@Serializable
+private enum class ActivityPage : NavKey {
     Today,
     List,
     Log,
@@ -83,7 +83,7 @@ fun ActivityScreen(
         )
     }
     val state by store.state.collectAsState()
-    var page by remember { mutableStateOf(ActivityPage.Today) }
+    val backStack = rememberNavBackStack(ActivityPage.Today)
     val scope = rememberCoroutineScope()
     MaterialExpressiveTheme(
         colorScheme = lightColorScheme(
@@ -99,54 +99,63 @@ fun ActivityScreen(
             onSurfaceVariant = Color(0xFF3E534C),
         ),
     ) {
-        val motion = MaterialTheme.motionScheme
-        AnimatedContent(
-            targetState = page,
+        val transition = navMotion(
+            reduceMotion = reduceMotion,
+            motion = MaterialTheme.motionScheme,
+        )
+        NavDisplay(
+            backStack = backStack,
             modifier = modifier.fillMaxSize(),
-            transitionSpec = { pageTransition(reduceMotion = reduceMotion, motion = motion) },
-            label = "activity-page",
-        ) { current ->
-            when (current) {
-                ActivityPage.Today -> TodayPage(
-                    state = state,
-                    onList = { page = ActivityPage.List },
-                )
-                ActivityPage.List -> ListPage(
-                    state = state,
-                    onOpen = { activityId ->
-                        scope.launch {
-                            store.apply(ActivityIntent.OpenActivity(activityId = activityId))
-                            if (store.state.value.selectedActivityId != 0L) {
-                                page = ActivityPage.Log
+            onBack = { backStack.pop() },
+            transitionSpec = transition,
+            popTransitionSpec = transition,
+            entryProvider = entryProvider {
+                entry(ActivityPage.Today) {
+                    TodayPage(
+                        state = state,
+                        onList = { backStack.add(ActivityPage.List) },
+                    )
+                }
+                entry(ActivityPage.List) {
+                    ListPage(
+                        state = state,
+                        onOpen = { activityId ->
+                            scope.launch {
+                                store.apply(ActivityIntent.OpenActivity(activityId = activityId))
+                                if (store.state.value.selectedActivityId != 0L) {
+                                    backStack.add(ActivityPage.Log)
+                                }
                             }
-                        }
-                    },
-                    onBack = { page = ActivityPage.Today },
-                )
-                ActivityPage.Log -> LogPage(
-                    state = state,
-                    onLevel = { levelId ->
-                        scope.launch {
-                            store.apply(ActivityIntent.SelectLevel(levelId = levelId))
-                        }
-                    },
-                    onLog = { minutes ->
-                        scope.launch {
-                            store.apply(ActivityIntent.Log(minutes = minutes))
-                            if (store.state.value.selectedActivityId == 0L) {
-                                page = ActivityPage.Today
+                        },
+                        onBack = { backStack.pop() },
+                    )
+                }
+                entry(ActivityPage.Log) {
+                    LogPage(
+                        state = state,
+                        onLevel = { levelId ->
+                            scope.launch {
+                                store.apply(ActivityIntent.SelectLevel(levelId = levelId))
                             }
-                        }
-                    },
-                    onBack = {
-                        scope.launch {
-                            store.apply(ActivityIntent.CloseActivity)
-                            page = ActivityPage.List
-                        }
-                    },
-                )
-            }
-        }
+                        },
+                        onLog = { minutes ->
+                            scope.launch {
+                                store.apply(ActivityIntent.Log(minutes = minutes))
+                                if (store.state.value.selectedActivityId == 0L) {
+                                    backStack.popToRoot()
+                                }
+                            }
+                        },
+                        onBack = {
+                            scope.launch {
+                                store.apply(ActivityIntent.CloseActivity)
+                                backStack.pop()
+                            }
+                        },
+                    )
+                }
+            },
+        )
     }
 }
 
@@ -333,21 +342,4 @@ private fun LevelButton(
     ) {
         Text(text = level.name)
     }
-}
-
-private fun pageTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }

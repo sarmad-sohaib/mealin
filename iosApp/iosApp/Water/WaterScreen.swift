@@ -9,8 +9,7 @@ import SharedLogic
 private let waterGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 private let waterBright = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
 
-private enum WaterPage: Equatable {
-    case tracker
+private enum WaterPage: Hashable {
     case settings
 }
 
@@ -18,41 +17,55 @@ struct WaterScreen: View {
     private let store: WaterStore
     private let onOpen: (String) -> Void
     private let onBack: (() -> Void)?
+    private let onClosed: () -> Void
     private let reduceMotion: Bool
     @State private var state: WaterState
     @State private var recordedIntent = ""
-    @State private var page = WaterPage.tracker
     @State private var editingId: Int64?
     @State private var draft = ""
+    @State private var coveringSettings = false
+    @Binding var path: NavigationPath
 
     init(
         store: WaterStore,
+        path: Binding<NavigationPath>,
         onBack: (() -> Void)? = nil,
+        onClosed: @escaping () -> Void = {},
         reduceMotion: Bool = false,
         onOpen: @escaping (String) -> Void = { _ in },
     ) {
         self.store = store
         self.onBack = onBack
+        self.onClosed = onClosed
         self.reduceMotion = reduceMotion
         self.onOpen = onOpen
+        _path = path
         _state = State(initialValue: store.state.value)
     }
 
     var body: some View {
-        Group {
-            switch page {
-            case .tracker:
-                tracker
-            case .settings:
+        tracker
+            .navigationDestination(for: WaterPage.self) { _ in
                 settings
             }
-        }
-        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: page)
-        .task {
-            for await next in store.state {
-                state = next
+            .onAppear {
+                coveringSettings = false
             }
-        }
+            .onDisappear {
+                if !coveringSettings {
+                    onClosed()
+                }
+            }
+            .transaction { transaction in
+                if reduceMotion {
+                    transaction.animation = .easeOut(duration: 0.01)
+                }
+            }
+            .task {
+                for await next in store.state {
+                    state = next
+                }
+            }
     }
 
     private var tracker: some View {
@@ -111,7 +124,7 @@ struct WaterScreen: View {
                 backButton(identifier: "waterSettingsBack") {
                     editingId = nil
                     draft = ""
-                    page = .tracker
+                    pop()
                 }
                 Text("water_settings")
                     .font(.title.weight(.semibold))
@@ -147,7 +160,8 @@ struct WaterScreen: View {
         Button {
             editingId = nil
             draft = ""
-            page = .settings
+            coveringSettings = true
+            path.append(WaterPage.settings)
         } label: {
             Text("water_settings")
         }
@@ -175,7 +189,13 @@ struct WaterScreen: View {
         )
         editingId = nil
         draft = ""
-        page = .tracker
+        pop()
+    }
+
+    private func pop() {
+        if !path.isEmpty {
+            path.removeLast()
+        }
     }
 
     @ViewBuilder

@@ -1,16 +1,10 @@
 package com.sarmad.mealin.settings
 
 // Settings: docs/decisions/2026-12-15-today-opens-the-settings-destinations.md
+// Back stack: docs/decisions/2026-12-15-official-navigation-owns-the-back-stack.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The codes and the stored numbers are already on the stores. This file does not convert them.
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,9 +31,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import kotlinx.serialization.Serializable
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.water.SqlDelightWaterRepository
 import com.sarmad.mealin.water.WaterStore
@@ -50,7 +49,8 @@ import com.sarmad.mealin.weight.WeightStore
 import kotlin.time.Clock
 import kotlinx.coroutines.launch
 
-private enum class SettingsPage {
+@Serializable
+private enum class SettingsPage : NavKey {
     Hub,
     Personal,
     Language,
@@ -92,7 +92,7 @@ fun InstalledSettings(
     val waterState by waterStore.state.collectAsState()
     val weightState by weightStore.state.collectAsState()
     val theme = rememberInstalledTheme()
-    var page by remember { mutableStateOf(SettingsPage.Hub) }
+    val backStack = rememberNavBackStack(SettingsPage.Hub)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val onIntent: (SettingsIntent) -> Unit = { intent ->
@@ -100,104 +100,129 @@ fun InstalledSettings(
             settingsStore.apply(intent)
         }
     }
-    val motion = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = page,
+    val transition = navMotion(
+        reduceMotion = reduceMotion,
+        motion = MaterialTheme.motionScheme,
+    )
+    NavDisplay(
+        backStack = backStack,
         modifier = modifier.fillMaxSize(),
-        transitionSpec = { settingsTransition(reduceMotion = reduceMotion, motion = motion) },
-        label = "settings-page",
-    ) { current ->
-        when (current) {
-            SettingsPage.Hub -> SettingsHub(
-                state = settingsState,
-                theme = theme,
-                onPersonal = { page = SettingsPage.Personal },
-                onLanguage = { page = SettingsPage.Language },
-                onHeight = { page = SettingsPage.Height },
-                onWeightUnit = { page = SettingsPage.WeightUnit },
-                onWater = { page = SettingsPage.Water },
-                onWeight = { page = SettingsPage.Weight },
-                onTheme = { page = SettingsPage.Theme },
-                onBack = onBack,
-            )
-            SettingsPage.Personal -> PersonalPage(
-                state = settingsState,
-                onBack = { page = SettingsPage.Hub },
-            )
-            SettingsPage.Language -> ChoicePage(
-                title = stringResource(R.string.settings_language_title),
-                value = settingsState.languageCode.orEmpty(),
-                valueTag = "settings-language",
-                firstCode = "en",
-                firstTag = "settings-language-en",
-                secondCode = "es",
-                secondTag = "settings-language-es",
-                onChoose = { code ->
-                    onIntent(SettingsIntent.SetLanguage(languageCode = code))
-                },
-                onBack = { page = SettingsPage.Hub },
-            )
-            SettingsPage.Height -> ChoicePage(
-                title = stringResource(R.string.settings_height_title),
-                value = settingsState.heightUnit.orEmpty(),
-                valueTag = "settings-height-unit",
-                firstCode = "cm",
-                firstTag = "settings-height-cm",
-                secondCode = "ft",
-                secondTag = "settings-height-ft",
-                onChoose = { code ->
-                    onIntent(SettingsIntent.SetHeightUnit(unit = code))
-                },
-                onBack = { page = SettingsPage.Hub },
-            )
-            SettingsPage.WeightUnit -> ChoicePage(
-                title = stringResource(R.string.settings_weight_unit_title),
-                value = settingsState.weightUnit.orEmpty(),
-                valueTag = "settings-weight-unit",
-                firstCode = "lb",
-                firstTag = "settings-weight-lb",
-                secondCode = "kg",
-                secondTag = "settings-weight-kg",
-                onChoose = { code ->
-                    onIntent(SettingsIntent.SetWeightUnit(unit = code))
-                },
-                onBack = { page = SettingsPage.Hub },
-            )
-            SettingsPage.Water -> ChoicePage(
-                title = stringResource(R.string.settings_water_title),
-                value = settingsState.waterUnit.orEmpty(),
-                valueTag = "settings-water-unit",
-                firstCode = "ml",
-                firstTag = "settings-water-ml",
-                secondCode = "oz",
-                secondTag = "settings-water-oz",
-                onChoose = { code ->
-                    onIntent(SettingsIntent.SetWaterUnit(unit = code))
-                },
-                onBack = { page = SettingsPage.Hub },
-                count = waterState.goalMillilitres,
-                countTag = "settings-water-goal",
-            )
-            SettingsPage.Weight -> WeightPage(
-                settings = settingsState,
-                weight = weightState,
-                onBack = { page = SettingsPage.Hub },
-            )
-            SettingsPage.Theme -> ChoicePage(
-                title = stringResource(R.string.settings_dark_mode),
-                value = theme,
-                valueTag = "settings-theme",
-                firstCode = installedLightTheme,
-                firstTag = "settings-theme-light",
-                secondCode = installedDarkTheme,
-                secondTag = "settings-theme-dark",
-                onChoose = { code ->
-                    setInstalledTheme(context = context, theme = code)
-                },
-                onBack = { page = SettingsPage.Hub },
-            )
-        }
-    }
+        transitionSpec = transition,
+        popTransitionSpec = transition,
+        onBack = {
+            if (backStack.lastOrNull() == SettingsPage.Hub) {
+                onBack()
+            } else {
+                backStack.pop()
+            }
+        },
+        entryProvider = entryProvider {
+            entry(SettingsPage.Hub) {
+                SettingsHub(
+                    state = settingsState,
+                    theme = theme,
+                    onPersonal = { backStack.add(SettingsPage.Personal) },
+                    onLanguage = { backStack.add(SettingsPage.Language) },
+                    onHeight = { backStack.add(SettingsPage.Height) },
+                    onWeightUnit = { backStack.add(SettingsPage.WeightUnit) },
+                    onWater = { backStack.add(SettingsPage.Water) },
+                    onWeight = { backStack.add(SettingsPage.Weight) },
+                    onTheme = { backStack.add(SettingsPage.Theme) },
+                    onBack = onBack,
+                )
+            }
+            entry(SettingsPage.Personal) {
+                PersonalPage(
+                    state = settingsState,
+                    onBack = { backStack.pop() },
+                )
+            }
+            entry(SettingsPage.Language) {
+                ChoicePage(
+                    title = stringResource(R.string.settings_language_title),
+                    value = settingsState.languageCode.orEmpty(),
+                    valueTag = "settings-language",
+                    firstCode = "en",
+                    firstTag = "settings-language-en",
+                    secondCode = "es",
+                    secondTag = "settings-language-es",
+                    onChoose = { code ->
+                        onIntent(SettingsIntent.SetLanguage(languageCode = code))
+                    },
+                    onBack = { backStack.pop() },
+                )
+            }
+            entry(SettingsPage.Height) {
+                ChoicePage(
+                    title = stringResource(R.string.settings_height_title),
+                    value = settingsState.heightUnit.orEmpty(),
+                    valueTag = "settings-height-unit",
+                    firstCode = "cm",
+                    firstTag = "settings-height-cm",
+                    secondCode = "ft",
+                    secondTag = "settings-height-ft",
+                    onChoose = { code ->
+                        onIntent(SettingsIntent.SetHeightUnit(unit = code))
+                    },
+                    onBack = { backStack.pop() },
+                )
+            }
+            entry(SettingsPage.WeightUnit) {
+                ChoicePage(
+                    title = stringResource(R.string.settings_weight_unit_title),
+                    value = settingsState.weightUnit.orEmpty(),
+                    valueTag = "settings-weight-unit",
+                    firstCode = "lb",
+                    firstTag = "settings-weight-lb",
+                    secondCode = "kg",
+                    secondTag = "settings-weight-kg",
+                    onChoose = { code ->
+                        onIntent(SettingsIntent.SetWeightUnit(unit = code))
+                    },
+                    onBack = { backStack.pop() },
+                )
+            }
+            entry(SettingsPage.Water) {
+                ChoicePage(
+                    title = stringResource(R.string.settings_water_title),
+                    value = settingsState.waterUnit.orEmpty(),
+                    valueTag = "settings-water-unit",
+                    firstCode = "ml",
+                    firstTag = "settings-water-ml",
+                    secondCode = "oz",
+                    secondTag = "settings-water-oz",
+                    onChoose = { code ->
+                        onIntent(SettingsIntent.SetWaterUnit(unit = code))
+                    },
+                    onBack = { backStack.pop() },
+                    count = waterState.goalMillilitres,
+                    countTag = "settings-water-goal",
+                )
+            }
+            entry(SettingsPage.Weight) {
+                WeightPage(
+                    settings = settingsState,
+                    weight = weightState,
+                    onBack = { backStack.pop() },
+                )
+            }
+            entry(SettingsPage.Theme) {
+                ChoicePage(
+                    title = stringResource(R.string.settings_dark_mode),
+                    value = theme,
+                    valueTag = "settings-theme",
+                    firstCode = installedLightTheme,
+                    firstTag = "settings-theme-light",
+                    secondCode = installedDarkTheme,
+                    secondTag = "settings-theme-dark",
+                    onChoose = { code ->
+                        setInstalledTheme(context = context, theme = code)
+                    },
+                    onBack = { backStack.pop() },
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -485,21 +510,4 @@ private fun CountLine(
         style = MaterialTheme.typography.headlineSmall,
         color = MaterialTheme.colorScheme.onSurface,
     )
-}
-
-private fun settingsTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }

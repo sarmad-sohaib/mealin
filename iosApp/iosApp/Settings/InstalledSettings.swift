@@ -8,8 +8,7 @@ import SharedLogic
 
 private let settingsGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 
-private enum SettingsPage: Equatable {
-    case hub
+private enum SettingsPage: Hashable {
     case personal
     case language
     case height
@@ -27,11 +26,12 @@ struct InstalledSettings: View {
     let onBack: () -> Void
     @State private var settingsState: SettingsState
     @State private var weightState: WeightState
-    @State private var page = SettingsPage.hub
+    @Binding var path: NavigationPath
 
     init(
         databases: InstalledDatabases,
         theme: String,
+        path: Binding<NavigationPath>,
         onTheme: @escaping (String) -> Void,
         onBack: @escaping () -> Void,
     ) {
@@ -46,6 +46,7 @@ struct InstalledSettings: View {
         self.theme = theme
         self.onTheme = onTheme
         self.onBack = onBack
+        _path = path
         let settings = SettingsStore(
             repository: SqlDelightSettingsRepository(database: databases.user),
         )
@@ -59,83 +60,82 @@ struct InstalledSettings: View {
     }
 
     var body: some View {
-        Group {
-            switch page {
-            case .hub:
-                hub
-            case .personal:
-                personal
-            case .language:
-                choice(
-                    title: "settings_language_title",
-                    value: settingsState.languageCode ?? "",
-                    valueIdentifier: "settings-language",
-                    first: "en",
-                    firstIdentifier: "settings-language-en",
-                    second: "es",
-                    secondIdentifier: "settings-language-es",
-                    choose: { code in
-                        await send(SettingsIntentSetLanguage(languageCode: code))
-                    },
-                )
-            case .height:
-                choice(
-                    title: "settings_height_title",
-                    value: settingsState.heightUnit ?? "",
-                    valueIdentifier: "settings-height-unit",
-                    first: "cm",
-                    firstIdentifier: "settings-height-cm",
-                    second: "ft",
-                    secondIdentifier: "settings-height-ft",
-                    choose: { code in
-                        await send(SettingsIntentSetHeightUnit(unit: code))
-                    },
-                )
-            case .weightUnit:
-                choice(
-                    title: "settings_weight_unit_title",
-                    value: settingsState.weightUnit ?? "",
-                    valueIdentifier: "settings-weight-unit",
-                    first: "lb",
-                    firstIdentifier: "settings-weight-lb",
-                    second: "kg",
-                    secondIdentifier: "settings-weight-kg",
-                    choose: { code in
-                        await send(SettingsIntentSetWeightUnit(unit: code))
-                    },
-                )
-            case .water:
-                choice(
-                    title: "settings_water_title",
-                    value: settingsState.waterUnit ?? "",
-                    valueIdentifier: "settings-water-unit",
-                    first: "ml",
-                    firstIdentifier: "settings-water-ml",
-                    second: "oz",
-                    secondIdentifier: "settings-water-oz",
-                    count: waterGoalMillilitres,
-                    countIdentifier: "settings-water-goal",
-                    choose: { code in
-                        await send(SettingsIntentSetWaterUnit(unit: code))
-                    },
-                )
-            case .weight:
-                weightPage
-            case .theme:
-                choice(
-                    title: "settings_dark_mode",
-                    value: theme,
-                    valueIdentifier: "settings-theme",
-                    first: installedLightTheme,
-                    firstIdentifier: "settings-theme-light",
-                    second: installedDarkTheme,
-                    secondIdentifier: "settings-theme-dark",
-                    choose: { code in
-                        onTheme(code)
-                    },
-                )
-            }
-        }
+        hub
+            .navigationDestination(for: SettingsPage.self) { page in
+                    switch page {
+                    case .personal:
+                        personal
+                    case .language:
+                        choice(
+                            title: "settings_language_title",
+                            value: settingsState.languageCode ?? "",
+                            valueIdentifier: "settings-language",
+                            first: "en",
+                            firstIdentifier: "settings-language-en",
+                            second: "es",
+                            secondIdentifier: "settings-language-es",
+                            choose: { code in
+                                await send(SettingsIntentSetLanguage(languageCode: code))
+                            },
+                        )
+                    case .height:
+                        choice(
+                            title: "settings_height_title",
+                            value: settingsState.heightUnit ?? "",
+                            valueIdentifier: "settings-height-unit",
+                            first: "cm",
+                            firstIdentifier: "settings-height-cm",
+                            second: "ft",
+                            secondIdentifier: "settings-height-ft",
+                            choose: { code in
+                                await send(SettingsIntentSetHeightUnit(unit: code))
+                            },
+                        )
+                    case .weightUnit:
+                        choice(
+                            title: "settings_weight_unit_title",
+                            value: settingsState.weightUnit ?? "",
+                            valueIdentifier: "settings-weight-unit",
+                            first: "lb",
+                            firstIdentifier: "settings-weight-lb",
+                            second: "kg",
+                            secondIdentifier: "settings-weight-kg",
+                            choose: { code in
+                                await send(SettingsIntentSetWeightUnit(unit: code))
+                            },
+                        )
+                    case .water:
+                        choice(
+                            title: "settings_water_title",
+                            value: settingsState.waterUnit ?? "",
+                            valueIdentifier: "settings-water-unit",
+                            first: "ml",
+                            firstIdentifier: "settings-water-ml",
+                            second: "oz",
+                            secondIdentifier: "settings-water-oz",
+                            count: waterGoalMillilitres,
+                            countIdentifier: "settings-water-goal",
+                            choose: { code in
+                                await send(SettingsIntentSetWaterUnit(unit: code))
+                            },
+                        )
+                    case .weight:
+                        weightPage
+                    case .theme:
+                        choice(
+                            title: "settings_dark_mode",
+                            value: theme,
+                            valueIdentifier: "settings-theme",
+                            first: installedLightTheme,
+                            firstIdentifier: "settings-theme-light",
+                            second: installedDarkTheme,
+                            secondIdentifier: "settings-theme-dark",
+                            choose: { code in
+                                onTheme(code)
+                            },
+                        )
+                    }
+                }
         .task {
             for await next in settingsStore.state {
                 settingsState = next
@@ -153,47 +153,47 @@ struct InstalledSettings: View {
                 destination(
                     title: "settings_personal",
                     identifier: "settings-open-personal",
-                    action: { page = .personal },
+                    action: { path.append(SettingsPage.personal) },
                 )
                 destination(
                     title: "settings_language_title",
                     value: settingsState.languageCode ?? "",
                     valueIdentifier: "settings-language",
                     identifier: "settings-open-language",
-                    action: { page = .language },
+                    action: { path.append(SettingsPage.language) },
                 )
                 destination(
                     title: "settings_height_title",
                     value: settingsState.heightUnit ?? "",
                     valueIdentifier: "settings-height-unit",
                     identifier: "settings-open-height",
-                    action: { page = .height },
+                    action: { path.append(SettingsPage.height) },
                 )
                 destination(
                     title: "settings_weight_unit_title",
                     value: settingsState.weightUnit ?? "",
                     valueIdentifier: "settings-weight-unit",
                     identifier: "settings-open-weight-unit",
-                    action: { page = .weightUnit },
+                    action: { path.append(SettingsPage.weightUnit) },
                 )
                 destination(
                     title: "settings_water_title",
                     value: settingsState.waterUnit ?? "",
                     valueIdentifier: "settings-water-unit",
                     identifier: "settings-open-water",
-                    action: { page = .water },
+                    action: { path.append(SettingsPage.water) },
                 )
                 destination(
                     title: "settings_weight_settings",
                     identifier: "settings-open-weight",
-                    action: { page = .weight },
+                    action: { path.append(SettingsPage.weight) },
                 )
                 destination(
                     title: "settings_dark_mode",
                     value: theme,
                     valueIdentifier: "settings-theme",
                     identifier: "settings-open-theme",
-                    action: { page = .theme },
+                    action: { path.append(SettingsPage.theme) },
                 )
             }
             .padding(24)
@@ -267,9 +267,15 @@ struct InstalledSettings: View {
         }
     }
 
+    private func pop() {
+        if !path.isEmpty {
+            path.removeLast()
+        }
+    }
+
     private func pageBack() -> some View {
         backButton(title: "settings_back", identifier: "settings-back") {
-            page = .hub
+            pop()
         }
     }
 

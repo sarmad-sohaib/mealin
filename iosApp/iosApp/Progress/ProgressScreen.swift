@@ -8,8 +8,7 @@ import SharedLogic
 
 private let progressGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 
-private enum ProgressPage {
-    case weight
+private enum ProgressPage: Hashable {
     case settings
     case goal
     case personal
@@ -23,7 +22,7 @@ struct ProgressScreen: View {
     @State private var settingsState: SettingsState
     @State private var goalStore: OnboardingStore
     @State private var goalState: OnboardingState
-    @State private var page = ProgressPage.weight
+    @State private var path = NavigationPath()
     @State private var typed = ""
     @State private var goalTail: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -47,21 +46,26 @@ struct ProgressScreen: View {
     }
 
     var body: some View {
-        Group {
-            switch page {
-            case .weight:
-                weightPage
-            case .settings:
-                settingsPage
-            case .goal:
-                goalPage
-            case .personal:
-                personalPage
-            }
+        NavigationStack(path: $path) {
+            weightPage
+                .navigationDestination(for: ProgressPage.self) { page in
+                    switch page {
+                    case .settings:
+                        settingsPage
+                    case .goal:
+                        goalPage
+                    case .personal:
+                        personalPage
+                    }
+                }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
-        .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: page)
+        .transaction { transaction in
+            if reduceMotion {
+                transaction.animation = .easeOut(duration: 0.01)
+            }
+        }
         .onChange(of: goalState.goalReturned) { _, returned in
             guard returned else { return }
             let goal = goalState.goal
@@ -76,7 +80,7 @@ struct ProgressScreen: View {
                     ),
                 )
                 weightState = weightStore.state.value
-                page = .weight
+                path = NavigationPath()
             }
         }
     }
@@ -120,7 +124,7 @@ struct ProgressScreen: View {
                     }
                 }
                 borderButton(title: "progress_settings", identifier: "progressSettings") {
-                    page = .settings
+                    path.append(ProgressPage.settings)
                 }
             }
             .padding(24)
@@ -154,13 +158,13 @@ struct ProgressScreen: View {
                     )
                     goalStore = next
                     goalState = next.state.value
-                    page = .goal
+                    path.append(ProgressPage.goal)
                 }
                 borderButton(title: "progress_personal", identifier: "progressPersonal") {
-                    page = .personal
+                    path.append(ProgressPage.personal)
                 }
                 borderButton(title: "progress_back", identifier: "progressBack") {
-                    page = .weight
+                    pop()
                 }
             }
             .padding(24)
@@ -170,7 +174,7 @@ struct ProgressScreen: View {
     private var goalPage: some View {
         VStack(alignment: .leading, spacing: 8) {
             borderButton(title: "progress_back", identifier: "progressBack") {
-                page = .settings
+                pop()
             }
             GoalScreen(state: goalState) { intent in
                 let previous = goalTail
@@ -205,10 +209,16 @@ struct ProgressScreen: View {
                     identifier: "progressHeight",
                 )
                 borderButton(title: "progress_back", identifier: "progressBack") {
-                    page = .settings
+                    pop()
                 }
             }
             .padding(24)
+        }
+    }
+
+    private func pop() {
+        if !path.isEmpty {
+            path.removeLast()
         }
     }
 

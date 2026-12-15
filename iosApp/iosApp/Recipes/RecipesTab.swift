@@ -9,10 +9,9 @@ import SharedLogic
 private let recipePreviewCount = 8
 private let recipeGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 
-private enum RecipePage {
-    case list
+private enum RecipePage: Hashable {
     case all
-    case detail
+    case detail(String)
 }
 
 struct RecipesTab: View {
@@ -20,8 +19,7 @@ struct RecipesTab: View {
     private let bookmarkStore: BookmarkStore
     @State private var recipeState: RecipeState
     @State private var bookmarkState: BookmarkState
-    @State private var page = RecipePage.list
-    @State private var selectedId: String?
+    @State private var path = NavigationPath()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(databases: InstalledDatabases) {
@@ -43,19 +41,24 @@ struct RecipesTab: View {
     }
 
     var body: some View {
-        Group {
-            switch page {
-            case .list:
-                listPage
-            case .all:
-                allPage
-            case .detail:
-                detailPage
-            }
+        NavigationStack(path: $path) {
+            listPage
+                .navigationDestination(for: RecipePage.self) { page in
+                    switch page {
+                    case .all:
+                        allPage
+                    case .detail(let id):
+                        detailPage(id: id)
+                    }
+                }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
-        .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: page)
+        .transaction { transaction in
+            if reduceMotion {
+                transaction.animation = .easeOut(duration: 0.01)
+            }
+        }
         .task {
             try? await recipeStore.apply(intent: RecipeIntentLoadList())
             recipeState = recipeStore.state.value
@@ -81,7 +84,7 @@ struct RecipesTab: View {
                     recipeRow(recipe, titleIdentifier: "recipe-row-\(recipe.id)")
                 }
                 Button {
-                    page = .all
+                    path.append(RecipePage.all)
                 } label: {
                     Text("recipes_see_all").frame(maxWidth: .infinity)
                 }
@@ -96,7 +99,7 @@ struct RecipesTab: View {
     private var allPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                backButton { page = .list }
+                backButton { pop() }
                 Text("recipes_see_all")
                     .font(.title.weight(.semibold))
                 ForEach(allRecipes, id: \.id) { recipe in
@@ -110,15 +113,15 @@ struct RecipesTab: View {
         }
     }
 
-    private var detailPage: some View {
-        let card = recipeState.card?.id == selectedId ? recipeState.card : nil
-        let saved = bookmarkState.opened?.id == selectedId ? bookmarkState.opened : nil
-        let listed = allRecipes.first { recipe in recipe.id == selectedId }
+    private func detailPage(id: String) -> some View {
+        let card = recipeState.card?.id == id ? recipeState.card : nil
+        let saved = bookmarkState.opened?.id == id ? bookmarkState.opened : nil
+        let listed = allRecipes.first { recipe in recipe.id == id }
         let title = saved?.title ?? card?.title ?? listed?.title ?? ""
         let stub = saved != nil && saved?.calories == nil
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                backButton { page = .list }
+                backButton { pop() }
                 Text(verbatim: title)
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("recipe-detail-title")
@@ -151,7 +154,7 @@ struct RecipesTab: View {
                         .accessibilityIdentifier("recipe-url")
                 }
                 Button {
-                    bookmark(listedTitle: listed?.title, cardTitle: card?.title)
+                    bookmark(id: id, listedTitle: listed?.title, cardTitle: card?.title)
                 } label: {
                     Text("recipes_bookmark").frame(maxWidth: .infinity)
                 }
@@ -242,18 +245,20 @@ struct RecipesTab: View {
     }
 
     private func open(_ id: String) {
-        selectedId = id
-        page = .detail
+        path.append(RecipePage.detail(id))
         Task {
             try? await recipeStore.apply(intent: RecipeIntentLoadCard(id: id))
             recipeState = recipeStore.state.value
         }
     }
 
-    private func bookmark(listedTitle: String?, cardTitle: String?) {
-        guard let id = selectedId else {
-            return
+    private func pop() {
+        if !path.isEmpty {
+            path.removeLast()
         }
+    }
+
+    private func bookmark(id: String, listedTitle: String?, cardTitle: String?) {
         let title = listedTitle ?? cardTitle
         Task {
             try? await bookmarkStore.apply(intent: BookmarkIntentBookmark(id: id, title: title))

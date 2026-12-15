@@ -64,8 +64,8 @@ private let addMeals = [
     AddMeal(type: "snack", title: "home_caption_snacks", identifier: "addMealSnacks"),
 ]
 
-private enum AddPage {
-    case search
+private enum AddPage: Hashable {
+    case detail(Int64)
     case createFood
     case createMeal
     case barcode
@@ -80,8 +80,7 @@ struct AddFoodScreen: View {
     @State private var shelf = AddShelf.all
     @State private var mealType = "breakfast"
     @State private var query = ""
-    @State private var opened = false
-    @State private var page = AddPage.search
+    @State private var path = NavigationPath()
     @State private var myFoods: [String] = []
     @State private var myMeals: [String] = []
     @State private var scanned: [String] = []
@@ -97,68 +96,72 @@ struct AddFoodScreen: View {
     }
 
     var body: some View {
-        Group {
-            switch page {
-            case .createFood:
-                CreateFoodScreen(
-                    databases: databases,
-                    onBack: { page = .search },
-                    onSaved: {
-                        page = .search
-                        shelf = .myFoods
-                        loadShelves()
-                    },
-                )
-            case .createMeal:
-                CreateMealScreen(
-                    databases: databases,
-                    mealType: mealType,
-                    mealTitle: mealTitle,
-                    onBack: { page = .search },
-                    onSaved: {
-                        page = .search
-                        shelf = .myMeals
-                        loadShelves()
-                    },
-                )
-            case .barcode:
-                BarcodeScreen(
-                    databases: databases,
-                    mealType: mealType,
-                    onBack: {
-                        page = .search
-                        loadShelves()
-                    },
-                    onLogged: onLogged,
-                )
-            case .camera:
-                AddCameraScreen(
-                    databases: databases,
-                    mealType: mealType,
-                    onBack: { page = .search },
-                    onLogged: onLogged,
-                )
-            case .search:
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("home_place_add")
-                            .font(.title.weight(.semibold))
-                            .accessibilityIdentifier("homePlacePageAdd")
-                        if opened, let shown = state.shown {
-                            detail(shown)
-                        } else {
-                            search
-                        }
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("home_place_add")
+                        .font(.title.weight(.semibold))
+                        .accessibilityIdentifier("homePlacePageAdd")
+                    search
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationDestination(for: AddPage.self) { page in
+                switch page {
+                case .detail:
+                    if let shown = state.shown {
+                        detail(shown)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                case .createFood:
+                    CreateFoodScreen(
+                        databases: databases,
+                        onBack: { pop() },
+                        onSaved: {
+                            pop()
+                            shelf = .myFoods
+                            loadShelves()
+                        },
+                    )
+                case .createMeal:
+                    CreateMealScreen(
+                        databases: databases,
+                        mealType: mealType,
+                        mealTitle: mealTitle,
+                        onBack: { pop() },
+                        onSaved: {
+                            pop()
+                            shelf = .myMeals
+                            loadShelves()
+                        },
+                    )
+                case .barcode:
+                    BarcodeScreen(
+                        databases: databases,
+                        mealType: mealType,
+                        onBack: {
+                            pop()
+                            loadShelves()
+                        },
+                        onLogged: onLogged,
+                    )
+                case .camera:
+                    AddCameraScreen(
+                        databases: databases,
+                        mealType: mealType,
+                        onBack: { pop() },
+                        onLogged: onLogged,
+                    )
                 }
             }
         }
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
-        .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: opened)
-        .animation(reduceMotion ? .easeOut(duration: 0.01) : .smooth(duration: 0.35), value: page)
+        .transaction { transaction in
+            if reduceMotion {
+                transaction.animation = .easeOut(duration: 0.01)
+            }
+        }
         .task {
             state = store.state.value
             loadShelves()
@@ -196,13 +199,13 @@ struct AddFoodScreen: View {
                 .accessibilityIdentifier("addSearch")
             }
             entryButton(title: "barcode_open", identifier: "barcodeOpen") {
-                page = .barcode
+                path.append(AddPage.barcode)
             }
             entryButton(title: "camera_open", identifier: "cameraOpen") {
-                page = .camera
+                path.append(AddPage.camera)
             }
             entryButton(title: "describe_open", identifier: "describeOpen") {
-                page = .camera
+                path.append(AddPage.camera)
             }
             chipGrid {
                 ForEach(AddShelf.allCases, id: \.self) { item in
@@ -242,12 +245,12 @@ struct AddFoodScreen: View {
             }
         case .myFoods:
             entryButton(title: "create_food", identifier: "createFoodOpen") {
-                page = .createFood
+                path.append(AddPage.createFood)
             }
             shelfNames(myFoods, identifier: "myFoodName")
         case .myMeals:
             entryButton(title: "create_meal", identifier: "createMealOpen") {
-                page = .createMeal
+                path.append(AddPage.createMeal)
             }
             shelfNames(myMeals, identifier: "myMealName")
         case .scanned:
@@ -300,7 +303,7 @@ struct AddFoodScreen: View {
     private func detail(_ shown: ShownFood) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Button {
-                opened = false
+                pop()
             } label: {
                 Text("home_back")
             }
@@ -375,6 +378,12 @@ struct AddFoodScreen: View {
         .accessibilityIdentifier(identifier)
     }
 
+    private func pop() {
+        if !path.isEmpty {
+            path.removeLast()
+        }
+    }
+
     private func searchFoods() async {
         try? await store.apply(
             intent: FoodLogIntentSearch(query: query, offset: 0, limit: 10),
@@ -386,7 +395,7 @@ struct AddFoodScreen: View {
         try? await store.apply(intent: FoodLogIntentShowFood(foodId: foodId))
         state = store.state.value
         if state.shown?.id == foodId {
-            opened = true
+            path.append(AddPage.detail(foodId))
         }
     }
 
