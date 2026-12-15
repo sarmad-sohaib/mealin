@@ -6,15 +6,14 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-None.
+- [049 Settings](049-settings.md) — Depends: 048
 
 ## In progress
 
-- [048 Recipes](048-recipes.md) — Depends: 047
+None.
 
 ## Blocked
 
-- [049 Settings](049-settings.md) — Depends: 048
 - [050 The first day](050-the-first-day.md) — Depends: 049
 
 ## Done
@@ -75,4 +74,5 @@ None.
 - [045 Create food and create meal](045-create-food-and-meal.md) — Depends: 044
 - [046 Barcode](046-barcode.md) — Depends: 045
 - [047 Camera and describe](047-camera-and-describe.md) — Depends: 046
+- [048 Recipes](048-recipes.md) — Depends: 047
 

@@ -1,6 +1,6 @@
 # 048 Recipes
 
-Status: In progress
+Status: Done
 
 Depends: 047
 
