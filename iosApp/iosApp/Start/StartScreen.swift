@@ -336,6 +336,7 @@ struct StartScreen: View {
             onWaterClosed: {
                 Task { await reloadToday() }
             },
+            databases: databases,
         )
     }
 

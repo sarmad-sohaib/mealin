@@ -5,6 +5,7 @@ import SharedLogic
 // Copy: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The numbers on screen are already on HomeDayState and TodayWeight.
 // This file does not subtract calories and does not convert pounds.
+// Settings: docs/decisions/2026-12-15-today-opens-the-settings-destinations.md
 
 private let todayGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 private let todayBright = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
@@ -28,7 +29,9 @@ struct TodayBoard: View {
     let onMealClosed: () -> Void
     let waterStore: WaterStore
     let onWaterClosed: () -> Void
+    let databases: InstalledDatabases
     @State private var place = TodayPlace.day
+    @State private var theme = readSettingsTheme()
 
     var body: some View {
         Group {
@@ -47,11 +50,14 @@ struct TodayBoard: View {
             case .meal(let type):
                 mealDetail(type: type)
             case .settings:
-                storedPlace(
-                    title: "home_settings",
-                    titleIdentifier: "todayPageSettings",
-                    value: nil,
-                    valueIdentifier: nil,
+                InstalledSettings(
+                    databases: databases,
+                    theme: theme,
+                    onTheme: { next in
+                        writeSettingsTheme(next)
+                        theme = next
+                    },
+                    onBack: { place = .day },
                 )
             case .weighIn:
                 storedPlace(
@@ -63,10 +69,20 @@ struct TodayBoard: View {
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: place)
+        .preferredColorScheme(theme == installedDarkTheme ? .dark : .light)
+        .background(theme == installedDarkTheme ? Color(red: 0x10 / 255.0, green: 0x21 / 255.0, blue: 0x1E / 255.0) : Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
         .task(id: mealShowToken) {
             guard case .meal(let type) = place else { return }
             await onMealIntent(MealDetailIntentShow(mealType: type, date: state.date))
         }
+    }
+
+    private func placedTheme(_ code: String) -> String {
+        String(
+            format: String(localized: "settings_value"),
+            locale: Locale(identifier: "en_US_POSIX"),
+            code,
+        )
     }
 
     private var mealShowToken: String {
@@ -167,6 +183,10 @@ struct TodayBoard: View {
                         place = .settings
                     }
                 }
+                Text(verbatim: placedTheme(theme))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("todayTheme")
                 dayStrip
                 calorieCard
                 mealButton(

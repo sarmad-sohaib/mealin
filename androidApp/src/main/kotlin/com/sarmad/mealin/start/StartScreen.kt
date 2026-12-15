@@ -58,6 +58,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
+import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.MealDetailIntent
 import com.sarmad.mealin.foodlog.MealDetailState
 import com.sarmad.mealin.home.HomeDayIntent
@@ -95,6 +96,7 @@ fun StartScreen(
     add: @Composable () -> Unit,
     recipes: @Composable () -> Unit,
     progress: @Composable () -> Unit,
+    databases: InstalledDatabases,
     modifier: Modifier = Modifier,
 ) {
     MaterialExpressiveTheme(
@@ -155,6 +157,7 @@ fun StartScreen(
                     add = add,
                     recipes = recipes,
                     progress = progress,
+                    databases = databases,
                 )
             }
         }
@@ -382,6 +385,7 @@ private fun Today(
     add: @Composable () -> Unit,
     recipes: @Composable () -> Unit,
     progress: @Composable () -> Unit,
+    databases: InstalledDatabases,
 ) {
     HomePlaces(
         reduceMotion = reduceMotion,
@@ -403,6 +407,7 @@ private fun Today(
                 onWaterIntent = onWaterIntent,
                 onWaterClosed = onWaterClosed,
                 onOpenAdd = openAdd,
+                databases = databases,
             )
         },
     )

@@ -115,6 +115,15 @@
 "settings_gender" = "%@";
 "settings_activity" = "%@";
 "settings_set_water_unit" = "SetWaterUnit";
+"settings_value" = "%@";
+"settings_personal" = "Personal info";
+"settings_language_title" = "Language";
+"settings_height_title" = "Height unit";
+"settings_weight_unit_title" = "Weight unit";
+"settings_water_title" = "Water settings";
+"settings_weight_settings" = "Weight settings";
+"settings_dark_mode" = "Dark mode";
+"settings_back" = "Back";
 
 /* Bookmarks. docs/decisions/2026-11-27-strings-stay-in-the-apps.md */
 /* docs/decisions/2026-12-06-ios-bookmark-shows-the-stub-then-the-detail.md */

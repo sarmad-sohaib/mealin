@@ -6,11 +6,11 @@ Pick work from `docs/tasks/README.md`.
 
 ## Ready
 
-- [049 Settings](049-settings.md) — Depends: 048
+None.
 
 ## In progress
 
-None.
+- [049 Settings](049-settings.md) — Depends: 048
 
 ## Blocked
 
