@@ -8,13 +8,6 @@ package com.sarmad.mealin.recipes
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
@@ -35,19 +27,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import kotlinx.serialization.Serializable
 import com.sarmad.mealin.bookmark.Bookmark
 import com.sarmad.mealin.bookmark.BookmarkIntent
 import com.sarmad.mealin.bookmark.BookmarkState
@@ -66,10 +62,18 @@ private const val recipePreviewCount = 8
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
 
-private enum class RecipePage {
-    List,
-    All,
-    Detail,
+@Serializable
+private sealed interface RecipeKey : NavKey {
+    @Serializable
+    data object List : RecipeKey
+
+    @Serializable
+    data object All : RecipeKey
+
+    @Serializable
+    data class Detail(
+        val id: String,
+    ) : RecipeKey
 }
 
 @Composable
@@ -145,44 +149,50 @@ fun RecipeScreen(
     onBookmark: (BookmarkIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var page by remember { mutableStateOf(RecipePage.List) }
-    var selectedId by remember { mutableStateOf<String?>(null) }
-    val motion = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = page,
+    val backStack = rememberNavBackStack(RecipeKey.List)
+    val transition = navMotion(
+        reduceMotion = reduceMotion,
+        motion = MaterialTheme.motionScheme,
+    )
+    NavDisplay(
+        backStack = backStack,
         modifier = modifier.fillMaxSize(),
-        transitionSpec = { pageTransition(reduceMotion = reduceMotion, motion = motion) },
-        label = "recipe-page",
-    ) { current ->
-        when (current) {
-            RecipePage.List -> ListPage(
-                state = state,
-                bookmarks = bookmarks,
-                onSeeAll = { page = RecipePage.All },
-                onOpen = { id ->
-                    selectedId = id
-                    page = RecipePage.Detail
-                    onIntent(RecipeIntent.LoadCard(id = id))
-                },
-            )
-            RecipePage.All -> AllPage(
-                state = state,
-                onBack = { page = RecipePage.List },
-                onOpen = { id ->
-                    selectedId = id
-                    page = RecipePage.Detail
-                    onIntent(RecipeIntent.LoadCard(id = id))
-                },
-            )
-            RecipePage.Detail -> DetailPage(
-                state = state,
-                bookmarks = bookmarks,
-                selectedId = selectedId,
-                onBack = { page = RecipePage.List },
-                onBookmark = onBookmark,
-            )
-        }
-    }
+        onBack = { backStack.pop() },
+        transitionSpec = transition,
+        popTransitionSpec = transition,
+        entryProvider = entryProvider {
+            entry<RecipeKey.List> {
+                ListPage(
+                    state = state,
+                    bookmarks = bookmarks,
+                    onSeeAll = { backStack.add(RecipeKey.All) },
+                    onOpen = { id ->
+                        backStack.add(RecipeKey.Detail(id = id))
+                        onIntent(RecipeIntent.LoadCard(id = id))
+                    },
+                )
+            }
+            entry<RecipeKey.All> {
+                AllPage(
+                    state = state,
+                    onBack = { backStack.pop() },
+                    onOpen = { id ->
+                        backStack.add(RecipeKey.Detail(id = id))
+                        onIntent(RecipeIntent.LoadCard(id = id))
+                    },
+                )
+            }
+            entry<RecipeKey.Detail> { key ->
+                DetailPage(
+                    state = state,
+                    bookmarks = bookmarks,
+                    selectedId = key.id,
+                    onBack = { backStack.pop() },
+                    onBookmark = onBookmark,
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -447,23 +457,6 @@ private fun RecipeOpenButton(
     ) {
         Text(text = stringResource(R.string.recipes_open))
     }
-}
-
-private fun pageTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }
 
 private fun Context.recipesLocal(): Boolean {

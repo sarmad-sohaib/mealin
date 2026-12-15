@@ -5,13 +5,6 @@ package com.sarmad.mealin.progress
 // Progress: docs/decisions/2026-12-10-progress-returns-from-the-goal-steps.md
 // The numbers on screen are already on the stores. This file does not convert them.
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -44,9 +36,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import com.sarmad.mealin.navigation.popToRoot
+import kotlinx.serialization.Serializable
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.onboarding.GoalScreen
 import com.sarmad.mealin.onboarding.OnboardingIntent
@@ -68,7 +67,8 @@ import kotlinx.coroutines.launch
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
 
-private enum class ProgressPage {
+@Serializable
+private enum class ProgressPage : NavKey {
     Weight,
     Settings,
     Goal,
@@ -105,7 +105,7 @@ fun ProgressScreen(
     val weightState by weightStore.state.collectAsState()
     val settingsState by settingsStore.state.collectAsState()
     val goalState by goalStore.state.collectAsState()
-    var page by remember { mutableStateOf(ProgressPage.Weight) }
+    val backStack = rememberNavBackStack(ProgressPage.Weight)
     val scope = rememberCoroutineScope()
     val onWeightIntent: (WeightIntent) -> Unit = { intent ->
         scope.launch {
@@ -128,7 +128,7 @@ fun ProgressScreen(
                 calorieBudget = goalState.calorieBudget,
             ),
         )
-        page = ProgressPage.Weight
+        backStack.popToRoot()
     }
     MaterialExpressiveTheme(
         colorScheme = lightColorScheme(
@@ -144,54 +144,65 @@ fun ProgressScreen(
             onSurfaceVariant = Color(0xFF3E534C),
         ),
     ) {
-        val motion = MaterialTheme.motionScheme
-        AnimatedContent(
-            targetState = page,
+        val transition = navMotion(
+            reduceMotion = reduceMotion,
+            motion = MaterialTheme.motionScheme,
+        )
+        NavDisplay(
+            backStack = backStack,
             modifier = modifier.fillMaxSize(),
-            transitionSpec = { pageTransition(reduceMotion = reduceMotion, motion = motion) },
-            label = "progress-page",
-        ) { current ->
-            when (current) {
-                ProgressPage.Weight -> WeightPage(
-                    state = weightState,
-                    onIntent = onWeightIntent,
-                    onSettings = { page = ProgressPage.Settings },
-                )
-                ProgressPage.Settings -> SettingsPage(
-                    state = weightState,
-                    onGoal = {
-                        goalSession += 1
-                        page = ProgressPage.Goal
-                    },
-                    onPersonal = { page = ProgressPage.Personal },
-                    onBack = { page = ProgressPage.Weight },
-                )
-                ProgressPage.Goal -> Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background),
-                ) {
-                    OutlinedButton(
-                        onClick = { page = ProgressPage.Settings },
-                        modifier = Modifier
-                            .padding(horizontal = 24.dp, vertical = 8.dp)
-                            .testTag("progress-back"),
-                    ) {
-                        Text(text = stringResource(R.string.progress_back))
-                    }
-                    GoalScreen(
-                        state = goalState,
-                        onIntent = onGoalIntent,
-                        reduceMotion = reduceMotion,
-                        modifier = Modifier.weight(1f),
+            onBack = { backStack.pop() },
+            transitionSpec = transition,
+            popTransitionSpec = transition,
+            entryProvider = entryProvider {
+                entry(ProgressPage.Weight) {
+                    WeightPage(
+                        state = weightState,
+                        onIntent = onWeightIntent,
+                        onSettings = { backStack.add(ProgressPage.Settings) },
                     )
                 }
-                ProgressPage.Personal -> PersonalPage(
-                    state = settingsState,
-                    onBack = { page = ProgressPage.Settings },
-                )
-            }
-        }
+                entry(ProgressPage.Settings) {
+                    SettingsPage(
+                        state = weightState,
+                        onGoal = {
+                            goalSession += 1
+                            backStack.add(ProgressPage.Goal)
+                        },
+                        onPersonal = { backStack.add(ProgressPage.Personal) },
+                        onBack = { backStack.pop() },
+                    )
+                }
+                entry(ProgressPage.Goal) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background),
+                    ) {
+                        OutlinedButton(
+                            onClick = { backStack.pop() },
+                            modifier = Modifier
+                                .padding(horizontal = 24.dp, vertical = 8.dp)
+                                .testTag("progress-back"),
+                        ) {
+                            Text(text = stringResource(R.string.progress_back))
+                        }
+                        GoalScreen(
+                            state = goalState,
+                            onIntent = onGoalIntent,
+                            reduceMotion = reduceMotion,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                entry(ProgressPage.Personal) {
+                    PersonalPage(
+                        state = settingsState,
+                        onBack = { backStack.pop() },
+                    )
+                }
+            },
+        )
     }
 }
 
@@ -400,21 +411,4 @@ private fun StoredLine(
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
-}
-
-private fun pageTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }

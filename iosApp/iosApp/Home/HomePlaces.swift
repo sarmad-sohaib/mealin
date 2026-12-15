@@ -2,7 +2,9 @@ import SwiftUI
 
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
-// One place is visible. The tab bar is the system bar.
+// One place is visible. The five places stay on the system TabView.
+// Each place keeps its own NavigationStack.
+// Back stack: docs/decisions/2026-12-15-official-navigation-owns-the-back-stack.md
 // Today, Activities, Add, and Progress are passed in. This file does not read a calorie budget.
 
 private let placeGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)

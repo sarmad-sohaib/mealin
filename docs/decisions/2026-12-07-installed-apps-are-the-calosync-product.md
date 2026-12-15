@@ -28,4 +28,4 @@ The task list built each rule and each screen on its own. The phone still opens 
 
 ## Supersedes
 
-`docs/decisions/2026-12-02-nav-host-shows-one-named-route.md`. One screen is still visible at a time, and there is still no navigation library. The person can leave the start screen. Water is no longer the only screen the installed app can show.
+`docs/decisions/2026-12-02-nav-host-shows-one-named-route.md`. One screen is still visible at a time. The back stack is `docs/decisions/2026-12-15-official-navigation-owns-the-back-stack.md`. The person can leave the start screen. Water is no longer the only screen the installed app can show.

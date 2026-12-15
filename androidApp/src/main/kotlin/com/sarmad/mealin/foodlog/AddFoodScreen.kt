@@ -8,13 +8,6 @@ package com.sarmad.mealin.foodlog
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
 // The calorie line is logged.calories. This file does not calculate it.
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,9 +41,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import kotlinx.serialization.Serializable
 import com.sarmad.mealin.barcode.BarcodeScreen
 import com.sarmad.mealin.camera.AddCameraScreen
 import com.sarmad.mealin.customfood.CreateFoodScreen
@@ -113,21 +111,27 @@ private enum class AddMeal(
     ),
 }
 
-private enum class AddPage {
-    Search,
-    CreateFood,
-    CreateMeal,
-    Barcode,
-    Camera,
-}
+@Serializable
+private sealed interface AddKey : NavKey {
+    @Serializable
+    data object Search : AddKey
 
-private enum class AddFrame {
-    Search,
-    Detail,
-    CreateFood,
-    CreateMeal,
-    Barcode,
-    Camera,
+    @Serializable
+    data class Detail(
+        val foodId: Long,
+    ) : AddKey
+
+    @Serializable
+    data object CreateFood : AddKey
+
+    @Serializable
+    data object CreateMeal : AddKey
+
+    @Serializable
+    data object Barcode : AddKey
+
+    @Serializable
+    data object Camera : AddKey
 }
 
 @Composable
@@ -144,8 +148,7 @@ fun AddFoodScreen(
     var shelf by remember { mutableStateOf(AddShelf.All) }
     var meal by remember { mutableStateOf(AddMeal.Breakfast) }
     var query by remember { mutableStateOf("") }
-    var opened by remember { mutableStateOf(false) }
-    var page by remember { mutableStateOf(AddPage.Search) }
+    val backStack = rememberNavBackStack(AddKey.Search)
     LaunchedEffect(databases) {
         shelves = readFoodShelves(databases)
     }
@@ -154,112 +157,120 @@ fun AddFoodScreen(
             onLogged()
         }
     }
-    val motion = MaterialTheme.motionScheme
-    val frame = when (page) {
-        AddPage.CreateFood -> AddFrame.CreateFood
-        AddPage.CreateMeal -> AddFrame.CreateMeal
-        AddPage.Barcode -> AddFrame.Barcode
-        AddPage.Camera -> AddFrame.Camera
-        AddPage.Search -> if (opened && state.shown != null) AddFrame.Detail else AddFrame.Search
-    }
-    AnimatedContent(
-        targetState = frame,
+    val transition = navMotion(
+        reduceMotion = reduceMotion,
+        motion = MaterialTheme.motionScheme,
+    )
+    NavDisplay(
+        backStack = backStack,
         modifier = modifier.fillMaxSize(),
-        transitionSpec = { addTransition(reduceMotion = reduceMotion, motion = motion) },
-        label = "add-food",
-    ) { current ->
-        when (current) {
-            AddFrame.Detail -> FoodDetail(
-                shown = state.shown,
-                meal = meal,
-                logged = state.logged,
-                onBack = { opened = false },
-                onLog = {
-                    val shown = state.shown ?: return@FoodDetail
-                    scope.launch {
-                        store.apply(
-                            FoodLogIntent.LogMeal(
-                                mealType = meal.type,
-                                foodId = shown.id,
-                                servingId = shown.servingId,
-                                quantity = 1f,
-                            ),
-                        )
-                    }
-                },
-            )
-            AddFrame.CreateFood -> CreateFoodScreen(
-                databases = databases,
-                onBack = { page = AddPage.Search },
-                onSaved = {
-                    page = AddPage.Search
-                    shelf = AddShelf.MyFoods
-                    shelves = readFoodShelves(databases)
-                },
-            )
-            AddFrame.CreateMeal -> CreateMealScreen(
-                databases = databases,
-                mealType = meal.type,
-                mealLabel = meal.label,
-                onBack = { page = AddPage.Search },
-                onSaved = {
-                    page = AddPage.Search
-                    shelf = AddShelf.MyMeals
-                    shelves = readFoodShelves(databases)
-                },
-            )
-            AddFrame.Barcode -> BarcodeScreen(
-                databases = databases,
-                mealType = meal.type,
-                onBack = {
-                    page = AddPage.Search
-                    shelves = readFoodShelves(databases)
-                },
-                onLogged = onLogged,
-            )
-            AddFrame.Camera -> AddCameraScreen(
-                databases = databases,
-                mealType = meal.type,
-                onBack = { page = AddPage.Search },
-                onLogged = onLogged,
-            )
-            AddFrame.Search -> SearchPage(
-                query = query,
-                onQuery = { query = it },
-                shelf = shelf,
-                onShelf = { shelf = it },
-                meal = meal,
-                onMeal = { meal = it },
-                shelves = shelves,
-                results = state.results,
-                onSearch = {
-                    shelf = AddShelf.All
-                    scope.launch {
-                        store.apply(
-                            FoodLogIntent.Search(
-                                query = query,
-                                offset = 0,
-                                limit = 10,
-                            ),
-                        )
-                    }
-                },
-                onOpen = { foodId ->
-                    scope.launch {
-                        store.apply(FoodLogIntent.ShowFood(foodId = foodId))
-                        if (store.state.value.shown?.id == foodId) {
-                            opened = true
+        onBack = { backStack.pop() },
+        transitionSpec = transition,
+        popTransitionSpec = transition,
+        entryProvider = entryProvider {
+            entry<AddKey.Search> {
+                SearchPage(
+                    query = query,
+                    onQuery = { query = it },
+                    shelf = shelf,
+                    onShelf = { shelf = it },
+                    meal = meal,
+                    onMeal = { meal = it },
+                    shelves = shelves,
+                    results = state.results,
+                    onSearch = {
+                        shelf = AddShelf.All
+                        scope.launch {
+                            store.apply(
+                                FoodLogIntent.Search(
+                                    query = query,
+                                    offset = 0,
+                                    limit = 10,
+                                ),
+                            )
                         }
-                    }
-                },
-                onCreateFood = { page = AddPage.CreateFood },
-                onCreateMeal = { page = AddPage.CreateMeal },
-                onScan = { page = AddPage.Barcode },
-                onCamera = { page = AddPage.Camera },
-                onDescribe = { page = AddPage.Camera },
-            )
-        }
-    }
+                    },
+                    onOpen = { foodId ->
+                        scope.launch {
+                            store.apply(FoodLogIntent.ShowFood(foodId = foodId))
+                            if (store.state.value.shown?.id == foodId) {
+                                backStack.add(AddKey.Detail(foodId = foodId))
+                            }
+                        }
+                    },
+                    onCreateFood = { backStack.add(AddKey.CreateFood) },
+                    onCreateMeal = { backStack.add(AddKey.CreateMeal) },
+                    onScan = { backStack.add(AddKey.Barcode) },
+                    onCamera = { backStack.add(AddKey.Camera) },
+                    onDescribe = { backStack.add(AddKey.Camera) },
+                )
+            }
+            entry<AddKey.Detail> {
+                FoodDetail(
+                    shown = state.shown,
+                    meal = meal,
+                    logged = state.logged,
+                    onBack = { backStack.pop() },
+                    onLog = {
+                        val shown = state.shown ?: return@FoodDetail
+                        scope.launch {
+                            store.apply(
+                                FoodLogIntent.LogMeal(
+                                    mealType = meal.type,
+                                    foodId = shown.id,
+                                    servingId = shown.servingId,
+                                    quantity = 1f,
+                                ),
+                            )
+                        }
+                    },
+                )
+            }
+            entry<AddKey.CreateFood> {
+                CreateFoodScreen(
+                    databases = databases,
+                    onBack = { backStack.pop() },
+                    onSaved = {
+                        backStack.pop()
+                        shelf = AddShelf.MyFoods
+                        shelves = readFoodShelves(databases)
+                    },
+                )
+            }
+            entry<AddKey.CreateMeal> {
+                CreateMealScreen(
+                    databases = databases,
+                    mealType = meal.type,
+                    mealLabel = meal.label,
+                    onBack = { backStack.pop() },
+                    onSaved = {
+                        backStack.pop()
+                        shelf = AddShelf.MyMeals
+                        shelves = readFoodShelves(databases)
+                    },
+                )
+            }
+            entry<AddKey.Barcode> {
+                BarcodeScreen(
+                    databases = databases,
+                    mealType = meal.type,
+                    onBack = {
+                        backStack.pop()
+                        shelves = readFoodShelves(databases)
+                    },
+                    onLogged = onLogged,
+                )
+            }
+            entry<AddKey.Camera> {
+                AddCameraScreen(
+                    databases = databases,
+                    mealType = meal.type,
+                    onBack = { backStack.pop() },
+                    onLogged = onLogged,
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -541,21 +552,4 @@ private fun emptyShelves(): FoodShelves {
         scanned = emptyList(),
         described = emptyList(),
     )
-}
-
-private fun addTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }

@@ -5,16 +5,10 @@ package com.sarmad.mealin.home
 // The numbers on screen are already on HomeDayState and TodayWeight.
 // This file does not subtract calories and does not convert pounds.
 // Settings: docs/decisions/2026-12-15-today-opens-the-settings-destinations.md
+// Back stack: docs/decisions/2026-12-15-official-navigation-owns-the-back-stack.md
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,9 +43,15 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import kotlinx.serialization.Serializable
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.MealDetailIntent
 import com.sarmad.mealin.settings.InstalledSettings
@@ -81,6 +80,36 @@ private sealed interface TodayPlace {
     data object WeighIn : TodayPlace
 }
 
+@Serializable
+private sealed interface TodayKey : NavKey {
+    @Serializable
+    data object Day : TodayKey
+
+    @Serializable
+    data object Water : TodayKey
+
+    @Serializable
+    data class Meal(
+        val type: String,
+    ) : TodayKey
+
+    @Serializable
+    data object Settings : TodayKey
+
+    @Serializable
+    data object WeighIn : TodayKey
+}
+
+private fun TodayPlace.toKey(): TodayKey {
+    return when (this) {
+        TodayPlace.Day -> TodayKey.Day
+        TodayPlace.Water -> TodayKey.Water
+        is TodayPlace.Meal -> TodayKey.Meal(type = type)
+        TodayPlace.Settings -> TodayKey.Settings
+        TodayPlace.WeighIn -> TodayKey.WeighIn
+    }
+}
+
 @Composable
 fun TodayBoard(
     state: HomeDayState,
@@ -97,43 +126,55 @@ fun TodayBoard(
     databases: InstalledDatabases,
     modifier: Modifier = Modifier,
 ) {
-    var place by remember { mutableStateOf<TodayPlace>(TodayPlace.Day) }
+    val backStack = rememberNavBackStack(TodayKey.Day)
+    val leave: () -> Unit = {
+        when (val top = backStack.lastOrNull()) {
+            TodayKey.Water -> onWaterClosed()
+            is TodayKey.Meal -> onMealClosed()
+            else -> Unit
+        }
+        backStack.pop()
+    }
     val theme = rememberInstalledTheme()
     MaterialExpressiveTheme(
         colorScheme = settingsColorScheme(dark = theme == installedDarkTheme),
     ) {
-        val motion = MaterialTheme.motionScheme
+        val transition = navMotion(
+            reduceMotion = reduceMotion,
+            motion = MaterialTheme.motionScheme,
+        )
         Box(
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
-            AnimatedContent(
-                targetState = place,
+            NavDisplay(
+                backStack = backStack,
                 modifier = Modifier.fillMaxSize(),
-                transitionSpec = { todayTransition(reduceMotion = reduceMotion, motion = motion) },
-                label = "today-place",
-            ) { current ->
-                when (current) {
-                    TodayPlace.Day -> DayDashboard(
-                        state = state,
-                        weight = weight,
-                        theme = theme,
-                        reduceMotion = reduceMotion,
-                        onIntent = onIntent,
-                        onOpenAdd = onOpenAdd,
-                        onPlace = { place = it },
-                    )
-                    TodayPlace.Water -> WaterScreen(
-                        state = waterState,
-                        onIntent = onWaterIntent,
-                        onBack = {
-                            onWaterClosed()
-                            place = TodayPlace.Day
-                        },
-                        reduceMotion = reduceMotion,
-                    )
-                    is TodayPlace.Meal -> {
+                onBack = leave,
+                transitionSpec = transition,
+                popTransitionSpec = transition,
+                entryProvider = entryProvider {
+                    entry<TodayKey.Day> {
+                        DayDashboard(
+                            state = state,
+                            weight = weight,
+                            theme = theme,
+                            reduceMotion = reduceMotion,
+                            onIntent = onIntent,
+                            onOpenAdd = onOpenAdd,
+                            onPlace = { place -> backStack.add(place.toKey()) },
+                        )
+                    }
+                    entry<TodayKey.Water> {
+                        WaterScreen(
+                            state = waterState,
+                            onIntent = onWaterIntent,
+                            onBack = leave,
+                            reduceMotion = reduceMotion,
+                        )
+                    }
+                    entry<TodayKey.Meal> { current ->
                         LaunchedEffect(current.type, state.date) {
                             onMealIntent(
                                 MealDetailIntent.Show(
@@ -146,26 +187,27 @@ fun TodayBoard(
                             title = stringResource(mealCaption(current.type)),
                             state = mealState,
                             onIntent = onMealIntent,
-                            onBack = {
-                                onMealClosed()
-                                place = TodayPlace.Day
-                            },
+                            onBack = leave,
                         )
                     }
-                    TodayPlace.Settings -> InstalledSettings(
-                        databases = databases,
-                        reduceMotion = reduceMotion,
-                        onBack = { place = TodayPlace.Day },
-                    )
-                    TodayPlace.WeighIn -> StoredPlace(
-                        title = stringResource(R.string.home_weigh_in),
-                        titleTag = "today-page-weigh-in",
-                        value = weight.currentLb.toString(),
-                        valueTag = "today-page-weight",
-                        onBack = { place = TodayPlace.Day },
-                    )
-                }
-            }
+                    entry<TodayKey.Settings> {
+                        InstalledSettings(
+                            databases = databases,
+                            reduceMotion = reduceMotion,
+                            onBack = { backStack.pop() },
+                        )
+                    }
+                    entry<TodayKey.WeighIn> {
+                        StoredPlace(
+                            title = stringResource(R.string.home_weigh_in),
+                            titleTag = "today-page-weigh-in",
+                            value = weight.currentLb.toString(),
+                            valueTag = "today-page-weight",
+                            onBack = { backStack.pop() },
+                        )
+                    }
+                },
+            )
         }
     }
 }
@@ -550,23 +592,6 @@ private fun mealCaption(type: String): Int {
         "snack" -> R.string.home_caption_snacks
         else -> R.string.home_caption_breakfast
     }
-}
-
-private fun todayTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }
 
 private fun dayStrip(selected: Int): List<Int> {

@@ -2,16 +2,11 @@ package com.sarmad.mealin.home
 
 // Product: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
-// One place is visible. There is no navigation library.
+// One place is visible. The bar is the Material short navigation bar.
+// Each place keeps its own Navigation 3 back stack.
 // The Today content is passed in. This file does not read a calorie budget.
+// Back stack: docs/decisions/2026-12-15-official-navigation-owns-the-back-stack.md
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -19,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
@@ -40,15 +34,22 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import kotlinx.serialization.Serializable
 
+@Serializable
 private enum class HomePlace(
     val label: Int,
     val barTag: String,
-    val pageTag: String,
-) {
+    val     pageTag: String,
+) : NavKey {
     Today(
         label = R.string.home_place_today,
         barTag = "home-place-today",
@@ -88,7 +89,22 @@ fun HomePlaces(
     today: @Composable (openAdd: () -> Unit) -> Unit,
 ) {
     var place by remember { mutableStateOf(HomePlace.Today) }
-    val motion = MaterialTheme.motionScheme
+    val todayStack = rememberNavBackStack(HomePlace.Today)
+    val activitiesStack = rememberNavBackStack(HomePlace.Activities)
+    val addStack = rememberNavBackStack(HomePlace.Add)
+    val recipesStack = rememberNavBackStack(HomePlace.Recipes)
+    val progressStack = rememberNavBackStack(HomePlace.Progress)
+    val backStack = when (place) {
+        HomePlace.Today -> todayStack
+        HomePlace.Activities -> activitiesStack
+        HomePlace.Add -> addStack
+        HomePlace.Recipes -> recipesStack
+        HomePlace.Progress -> progressStack
+    }
+    val transition = navMotion(
+        reduceMotion = reduceMotion,
+        motion = MaterialTheme.motionScheme,
+    )
     LaunchedEffect(place) {
         if (place == HomePlace.Today) {
             onToday()
@@ -99,25 +115,30 @@ fun HomePlaces(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        AnimatedContent(
-            targetState = place,
+        NavDisplay(
+            backStack = backStack,
             modifier = Modifier.weight(1f),
-            transitionSpec = {
-                placeTransition(
-                    reduceMotion = reduceMotion,
-                    motion = motion,
-                )
+            onBack = { backStack.pop() },
+            transitionSpec = transition,
+            popTransitionSpec = transition,
+            entryProvider = entryProvider {
+                entry(HomePlace.Today) {
+                    today { place = HomePlace.Add }
+                }
+                entry(HomePlace.Activities) {
+                    activities()
+                }
+                entry(HomePlace.Add) {
+                    add()
+                }
+                entry(HomePlace.Recipes) {
+                    recipes()
+                }
+                entry(HomePlace.Progress) {
+                    progress()
+                }
             },
-            label = "home-place",
-        ) { current ->
-            when (current) {
-                HomePlace.Today -> today { place = HomePlace.Add }
-                HomePlace.Activities -> activities()
-                HomePlace.Add -> add()
-                HomePlace.Recipes -> recipes()
-                HomePlace.Progress -> progress()
-            }
-        }
+        )
         HomeBar(
             place = place,
             onPlace = { selected -> place = selected },
@@ -231,21 +252,4 @@ private fun AddActionIcon() {
             cap = StrokeCap.Round,
         )
     }
-}
-
-private fun placeTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }

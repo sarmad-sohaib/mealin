@@ -5,13 +5,6 @@ package com.sarmad.mealin.water
 // Tracker: docs/decisions/2026-12-10-water-tracker-edits-a-container.md
 // The totals on screen are already on WaterState. This file does not add them.
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,14 +38,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.navigation.navMotion
+import com.sarmad.mealin.navigation.pop
+import kotlinx.serialization.Serializable
 
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
 
-private enum class WaterPage {
+@Serializable
+private enum class WaterPage : NavKey {
     Tracker,
     Settings,
 }
@@ -81,61 +80,67 @@ fun WaterScreen(
             onSurfaceVariant = Color(0xFF3E534C),
         ),
     ) {
-        var page by rememberSaveable { mutableStateOf(WaterPage.Tracker) }
+        val backStack = rememberNavBackStack(WaterPage.Tracker)
         var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
         var draft by rememberSaveable { mutableStateOf("") }
-        val motion = MaterialTheme.motionScheme
-        AnimatedContent(
-            targetState = page,
-            modifier = modifier.fillMaxSize(),
-            transitionSpec = { waterTransition(reduceMotion = reduceMotion, motion = motion) },
-            label = "water-page",
-        ) { current ->
-            when (current) {
-                WaterPage.Tracker -> WaterTracker(
-                    state = state,
-                    onIntent = onIntent,
-                    onOpen = onOpen,
-                    onBack = onBack,
-                    onSettings = {
-                        editingId = null
-                        draft = ""
-                        page = WaterPage.Settings
-                    },
-                )
-                WaterPage.Settings -> WaterSettings(
-                    state = state,
-                    editingId = editingId,
-                    draft = draft,
-                    onDraft = { draft = it },
-                    onEdit = { containerId ->
-                        editingId = containerId
-                        draft = ""
-                    },
-                    onSave = {
-                        val containerId = editingId ?: return@WaterSettings
-                        val container = state.containers.find { row -> row.id == containerId }
-                            ?: return@WaterSettings
-                        val millilitres = draft.toIntOrNull() ?: return@WaterSettings
-                        onIntent(
-                            WaterIntent.EditContainer(
-                                containerId = container.id,
-                                name = container.name,
-                                millilitres = millilitres,
-                            ),
-                        )
-                        editingId = null
-                        draft = ""
-                        page = WaterPage.Tracker
-                    },
-                    onBack = {
-                        editingId = null
-                        draft = ""
-                        page = WaterPage.Tracker
-                    },
-                )
-            }
+        val transition = navMotion(
+            reduceMotion = reduceMotion,
+            motion = MaterialTheme.motionScheme,
+        )
+        val leaveSettings: () -> Unit = {
+            editingId = null
+            draft = ""
+            backStack.pop()
         }
+        NavDisplay(
+            backStack = backStack,
+            modifier = modifier.fillMaxSize(),
+            onBack = leaveSettings,
+            transitionSpec = transition,
+            popTransitionSpec = transition,
+            entryProvider = entryProvider {
+                entry(WaterPage.Tracker) {
+                    WaterTracker(
+                        state = state,
+                        onIntent = onIntent,
+                        onOpen = onOpen,
+                        onBack = onBack,
+                        onSettings = {
+                            editingId = null
+                            draft = ""
+                            backStack.add(WaterPage.Settings)
+                        },
+                    )
+                }
+                entry(WaterPage.Settings) {
+                    WaterSettings(
+                        state = state,
+                        editingId = editingId,
+                        draft = draft,
+                        onDraft = { draft = it },
+                        onEdit = { containerId ->
+                            editingId = containerId
+                            draft = ""
+                        },
+                        onSave = {
+                            val containerId = editingId ?: return@WaterSettings
+                            val container = state.containers.find { row -> row.id == containerId }
+                                ?: return@WaterSettings
+                            val millilitres = draft.toIntOrNull() ?: return@WaterSettings
+                            onIntent(
+                                WaterIntent.EditContainer(
+                                    containerId = container.id,
+                                    name = container.name,
+                                    millilitres = millilitres,
+                                ),
+                            )
+                            leaveSettings()
+                        },
+                        onBack = leaveSettings,
+                    )
+                }
+            },
+        )
     }
 }
 
@@ -357,21 +362,4 @@ private fun OpenButton(
     ) {
         Text(text = label)
     }
-}
-
-private fun waterTransition(
-    reduceMotion: Boolean,
-    motion: MotionScheme,
-): ContentTransform {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = motion.fastEffectsSpec()) togetherWith
-            fadeOut(animationSpec = motion.fastEffectsSpec())
-    }
-    val enter = slideInHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> width / 5 } + fadeIn(animationSpec = motion.defaultEffectsSpec())
-    val exit = slideOutHorizontally(
-        animationSpec = motion.defaultSpatialSpec<IntOffset>(),
-    ) { width -> -width / 5 } + fadeOut(animationSpec = motion.defaultEffectsSpec())
-    return enter togetherWith exit
 }

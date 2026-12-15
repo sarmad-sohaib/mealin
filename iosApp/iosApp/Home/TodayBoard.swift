@@ -10,8 +10,7 @@ import SharedLogic
 private let todayGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x3E / 255.0)
 private let todayBright = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x5E / 255.0)
 
-private enum TodayPlace: Equatable {
-    case day
+private enum TodayRoute: Hashable {
     case water
     case meal(String)
     case settings
@@ -30,51 +29,56 @@ struct TodayBoard: View {
     let waterStore: WaterStore
     let onWaterClosed: () -> Void
     let databases: InstalledDatabases
-    @State private var place = TodayPlace.day
+    @State private var path = NavigationPath()
     @State private var theme = readSettingsTheme()
 
     var body: some View {
-        Group {
-            switch place {
-            case .day:
-                day
-            case .water:
-                WaterScreen(
-                    store: waterStore,
-                    onBack: {
-                        place = .day
-                        onWaterClosed()
-                    },
-                    reduceMotion: reduceMotion,
-                )
-            case .meal(let type):
-                mealDetail(type: type)
-            case .settings:
-                InstalledSettings(
-                    databases: databases,
-                    theme: theme,
-                    onTheme: { next in
-                        writeSettingsTheme(next)
-                        theme = next
-                    },
-                    onBack: { place = .day },
-                )
-            case .weighIn:
-                storedPlace(
-                    title: "home_weigh_in",
-                    titleIdentifier: "todayPageWeighIn",
-                    value: weight.currentLb,
-                    valueIdentifier: "todayPageWeight",
-                )
+        NavigationStack(path: $path) {
+            day
+                .navigationDestination(for: TodayRoute.self) { route in
+                    switch route {
+                    case .water:
+                        WaterScreen(
+                            store: waterStore,
+                            path: $path,
+                            onBack: { pop() },
+                            onClosed: onWaterClosed,
+                            reduceMotion: reduceMotion,
+                        )
+                    case .meal(let type):
+                        mealDetail(type: type)
+                            .onDisappear(perform: onMealClosed)
+                            .task(id: "\(type)-\(state.date)") {
+                                await onMealIntent(MealDetailIntentShow(mealType: type, date: state.date))
+                            }
+                    case .settings:
+                        InstalledSettings(
+                            databases: databases,
+                            theme: theme,
+                            path: $path,
+                            onTheme: { next in
+                                writeSettingsTheme(next)
+                                theme = next
+                            },
+                            onBack: { pop() },
+                        )
+                    case .weighIn:
+                        storedPlace(
+                            title: "home_weigh_in",
+                            titleIdentifier: "todayPageWeighIn",
+                            value: weight.currentLb,
+                            valueIdentifier: "todayPageWeight",
+                        )
+                    }
+                }
+        }
+        .transaction { transaction in
+            if reduceMotion {
+                transaction.animation = .easeOut(duration: 0.01)
             }
         }
-        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: place)
         .preferredColorScheme(theme == installedDarkTheme ? .dark : .light)
         .background(theme == installedDarkTheme ? Color(red: 0x10 / 255.0, green: 0x21 / 255.0, blue: 0x1E / 255.0) : Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
-        .task(id: mealShowToken) {
-            guard case .meal(let type) = place else { return }
-            await onMealIntent(MealDetailIntentShow(mealType: type, date: state.date))
-        }
     }
 
     private func placedTheme(_ code: String) -> String {
@@ -85,12 +89,9 @@ struct TodayBoard: View {
         )
     }
 
-    private var mealShowToken: String {
-        switch place {
-        case .meal(let type):
-            return "\(type)-\(state.date)"
-        default:
-            return "closed"
+    private func pop() {
+        if !path.isEmpty {
+            path.removeLast()
         }
     }
 
@@ -98,8 +99,7 @@ struct TodayBoard: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 placeButton(title: "home_back", identifier: "todayBack") {
-                    place = .day
-                    onMealClosed()
+                    pop()
                 }
                 Text(mealCaption(type))
                     .font(.title.weight(.semibold))
@@ -180,7 +180,7 @@ struct TodayBoard: View {
                         onOpenAdd()
                     }
                     placeButton(title: "home_settings", identifier: "todaySettings") {
-                        place = .settings
+                        path.append(TodayRoute.settings)
                     }
                 }
                 Text(verbatim: placedTheme(theme))
@@ -218,7 +218,7 @@ struct TodayBoard: View {
                     type: "snack",
                 )
                 Button {
-                    place = .water
+                    path.append(TodayRoute.water)
                 } label: {
                     HStack {
                         Text("home_caption_water")
@@ -307,7 +307,7 @@ struct TodayBoard: View {
         type: String,
     ) -> some View {
         Button {
-            place = .meal(type)
+            path.append(TodayRoute.meal(type))
         } label: {
             HStack {
                 Text(title)
@@ -342,7 +342,7 @@ struct TodayBoard: View {
                     .accessibilityIdentifier("todayCurrentWeight")
                 Spacer()
                 placeButton(title: "home_weigh_in", identifier: "todayWeighIn") {
-                    place = .weighIn
+                    path.append(TodayRoute.weighIn)
                 }
             }
         }
@@ -359,7 +359,7 @@ struct TodayBoard: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             placeButton(title: "home_back", identifier: "todayBack") {
-                place = .day
+                pop()
             }
             Text(title)
                 .font(.title.weight(.semibold))
