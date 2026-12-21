@@ -12,8 +12,7 @@ struct CreateFoodScreen: View {
     let databases: InstalledDatabases
     let onBack: () -> Void
     let onSaved: () -> Void
-    @State private var store: CreateFoodStore
-    @State private var foodState: CreateFoodState
+    @State private var held: HeldStore<CreateFoodStore, CreateFoodState>
     @State private var name = ""
     @State private var calories = ""
     @State private var protein = ""
@@ -30,8 +29,13 @@ struct CreateFoodScreen: View {
         self.onBack = onBack
         self.onSaved = onSaved
         let store = createFoodStore(databases: databases)
-        _store = State(initialValue: store)
-        _foodState = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
+
+    private var store: CreateFoodStore { held.store }
+    private var foodState: CreateFoodState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
     }
 
     var body: some View {
@@ -54,6 +58,9 @@ struct CreateFoodScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .task {
+            held.collect(store.state)
+        }
         .onChange(of: foodState.savedName) { _, saved in
             if !saved.isEmpty {
                 onSaved()

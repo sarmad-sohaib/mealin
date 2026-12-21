@@ -16,38 +16,50 @@ private let brightGreen = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0x
 private let splashBeatNanoseconds: UInt64 = 1_600_000_000
 
 struct StartScreen: View {
-    private let store: StartStore
-    private let profileStore: OnboardingStore
     private let databases: InstalledDatabases
-    @State private var state: StartState
-    @State private var homeStore: HomeDayStore
-    @State private var homeState: HomeDayState
-    @State private var mealStore: MealDetailStore
-    @State private var mealState: MealDetailState
-    @State private var waterStore: WaterStore
+    @State private var started: HeldStore<StartStore, StartState>
+    @State private var profile: HeldStore<OnboardingStore, OnboardingState>
+    @State private var home: HeldStore<HomeDayStore, HomeDayState>
+    @State private var meal: HeldStore<MealDetailStore, MealDetailState>
+    @State private var water: HeldStore<WaterStore, WaterState>
     @State private var weight: TodayWeight
     @State private var splashBeatArmed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var store: StartStore { started.store }
+    private var profileStore: OnboardingStore { profile.store }
+    private var state: StartState {
+        get { started.state }
+        nonmutating set { started.state = newValue }
+    }
+    private var homeStore: HomeDayStore { home.store }
+    private var homeState: HomeDayState {
+        get { home.state }
+        nonmutating set { home.state = newValue }
+    }
+    private var mealStore: MealDetailStore { meal.store }
+    private var mealState: MealDetailState {
+        get { meal.state }
+        nonmutating set { meal.state = newValue }
+    }
+    private var waterStore: WaterStore { water.store }
+
     init(store: StartStore, profileStore: OnboardingStore, databases: InstalledDatabases) {
-        self.store = store
-        self.profileStore = profileStore
         self.databases = databases
-        _state = State(initialValue: store.state.value)
         let today = makeTodayStore(databases: databases)
         let meals = makeMealDetailStore(databases: databases)
-        let water = WaterStore(
+        let waterStore = WaterStore(
             repository: SqlDelightWaterRepository(
                 database: databases.water,
                 userDatabase: databases.user,
             ),
             clock: SystemClockKt.systemClock(),
         )
-        _homeStore = State(initialValue: today)
-        _homeState = State(initialValue: today.state.value)
-        _mealStore = State(initialValue: meals)
-        _mealState = State(initialValue: meals.state.value)
-        _waterStore = State(initialValue: water)
+        _started = State(initialValue: HeldStore(store: store, state: store.state.value))
+        _profile = State(initialValue: HeldStore(store: profileStore, state: profileStore.state.value))
+        _home = State(initialValue: HeldStore(store: today, state: today.state.value))
+        _meal = State(initialValue: HeldStore(store: meals, state: meals.state.value))
+        _water = State(initialValue: HeldStore(store: waterStore, state: waterStore.state.value))
         _weight = State(initialValue: readTodayWeight(user: databases.user))
     }
 
@@ -56,16 +68,14 @@ struct StartScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(stepAnimation, value: state.step.name)
             .task {
-                for await next in store.state {
-                    state = next
-                }
+                started.collect(store.state)
             }
             .task {
-                for await next in profileStore.state {
-                    if next.openToday {
-                        await send(StartIntentOpenSaved())
-                    }
-                }
+                profile.collect(profileStore.state)
+            }
+            .onChange(of: profile.state.openToday, initial: true) { _, openToday in
+                guard openToday else { return }
+                Task { await send(StartIntentOpenSaved()) }
             }
             .task(id: state.step.name) {
                 guard state.step.name == "Today" else { return }
@@ -74,14 +84,10 @@ struct StartScreen: View {
                 homeState = homeStore.state.value
             }
             .task {
-                for await next in homeStore.state {
-                    homeState = next
-                }
+                home.collect(homeStore.state)
             }
             .task {
-                for await next in mealStore.state {
-                    mealState = next
-                }
+                meal.collect(mealStore.state)
             }
             .task(id: splashTaskId) {
                 guard state.step.name == "Splash" else { return }
@@ -487,18 +493,20 @@ private struct RoundedCornerShape: Shape {
 struct StartRoute: View {
     let databases: InstalledDatabases
     let io: Kotlinx_coroutines_coreCoroutineDispatcher
-    @State private var store: StartStore
-    @State private var profileStore: OnboardingStore
+    @State private var started: HeldStore<StartStore, StartState>
+    @State private var profile: HeldStore<OnboardingStore, OnboardingState>
 
     init(databases: InstalledDatabases, io: Kotlinx_coroutines_coreCoroutineDispatcher) {
         self.databases = databases
         self.io = io
-        _store = State(initialValue: makeStartStore(databases: databases, io: io))
-        _profileStore = State(initialValue: makeProfileStore(databases: databases))
+        let store = makeStartStore(databases: databases, io: io)
+        let profileStore = makeProfileStore(databases: databases)
+        _started = State(initialValue: HeldStore(store: store, state: store.state.value))
+        _profile = State(initialValue: HeldStore(store: profileStore, state: profileStore.state.value))
     }
 
     var body: some View {
-        StartScreen(store: store, profileStore: profileStore, databases: databases)
+        StartScreen(store: started.store, profileStore: profile.store, databases: databases)
     }
 }
 

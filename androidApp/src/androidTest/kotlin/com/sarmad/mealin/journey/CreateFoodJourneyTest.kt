@@ -109,8 +109,7 @@ class CreateFoodJourneyTest {
 
         composeRule.activityRule.scenario.recreate()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            textOrEmpty(tag = "today-eaten") == "0" &&
-                textOrEmpty(tag = "start-today-calories").isNotEmpty()
+            textOrEmpty(tag = "home-place-page-add") == "Add"
         }
         composeRule.onNodeWithTag("home-place-add").performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {

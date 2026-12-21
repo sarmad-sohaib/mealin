@@ -29,8 +29,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -62,7 +64,6 @@ import com.sarmad.mealin.weight.WeightState
 import com.sarmad.mealin.weight.WeightStore
 import java.util.Locale
 import kotlin.time.Clock
-import kotlinx.coroutines.launch
 
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
@@ -81,47 +82,55 @@ fun ProgressScreen(
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val weightStore = remember(databases) {
-        WeightStore(
+    val weightHeld = storeHolder(key = "progress-weight") {
+        val store = WeightStore(
             repository = SqlDelightWeightRepository(database = databases.user),
             clock = Clock.System,
         )
-    }
-    val settingsStore = remember(databases) {
-        SettingsStore(
-            repository = SqlDelightSettingsRepository(database = databases.user),
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
         )
     }
-    var goalSession by remember { mutableIntStateOf(0) }
-    val goalStore = remember(databases, goalSession) {
-        OnboardingStore(
+    val settingsHeld = storeHolder(key = "progress-settings") {
+        val store = SettingsStore(
+            repository = SqlDelightSettingsRepository(database = databases.user),
+        )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
+    }
+    var goalSession by rememberSaveable { mutableIntStateOf(0) }
+    val goalHeld = storeHolder(key = "progress-goal-$goalSession") {
+        val store = OnboardingStore(
             repository = SqlDelightOnboardingRepository(database = databases.user),
             locale = AppLocale(languageTag = Locale.getDefault().toLanguageTag()),
             clock = Clock.System,
             returnAfterGoal = true,
-            startingWeightLb = weightStore.state.value.currentWeightLb,
+            startingWeightLb = weightHeld.state.value.currentWeightLb,
+        )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
         )
     }
-    val weightState by weightStore.state.collectAsState()
-    val settingsState by settingsStore.state.collectAsState()
-    val goalState by goalStore.state.collectAsState()
+    val weightState by weightHeld.state.collectAsState()
+    val settingsState by settingsHeld.state.collectAsState()
+    val goalState by goalHeld.state.collectAsState()
     val backStack = rememberNavBackStack(ProgressPage.Weight)
-    val scope = rememberCoroutineScope()
-    val onWeightIntent: (WeightIntent) -> Unit = { intent ->
-        scope.launch {
-            weightStore.apply(intent)
-        }
-    }
-    val onGoalIntent: (OnboardingIntent) -> Unit = { intent ->
-        scope.launch {
-            goalStore.apply(intent)
-        }
-    }
+    val onWeightIntent: (WeightIntent) -> Unit = weightHeld::apply
+    val onGoalIntent: (OnboardingIntent) -> Unit = goalHeld::apply
+    var handledGoalSession by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(goalSession, goalState.goalReturned) {
-        if (!goalState.goalReturned) {
+        if (!goalState.goalReturned || handledGoalSession == goalSession) {
             return@LaunchedEffect
         }
-        weightStore.apply(
+        handledGoalSession = goalSession
+        weightHeld.applyJoin(
             WeightIntent.SetGoal(
                 goal = goalState.goal,
                 targetWeightLb = goalState.storedTargetLb,

@@ -29,8 +29,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +42,6 @@ import com.sarmad.mealin.R
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.SqlDelightFoodSearch
 import kotlin.time.Clock
-import kotlinx.coroutines.launch
 
 @Composable
 fun CreateMealScreen(
@@ -52,8 +52,8 @@ fun CreateMealScreen(
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val store = remember(databases) {
-        CreateMealStore(
+    val held = storeHolder(key = "create-meal") {
+        val store = CreateMealStore(
             search = SqlDelightFoodSearch(database = databases.catalog),
             meals = SqlDelightCustomMealRepository(
                 catalog = databases.catalog,
@@ -61,9 +61,13 @@ fun CreateMealScreen(
             ),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by store.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     var name by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
     LaunchedEffect(state.savedName) {
@@ -124,15 +128,13 @@ fun CreateMealScreen(
             )
             Button(
                 onClick = {
-                    scope.launch {
-                        store.apply(
-                            CreateMealIntent.Search(
-                                query = query,
-                                offset = 0,
-                                limit = 10,
-                            ),
-                        )
-                    }
+                    held.apply(
+                        CreateMealIntent.Search(
+                            query = query,
+                            offset = 0,
+                            limit = 10,
+                        ),
+                    )
                 },
                 modifier = Modifier.testTag("create-meal-search"),
             ) {
@@ -147,9 +149,7 @@ fun CreateMealScreen(
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .clickable {
-                        scope.launch {
-                            store.apply(CreateMealIntent.AddFood(foodId = hit.id))
-                        }
+                        held.apply(CreateMealIntent.AddFood(foodId = hit.id))
                     }
                     .padding(horizontal = 16.dp, vertical = 18.dp)
                     .testTag("create-meal-result"),
@@ -169,14 +169,12 @@ fun CreateMealScreen(
         }
         Button(
             onClick = {
-                scope.launch {
-                    store.apply(
-                        CreateMealIntent.Save(
-                            name = name,
-                            mealType = mealType,
-                        ),
-                    )
-                }
+                held.apply(
+                    CreateMealIntent.Save(
+                        name = name,
+                        mealType = mealType,
+                    ),
+                )
             },
             modifier = Modifier
                 .fillMaxWidth()

@@ -9,15 +9,19 @@ import SharedLogic
 // The food name is already on CameraState.
 
 struct CameraScreen: View {
-    private let store: CameraStore
-    @State private var state: CameraState
+    @State private var held: HeldStore<CameraStore, CameraState>
     @State private var prompt: String
     @State private var recordedIntent = ""
 
+    private var store: CameraStore { held.store }
+    private var state: CameraState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: CameraStore) {
-        self.store = store
         let initial = store.state.value
-        _state = State(initialValue: initial)
+        _held = State(initialValue: HeldStore(store: store, state: initial))
         _prompt = State(initialValue: initial.prompt)
     }
 
@@ -67,9 +71,7 @@ struct CameraScreen: View {
         }
         .navigationTitle("camera_title")
         .task {
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

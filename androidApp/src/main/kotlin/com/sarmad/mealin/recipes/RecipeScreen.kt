@@ -24,11 +24,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -53,7 +53,6 @@ import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.seam.androidHttpEngine
 import com.sarmad.mealin.seam.mealHttpClient
 import kotlin.time.Clock
-import kotlinx.coroutines.launch
 
 const val recipesLocalExtra = "mealin.recipes.local"
 
@@ -84,8 +83,11 @@ fun RecipesTab(
 ) {
     val context = LocalContext.current
     val local = remember { context.recipesLocal() }
-    val recipeStore = remember(databases, local) {
-        RecipeStore(
+    val recipes = storeHolder<RecipeStore, RecipeState, RecipeIntent>(
+        key = "recipes",
+        initial = RecipeIntent.LoadList,
+    ) {
+        val store = RecipeStore(
             baseUrl = if (local) localForkueBaseUrl else forkueBaseUrl,
             http = if (local) {
                 localForkueClient()
@@ -93,20 +95,26 @@ fun RecipesTab(
                 mealHttpClient(androidHttpEngine())
             },
         )
-    }
-    val bookmarkStore = remember(databases, recipeStore) {
-        BookmarkStore(
-            bookmarks = SqlDelightBookmarkRepository(user = databases.user),
-            recipes = recipeStore,
-            clock = Clock.System,
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
         )
     }
-    val state by recipeStore.state.collectAsState()
-    val bookmarks by bookmarkStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(recipeStore) {
-        recipeStore.apply(RecipeIntent.LoadList)
+    val bookmarksHeld = storeHolder(key = "recipe-bookmarks") {
+        val store = BookmarkStore(
+            bookmarks = SqlDelightBookmarkRepository(user = databases.user),
+            recipes = recipes.model,
+            clock = Clock.System,
+        )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
+    val state by recipes.state.collectAsState()
+    val bookmarks by bookmarksHeld.state.collectAsState()
     MaterialExpressiveTheme(
         colorScheme = lightColorScheme(
             primary = DeepGreen,
@@ -125,16 +133,8 @@ fun RecipesTab(
             state = state,
             bookmarks = bookmarks,
             reduceMotion = reduceMotion,
-            onIntent = { intent ->
-                scope.launch {
-                    recipeStore.apply(intent)
-                }
-            },
-            onBookmark = { intent ->
-                scope.launch {
-                    bookmarkStore.apply(intent)
-                }
-            },
+            onIntent = recipes::apply,
+            onBookmark = bookmarksHeld::apply,
             modifier = modifier,
         )
     }

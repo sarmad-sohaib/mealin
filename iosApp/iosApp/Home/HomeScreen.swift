@@ -12,19 +12,23 @@ import SharedLogic
 // breakfast, lunch, dinner, and snack.
 
 struct HomeScreen: View {
-    private let store: HomeDayStore
     private let keepsFedState: Bool
-    @State private var state: HomeDayState
+    @State private var held: HeldStore<HomeDayStore, HomeDayState>
     @State private var recordedIntent = ""
 
+    private var store: HomeDayStore { held.store }
+    private var state: HomeDayState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: HomeDayStore) {
-        self.store = store
         if ProcessInfo.processInfo.arguments.contains("-HomeFixture") {
             keepsFedState = true
-            _state = State(initialValue: fedHomeState())
+            _held = State(initialValue: HeldStore(store: store, state: fedHomeState()))
         } else {
             keepsFedState = false
-            _state = State(initialValue: store.state.value)
+            _held = State(initialValue: HeldStore(store: store, state: store.state.value))
         }
     }
 
@@ -88,9 +92,7 @@ struct HomeScreen: View {
             if keepsFedState {
                 return
             }
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

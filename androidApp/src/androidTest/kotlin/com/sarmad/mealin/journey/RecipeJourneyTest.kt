@@ -100,7 +100,9 @@ class RecipeJourneyTest {
 
         scenario?.recreate()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            textOrEmpty(tag = "start-today-calories").isNotEmpty()
+            textOrEmpty(tag = "recipe-saved-calories") == "550" &&
+                textOrEmpty(tag = "recipe-saved-title") == shrimpTitle &&
+                textOrEmpty(tag = "recipe-detail-title") == shrimpTitle
         }
         composeRule.onNodeWithTag("home-place-recipes").performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {

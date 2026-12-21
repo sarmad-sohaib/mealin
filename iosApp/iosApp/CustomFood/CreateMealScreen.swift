@@ -14,8 +14,7 @@ struct CreateMealScreen: View {
     let mealTitle: LocalizedStringKey
     let onBack: () -> Void
     let onSaved: () -> Void
-    @State private var store: CreateMealStore
-    @State private var mealState: CreateMealState
+    @State private var held: HeldStore<CreateMealStore, CreateMealState>
     @State private var name = ""
     @State private var query = ""
 
@@ -32,8 +31,13 @@ struct CreateMealScreen: View {
         self.onBack = onBack
         self.onSaved = onSaved
         let store = createMealStore(databases: databases)
-        _store = State(initialValue: store)
-        _mealState = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
+
+    private var store: CreateMealStore { held.store }
+    private var mealState: CreateMealState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
     }
 
     var body: some View {
@@ -95,6 +99,9 @@ struct CreateMealScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .task {
+            held.collect(store.state)
+        }
         .onChange(of: mealState.savedName) { _, saved in
             if !saved.isEmpty {
                 onSaved()

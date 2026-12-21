@@ -22,16 +22,20 @@ private enum ProfileSheet: String, Identifiable {
 }
 
 struct ProfileScreen: View {
-    private let store: OnboardingStore
-    @State private var state: OnboardingState
+    @State private var held: HeldStore<OnboardingStore, OnboardingState>
     @State private var showBody = false
     @State private var sheet: ProfileSheet?
     @State private var tail: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var store: OnboardingStore { held.store }
+    private var state: OnboardingState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: OnboardingStore) {
-        self.store = store
-        _state = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
     var body: some View {
@@ -39,9 +43,7 @@ struct ProfileScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(profileBackground)
             .task {
-                for await next in store.state {
-                    state = next
-                }
+                held.collect(store.state)
             }
             .task {
                 try? await Task.sleep(nanoseconds: profilePartBeatNanoseconds)

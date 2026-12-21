@@ -8,21 +8,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
 // The instrumented test runs in the app process. This host lives in the debug
 // app so ActivityScenario can open it there. It is not in the release app.
 // Holder: docs/decisions/2026-12-19-platform-holders-keep-the-store.md
-// This host still launches apply with rememberCoroutineScope. A rotation
-// cancels that scope and builds a new store, so the parked apply never finishes.
+// The ViewModel keeps the parked apply across the activity recreate.
 
 object RotationGate {
     @Volatile
@@ -61,20 +57,22 @@ class StoreRotationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val store = remember { PausingStore() }
-            val phase by store.state.collectAsState()
-            val scope = rememberCoroutineScope()
+            val held = storeHolder(key = "rotation") {
+                val store = PausingStore()
+                StoreBinding(
+                    model = store,
+                    state = store.state,
+                    applyIntent = { _: Unit -> store.apply() },
+                )
+            }
+            val phase by held.state.collectAsState()
             Column {
                 Text(
                     text = phase,
                     modifier = Modifier.testTag("rotation-phase"),
                 )
                 Button(
-                    onClick = {
-                        scope.launch {
-                            store.apply()
-                        }
-                    },
+                    onClick = { held.apply(Unit) },
                     modifier = Modifier.testTag("rotation-start"),
                 ) {
                     Text(text = "Start")

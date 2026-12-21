@@ -19,14 +19,20 @@ private enum SettingsPage: Hashable {
 }
 
 struct InstalledSettings: View {
-    private let waterGoalMillilitres: String
-    private let settingsStore: SettingsStore
     let theme: String
     let onTheme: (String) -> Void
     let onBack: () -> Void
-    @State private var settingsState: SettingsState
-    @State private var weightState: WeightState
+    @State private var waterGoalMillilitres: String
+    @State private var settingsHeld: HeldStore<SettingsStore, SettingsState>
+    @State private var weightHeld: HeldStore<WeightStore, WeightState>
     @Binding var path: NavigationPath
+
+    private var settingsStore: SettingsStore { settingsHeld.store }
+    private var settingsState: SettingsState {
+        get { settingsHeld.state }
+        nonmutating set { settingsHeld.state = newValue }
+    }
+    private var weightState: WeightState { weightHeld.state }
 
     init(
         databases: InstalledDatabases,
@@ -42,11 +48,6 @@ struct InstalledSettings: View {
             ),
             clock: SystemClockKt.systemClock(),
         )
-        self.waterGoalMillilitres = String(water.state.value.goalMillilitres)
-        self.theme = theme
-        self.onTheme = onTheme
-        self.onBack = onBack
-        _path = path
         let settings = SettingsStore(
             repository: SqlDelightSettingsRepository(database: databases.user),
         )
@@ -54,9 +55,13 @@ struct InstalledSettings: View {
             repository: SqlDelightWeightRepository(database: databases.user),
             clock: SystemClockKt.systemClock(),
         )
-        settingsStore = settings
-        _settingsState = State(initialValue: settings.state.value)
-        _weightState = State(initialValue: weight.state.value)
+        self.theme = theme
+        self.onTheme = onTheme
+        self.onBack = onBack
+        _path = path
+        _waterGoalMillilitres = State(initialValue: String(water.state.value.goalMillilitres))
+        _settingsHeld = State(initialValue: HeldStore(store: settings, state: settings.state.value))
+        _weightHeld = State(initialValue: HeldStore(store: weight, state: weight.state.value))
     }
 
     var body: some View {
@@ -137,9 +142,7 @@ struct InstalledSettings: View {
                     }
                 }
         .task {
-            for await next in settingsStore.state {
-                settingsState = next
-            }
+            settingsHeld.collect(settingsStore.state)
         }
     }
 

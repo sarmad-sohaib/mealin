@@ -8,19 +8,23 @@ import SharedLogic
 // The view does not parse JSON.
 
 struct RecipeScreen: View {
-    private let store: RecipeStore
     private let keepsFedState: Bool
-    @State private var state: RecipeState
+    @State private var held: HeldStore<RecipeStore, RecipeState>
     @State private var recordedIntent = ""
 
+    private var store: RecipeStore { held.store }
+    private var state: RecipeState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: RecipeStore) {
-        self.store = store
         if ProcessInfo.processInfo.arguments.contains("-RecipeFixture") {
             keepsFedState = true
-            _state = State(initialValue: fedRecipeState())
+            _held = State(initialValue: HeldStore(store: store, state: fedRecipeState()))
         } else {
             keepsFedState = false
-            _state = State(initialValue: store.state.value)
+            _held = State(initialValue: HeldStore(store: store, state: store.state.value))
         }
     }
 
@@ -74,9 +78,7 @@ struct RecipeScreen: View {
             if keepsFedState {
                 return
             }
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

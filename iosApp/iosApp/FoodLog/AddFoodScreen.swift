@@ -75,8 +75,7 @@ private enum AddPage: Hashable {
 struct AddFoodScreen: View {
     let databases: InstalledDatabases
     let onLogged: () -> Void
-    @State private var store: FoodLogStore
-    @State private var state: FoodLogState
+    @State private var held: HeldStore<FoodLogStore, FoodLogState>
     @State private var shelf = AddShelf.all
     @State private var mealType = "breakfast"
     @State private var query = ""
@@ -87,12 +86,17 @@ struct AddFoodScreen: View {
     @State private var described: [String] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var store: FoodLogStore { held.store }
+    private var state: FoodLogState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(databases: InstalledDatabases, onLogged: @escaping () -> Void) {
         self.databases = databases
         self.onLogged = onLogged
         let store = addFoodStore(databases: databases)
-        _store = State(initialValue: store)
-        _state = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
     var body: some View {
@@ -165,9 +169,7 @@ struct AddFoodScreen: View {
         .task {
             state = store.state.value
             loadShelves()
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

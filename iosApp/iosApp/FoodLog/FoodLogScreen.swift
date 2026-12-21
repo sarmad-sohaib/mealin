@@ -9,20 +9,24 @@ import SharedLogic
 // The name is the hit name. The calorie line is logged.calories.
 
 struct FoodLogScreen: View {
-    private let store: FoodLogStore
     private let keepsFedState: Bool
-    @State private var state: FoodLogState
+    @State private var held: HeldStore<FoodLogStore, FoodLogState>
     @State private var recordedIntent = ""
     @State private var query = ""
 
+    private var store: FoodLogStore { held.store }
+    private var state: FoodLogState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: FoodLogStore) {
-        self.store = store
         if ProcessInfo.processInfo.arguments.contains("-FoodFixture") {
             keepsFedState = true
-            _state = State(initialValue: fedFoodLogState())
+            _held = State(initialValue: HeldStore(store: store, state: fedFoodLogState()))
         } else {
             keepsFedState = false
-            _state = State(initialValue: store.state.value)
+            _held = State(initialValue: HeldStore(store: store, state: store.state.value))
         }
     }
 
@@ -79,9 +83,7 @@ struct FoodLogScreen: View {
             if keepsFedState {
                 return
             }
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

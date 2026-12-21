@@ -120,7 +120,9 @@ class WaterJourneyTest {
         assertTrue(hasContainer("Travel Bottle"))
         assertEquals("250", text(tag = "water-container-ml-2"))
 
-        composeRule.onNodeWithTag("today-back", useUnmergedTree = true).performClick()
+        composeRule.onNodeWithTag("today-back", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {
             textOrEmpty(tag = "today-water") == "250" &&
                 textOrEmpty(tag = "water-consumed").isEmpty() &&
