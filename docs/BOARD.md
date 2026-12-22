@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-- [064 Open Food Facts name search](064-open-food-facts-name-search.md) — Depends: 050, 071
+None.
 
 ## Blocked
 
@@ -77,5 +77,6 @@ None.
 - [048 Recipes](048-recipes.md) — Depends: 047
 - [049 Settings](049-settings.md) — Depends: 048
 - [050 The first day](050-the-first-day.md) — Depends: 049
+- [064 Open Food Facts name search](064-open-food-facts-name-search.md) — Depends: 050, 071
 - [071 Platform holders keep the store alive across rotation](071-platform-holders-keep-the-store.md) — Depends: 050
 

@@ -1,6 +1,6 @@
 # 064 Open Food Facts name search
 
-Status: In progress
+Status: Done
 
 Issue: https://github.com/sarmad-sohaib/mealin/issues/64
 
