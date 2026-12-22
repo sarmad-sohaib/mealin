@@ -1,6 +1,6 @@
 # 071 Platform holders keep the store alive across rotation
 
-Status: In progress
+Status: Done
 
 Issue: https://github.com/sarmad-sohaib/mealin/issues/71
 
