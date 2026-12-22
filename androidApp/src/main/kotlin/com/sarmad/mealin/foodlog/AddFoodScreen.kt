@@ -6,6 +6,7 @@ package com.sarmad.mealin.foodlog
 // Barcode: docs/decisions/2026-12-11-add-scans-a-barcode.md
 // Camera: docs/decisions/2026-12-11-add-opens-camera-and-describe.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
+// Holder: docs/decisions/2026-12-19-platform-holders-keep-the-store.md
 // The calorie line is logged.calories. This file does not calculate it.
 
 import androidx.compose.foundation.background
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.heldEntryDecorators
 import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -182,6 +184,7 @@ fun AddFoodScreen(
     )
     NavDisplay(
         backStack = backStack,
+        entryDecorators = heldEntryDecorators(),
         modifier = modifier.fillMaxSize(),
         onBack = { backStack.pop() },
         transitionSpec = transition,

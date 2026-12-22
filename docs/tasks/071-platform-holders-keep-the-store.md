@@ -16,6 +16,8 @@ Owns:
   - `gradle/libs.versions.toml`
   - `iosApp/iosApp/`
   - `androidApp/src/androidTest/kotlin/com/sarmad/mealin/`
+  - `androidApp/src/debug/kotlin/com/sarmad/mealin/hold/`
+  - `androidApp/src/debug/AndroidManifest.xml`
 
 Does not touch:
   - The rules inside a store. The store still exposes `StateFlow` and `apply`.
