@@ -14,17 +14,22 @@ private enum WaterPage: Hashable {
 }
 
 struct WaterScreen: View {
-    private let store: WaterStore
     private let onOpen: (String) -> Void
     private let onBack: (() -> Void)?
     private let onClosed: () -> Void
     private let reduceMotion: Bool
-    @State private var state: WaterState
+    @State private var held: HeldStore<WaterStore, WaterState>
     @State private var recordedIntent = ""
     @State private var editingId: Int64?
     @State private var draft = ""
     @State private var coveringSettings = false
     @Binding var path: NavigationPath
+
+    private var store: WaterStore { held.store }
+    private var state: WaterState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
 
     init(
         store: WaterStore,
@@ -34,13 +39,12 @@ struct WaterScreen: View {
         reduceMotion: Bool = false,
         onOpen: @escaping (String) -> Void = { _ in },
     ) {
-        self.store = store
         self.onBack = onBack
         self.onClosed = onClosed
         self.reduceMotion = reduceMotion
         self.onOpen = onOpen
         _path = path
-        _state = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
     var body: some View {
@@ -62,9 +66,7 @@ struct WaterScreen: View {
                 }
             }
             .task {
-                for await next in store.state {
-                    state = next
-                }
+                held.collect(store.state)
             }
     }
 

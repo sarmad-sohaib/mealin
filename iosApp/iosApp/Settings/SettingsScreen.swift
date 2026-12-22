@@ -10,13 +10,17 @@ import SharedLogic
 // The view does not convert millilitres and does not name a language.
 
 struct SettingsScreen: View {
-    private let store: SettingsStore
-    @State private var state: SettingsState
+    @State private var held: HeldStore<SettingsStore, SettingsState>
     @State private var recordedIntent = ""
 
+    private var store: SettingsStore { held.store }
+    private var state: SettingsState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: SettingsStore) {
-        self.store = store
-        _state = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
     var body: some View {
@@ -79,9 +83,7 @@ struct SettingsScreen: View {
         }
         .navigationTitle("settings_title")
         .task {
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

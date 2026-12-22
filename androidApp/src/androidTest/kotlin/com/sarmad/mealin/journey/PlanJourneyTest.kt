@@ -80,8 +80,7 @@ class PlanJourneyTest {
         composeRule.activityRule.scenario.recreate()
         composeRule.waitForIdle()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        waitForText(context.getString(R.string.start_today))
-        assertEquals(budget, text(tag = "start-today-calories"))
+        assertEquals(budget, text(tag = "plan-budget"))
         composeRule.onNodeWithText(context.getString(R.string.start_welcome)).assertDoesNotExist()
     }
 

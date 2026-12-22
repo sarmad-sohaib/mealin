@@ -6,6 +6,7 @@ package com.sarmad.mealin.foodlog
 // Barcode: docs/decisions/2026-12-11-add-scans-a-barcode.md
 // Camera: docs/decisions/2026-12-11-add-opens-camera-and-describe.md
 // Strings: docs/decisions/2026-11-27-strings-stay-in-the-apps.md
+// Holder: docs/decisions/2026-12-19-platform-holders-keep-the-store.md
 // The calorie line is logged.calories. This file does not calculate it.
 
 import androidx.compose.foundation.background
@@ -34,8 +35,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.heldEntryDecorators
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,7 +60,6 @@ import com.sarmad.mealin.customfood.CreateFoodScreen
 import com.sarmad.mealin.customfood.CreateMealScreen
 import com.sarmad.mealin.customfood.FoodShelves
 import com.sarmad.mealin.db.InstalledDatabases
-import kotlinx.coroutines.launch
 
 private enum class AddShelf(
     val label: Int,
@@ -141,13 +144,20 @@ fun AddFoodScreen(
     onLogged: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val store = remember(databases) { addFoodStore(databases) }
-    val state by store.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val held = storeHolder(key = "add-food") {
+        val store = addFoodStore(databases)
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
+    }
+    val state by held.state.collectAsState()
     var shelves by remember { mutableStateOf(emptyShelves()) }
     var shelf by remember { mutableStateOf(AddShelf.All) }
     var meal by remember { mutableStateOf(AddMeal.Breakfast) }
     var query by remember { mutableStateOf("") }
+    var openingFood by rememberSaveable { mutableStateOf(-1L) }
     val backStack = rememberNavBackStack(AddKey.Search)
     LaunchedEffect(databases) {
         shelves = readFoodShelves(databases)
@@ -157,12 +167,24 @@ fun AddFoodScreen(
             onLogged()
         }
     }
+    LaunchedEffect(openingFood) {
+        val foodId = openingFood
+        if (foodId < 0L) {
+            return@LaunchedEffect
+        }
+        held.applyJoin(FoodLogIntent.ShowFood(foodId = foodId))
+        openingFood = -1L
+        if (held.state.value.shown?.id == foodId) {
+            backStack.add(AddKey.Detail(foodId = foodId))
+        }
+    }
     val transition = navMotion(
         reduceMotion = reduceMotion,
         motion = MaterialTheme.motionScheme,
     )
     NavDisplay(
         backStack = backStack,
+        entryDecorators = heldEntryDecorators(),
         modifier = modifier.fillMaxSize(),
         onBack = { backStack.pop() },
         transitionSpec = transition,
@@ -180,23 +202,16 @@ fun AddFoodScreen(
                     results = state.results,
                     onSearch = {
                         shelf = AddShelf.All
-                        scope.launch {
-                            store.apply(
-                                FoodLogIntent.Search(
-                                    query = query,
-                                    offset = 0,
-                                    limit = 10,
-                                ),
-                            )
-                        }
+                        held.apply(
+                            FoodLogIntent.Search(
+                                query = query,
+                                offset = 0,
+                                limit = 10,
+                            ),
+                        )
                     },
                     onOpen = { foodId ->
-                        scope.launch {
-                            store.apply(FoodLogIntent.ShowFood(foodId = foodId))
-                            if (store.state.value.shown?.id == foodId) {
-                                backStack.add(AddKey.Detail(foodId = foodId))
-                            }
-                        }
+                        openingFood = foodId
                     },
                     onCreateFood = { backStack.add(AddKey.CreateFood) },
                     onCreateMeal = { backStack.add(AddKey.CreateMeal) },
@@ -213,16 +228,14 @@ fun AddFoodScreen(
                     onBack = { backStack.pop() },
                     onLog = {
                         val shown = state.shown ?: return@FoodDetail
-                        scope.launch {
-                            store.apply(
-                                FoodLogIntent.LogMeal(
-                                    mealType = meal.type,
-                                    foodId = shown.id,
-                                    servingId = shown.servingId,
-                                    quantity = 1f,
-                                ),
-                            )
-                        }
+                        held.apply(
+                            FoodLogIntent.LogMeal(
+                                mealType = meal.type,
+                                foodId = shown.id,
+                                servingId = shown.servingId,
+                                quantity = 1f,
+                            ),
+                        )
                     },
                 )
             }

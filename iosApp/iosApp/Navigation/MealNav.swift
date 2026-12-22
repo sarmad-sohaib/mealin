@@ -109,63 +109,94 @@ struct MealNav: View {
 }
 
 private struct OnboardingRoute: View {
-    @State private var store = makeOnboardingStore()
+    @State private var held: HeldStore<OnboardingStore, OnboardingState>
+
+    init() {
+        let store = makeOnboardingStore()
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
 
     var body: some View {
-        OnboardingScreen(store: store)
+        OnboardingScreen(store: held.store)
     }
 }
 
 private struct FoodRoute: View {
     let databases: InstalledDatabases
-    @State private var store: FoodLogStore
+    @State private var held: HeldStore<FoodLogStore, FoodLogState>
 
     init(databases: InstalledDatabases) {
         self.databases = databases
-        _store = State(initialValue: makeFoodLogStore(databases: databases))
+        let store = makeFoodLogStore(databases: databases)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
     var body: some View {
-        FoodLogScreen(store: store)
+        FoodLogScreen(store: held.store)
     }
 }
 
 private struct RecipeRoute: View {
-    @State private var store = makeRecipeStore()
+    @State private var held: HeldStore<RecipeStore, RecipeState>
+
+    init() {
+        let store = makeRecipeStore()
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
 
     var body: some View {
-        RecipeScreen(store: store)
+        RecipeScreen(store: held.store)
     }
 }
 
 private struct HomeRoute: View {
-    @State private var store = makeHomeStore()
+    @State private var held: HeldStore<HomeDayStore, HomeDayState>
+
+    init() {
+        let store = makeHomeStore()
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
 
     var body: some View {
-        HomeScreen(store: store)
+        HomeScreen(store: held.store)
     }
 }
 
 private struct SettingsRoute: View {
-    @State private var store = makeSettingsStore()
+    @State private var held: HeldStore<SettingsStore, SettingsState>
+
+    init() {
+        let store = makeSettingsStore()
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
 
     var body: some View {
-        SettingsScreen(store: store)
+        SettingsScreen(store: held.store)
     }
 }
 
 private struct BookmarkRoute: View {
-    @State private var store = makeBookmarkStore()
+    @State private var held: HeldStore<BookmarkStore, BookmarkState>
+
+    init() {
+        let store = makeBookmarkStore()
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
 
     var body: some View {
-        BookmarkScreen(store: store)
+        BookmarkScreen(store: held.store)
     }
 }
 
 private struct CameraRoute: View {
-    @State private var store = makeCameraStore()
+    @State private var held: HeldStore<CameraStore, CameraState>
+
+    init() {
+        let store = makeCameraStore()
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
 
     var body: some View {
-        CameraScreen(store: store)
+        CameraScreen(store: held.store)
     }
 }

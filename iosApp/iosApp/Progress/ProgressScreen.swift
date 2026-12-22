@@ -16,33 +16,42 @@ private enum ProgressPage: Hashable {
 
 struct ProgressScreen: View {
     private let databases: InstalledDatabases
-    private let weightStore: WeightStore
-    private let settingsStore: SettingsStore
-    @State private var weightState: WeightState
-    @State private var settingsState: SettingsState
-    @State private var goalStore: OnboardingStore
-    @State private var goalState: OnboardingState
+    @State private var weights: HeldStore<WeightStore, WeightState>
+    @State private var settings: HeldStore<SettingsStore, SettingsState>
+    @State private var goal: HeldStore<OnboardingStore, OnboardingState>
     @State private var path = NavigationPath()
     @State private var typed = ""
     @State private var goalTail: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var weightStore: WeightStore { weights.store }
+    private var weightState: WeightState {
+        get { weights.state }
+        nonmutating set { weights.state = newValue }
+    }
+    private var settingsState: SettingsState { settings.state }
+    private var goalStore: OnboardingStore { goal.store }
+    private var goalState: OnboardingState {
+        get { goal.state }
+        nonmutating set { goal.state = newValue }
+    }
+
     init(databases: InstalledDatabases) {
         self.databases = databases
-        let weights = WeightStore(
+        let weightStore = WeightStore(
             repository: SqlDelightWeightRepository(database: databases.user),
             clock: SystemClockKt.systemClock(),
         )
-        let settings = SettingsStore(
+        let settingsStore = SettingsStore(
             repository: SqlDelightSettingsRepository(database: databases.user),
         )
-        let goal = returningGoalStore(databases: databases, startingWeightLb: weights.state.value.currentWeightLb)
-        self.weightStore = weights
-        self.settingsStore = settings
-        _weightState = State(initialValue: weights.state.value)
-        _settingsState = State(initialValue: settings.state.value)
-        _goalStore = State(initialValue: goal)
-        _goalState = State(initialValue: goal.state.value)
+        let goalStore = returningGoalStore(
+            databases: databases,
+            startingWeightLb: weightStore.state.value.currentWeightLb,
+        )
+        _weights = State(initialValue: HeldStore(store: weightStore, state: weightStore.state.value))
+        _settings = State(initialValue: HeldStore(store: settingsStore, state: settingsStore.state.value))
+        _goal = State(initialValue: HeldStore(store: goalStore, state: goalStore.state.value))
     }
 
     var body: some View {
@@ -65,6 +74,15 @@ struct ProgressScreen: View {
             if reduceMotion {
                 transaction.animation = .easeOut(duration: 0.01)
             }
+        }
+        .task {
+            weights.collect(weightStore.state)
+        }
+        .task {
+            settings.collect(settings.store.state)
+        }
+        .task {
+            goal.collect(goalStore.state)
         }
         .onChange(of: goalState.goalReturned) { _, returned in
             guard returned else { return }
@@ -156,8 +174,7 @@ struct ProgressScreen: View {
                         databases: databases,
                         startingWeightLb: weightStore.state.value.currentWeightLb,
                     )
-                    goalStore = next
-                    goalState = next.state.value
+                    goal.replace(store: next, state: next.state.value, states: next.state)
                     path.append(ProgressPage.goal)
                 }
                 borderButton(title: "progress_personal", identifier: "progressPersonal") {

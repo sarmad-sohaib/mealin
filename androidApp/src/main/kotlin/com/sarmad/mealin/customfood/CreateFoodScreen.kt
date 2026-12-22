@@ -25,8 +25,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -35,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
 import com.sarmad.mealin.db.InstalledDatabases
 import kotlin.time.Clock
-import kotlinx.coroutines.launch
 
 private const val guestUserId = 1L
 
@@ -46,15 +46,19 @@ fun CreateFoodScreen(
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val store = remember(databases) {
-        CreateFoodStore(
+    val held = storeHolder(key = "create-food") {
+        val store = CreateFoodStore(
             foods = SqlDelightCustomFoodRepository(user = databases.user),
             clock = Clock.System,
             userId = guestUserId,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by store.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     var name by remember { mutableStateOf("") }
     var calories by remember { mutableStateOf("") }
     var protein by remember { mutableStateOf("") }
@@ -132,18 +136,16 @@ fun CreateFoodScreen(
         )
         Button(
             onClick = {
-                scope.launch {
-                    store.apply(
-                        CreateFoodIntent.Save(
-                            name = name,
-                            calories = calories.toFloatOrNull() ?: -1f,
-                            protein = protein.toFloatOrNull() ?: -1f,
-                            carbs = carbs.toFloatOrNull() ?: -1f,
-                            fat = fat.toFloatOrNull() ?: -1f,
-                            servingQuantity = serving.toFloatOrNull() ?: -1f,
-                        ),
-                    )
-                }
+                held.apply(
+                    CreateFoodIntent.Save(
+                        name = name,
+                        calories = calories.toFloatOrNull() ?: -1f,
+                        protein = protein.toFloatOrNull() ?: -1f,
+                        carbs = carbs.toFloatOrNull() ?: -1f,
+                        fat = fat.toFloatOrNull() ?: -1f,
+                        servingQuantity = serving.toFloatOrNull() ?: -1f,
+                    ),
+                )
             },
             modifier = Modifier
                 .fillMaxWidth()

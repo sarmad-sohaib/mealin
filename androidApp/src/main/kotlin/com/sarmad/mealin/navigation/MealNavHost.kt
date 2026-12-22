@@ -11,12 +11,12 @@ package com.sarmad.mealin.navigation
 
 import android.app.Activity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.heldEntryDecorators
+import com.sarmad.mealin.hold.storeHolder
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -42,7 +42,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import com.sarmad.mealin.home.DayBudget
 import com.sarmad.mealin.home.DayMeals
@@ -73,7 +72,6 @@ import com.sarmad.mealin.water.WaterScreen
 import com.sarmad.mealin.water.WaterStore
 import java.util.Locale
 import kotlin.time.Clock
-import kotlinx.coroutines.launch
 
 @Serializable
 enum class MealRoute : NavKey {
@@ -102,27 +100,28 @@ fun MealNavHost(
     val backStack = rememberNavBackStack(opened)
     NavDisplay(
         backStack = backStack,
+        entryDecorators = heldEntryDecorators(),
         onBack = { backStack.pop() },
         entryProvider = entryProvider {
             entry(MealRoute.Water) {
-                val waterStore = remember(databases) {
-                    WaterStore(
+                val held = storeHolder(key = "fixture-water") {
+                    val store = WaterStore(
                         repository = SqlDelightWaterRepository(
                             database = databases.water,
                             userDatabase = databases.user,
                         ),
                         clock = Clock.System,
                     )
+                    StoreBinding(
+                        model = store,
+                        state = store.state,
+                        applyIntent = store::apply,
+                    )
                 }
-                val state by waterStore.state.collectAsState()
-                val scope = rememberCoroutineScope()
+                val state by held.state.collectAsState()
                 WaterScreen(
                     state = state,
-                    onIntent = { intent ->
-                        scope.launch {
-                            waterStore.apply(intent)
-                        }
-                    },
+                    onIntent = held::apply,
                     onOpen = { name ->
                         val next = when (name) {
                             "onboarding" -> MealRoute.Onboarding
@@ -187,34 +186,31 @@ private class ClosedWaterRepository : WaterRepository {
 
 @Composable
 private fun OnboardingRoute() {
-    val onboardingStore = remember {
-        OnboardingStore(
+    val held = storeHolder(key = "fixture-onboarding") {
+        val store = OnboardingStore(
             repository = ClosedOnboardingRepository(),
             locale = AppLocale(
                 languageTag = Locale.getDefault().toLanguageTag(),
             ),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by onboardingStore.state.collectAsState()
-    val intents = remember { Channel<OnboardingIntent>(capacity = Channel.UNLIMITED) }
-    LaunchedEffect(onboardingStore) {
-        for (intent in intents) {
-            onboardingStore.apply(intent)
-        }
-    }
+    val state by held.state.collectAsState()
     OnboardingScreen(
         state = state,
-        onIntent = { intent ->
-            intents.trySend(intent)
-        },
+        onIntent = held::apply,
     )
 }
 
 @Composable
 private fun FoodRoute(databases: InstalledDatabases) {
-    val foodStore = remember(databases) {
-        FoodLogStore(
+    val held = storeHolder(key = "fixture-food") {
+        val store = FoodLogStore(
             search = SqlDelightFoodSearch(databases.catalog),
             meals = SqlDelightMealLogRepository(
                 catalog = databases.catalog,
@@ -222,16 +218,16 @@ private fun FoodRoute(databases: InstalledDatabases) {
             ),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by foodStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     FoodScreen(
         state = state,
-        onIntent = { intent ->
-            scope.launch {
-                foodStore.apply(intent)
-            }
-        },
+        onIntent = held::apply,
     )
 }
 
@@ -278,14 +274,18 @@ private class MemoryBookmarkRepository : BookmarkRepository {
 
 @Composable
 private fun RecipesRoute() {
-    val recipeStore = remember {
-        RecipeStore(
+    val held = storeHolder(key = "fixture-recipes") {
+        val store = RecipeStore(
             baseUrl = forkueBaseUrl,
             http = mealHttpClient(androidHttpEngine()),
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by recipeStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     RecipeScreen(
         state = state,
         bookmarks = BookmarkState(
@@ -295,35 +295,31 @@ private fun RecipesRoute() {
             error = null,
         ),
         reduceMotion = true,
-        onIntent = { intent ->
-            scope.launch {
-                recipeStore.apply(intent)
-            }
-        },
+        onIntent = held::apply,
         onBookmark = {},
     )
 }
 
 @Composable
 private fun HomeRoute() {
-    val homeStore = remember {
-        HomeDayStore(
+    val held = storeHolder(key = "fixture-home") {
+        val store = HomeDayStore(
             meals = ClosedDayMeals(),
             water = ClosedWaterRepository(),
             budget = ClosedDayBudget(),
             burn = ZeroDayBurn,
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by homeStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     HomeScreen(
         state = state,
-        onIntent = { intent ->
-            scope.launch {
-                homeStore.apply(intent)
-            }
-        },
+        onIntent = held::apply,
         onMealShortcut = {},
     )
 }
@@ -348,27 +344,27 @@ private class ClosedDayBudget : DayBudget {
 
 @Composable
 private fun SettingsRoute() {
-    val settingsStore = remember {
-        SettingsStore(
+    val held = storeHolder(key = "fixture-settings") {
+        val store = SettingsStore(
             repository = ClosedSettingsRepository(),
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by settingsStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     SettingsScreen(
         state = state,
-        onIntent = { intent ->
-            scope.launch {
-                settingsStore.apply(intent)
-            }
-        },
+        onIntent = held::apply,
     )
 }
 
 @Composable
 private fun BookmarksRoute() {
-    val bookmarkStore = remember {
-        BookmarkStore(
+    val held = storeHolder(key = "fixture-bookmarks") {
+        val store = BookmarkStore(
             bookmarks = MemoryBookmarkRepository(),
             recipes = RecipeStore(
                 baseUrl = "https://example.test",
@@ -376,38 +372,38 @@ private fun BookmarksRoute() {
             ),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by bookmarkStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     BookmarkScreen(
         state = state,
-        onIntent = { intent ->
-            scope.launch {
-                bookmarkStore.apply(intent)
-            }
-        },
+        onIntent = held::apply,
     )
 }
 
 @Composable
 private fun CameraRoute() {
-    val cameraStore = remember {
-        CameraStore(
+    val held = storeHolder(key = "fixture-camera") {
+        val store = CameraStore(
             recognizer = HttpFoodRecognizer(
                 baseUrl = "https://example.test",
                 http = mealHttpClient(androidHttpEngine()),
             ),
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by cameraStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     CameraScreen(
         state = state,
-        onIntent = { intent ->
-            scope.launch {
-                cameraStore.apply(intent)
-            }
-        },
+        onIntent = held::apply,
     )
 }
 

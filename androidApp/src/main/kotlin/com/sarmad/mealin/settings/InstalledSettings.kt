@@ -24,8 +24,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,7 +48,6 @@ import com.sarmad.mealin.weight.SqlDelightWeightRepository
 import com.sarmad.mealin.weight.WeightState
 import com.sarmad.mealin.weight.WeightStore
 import kotlin.time.Clock
-import kotlinx.coroutines.launch
 
 @Serializable
 private enum class SettingsPage : NavKey {
@@ -68,38 +68,48 @@ fun InstalledSettings(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val settingsStore = remember(databases) {
-        SettingsStore(
+    val settingsHeld = storeHolder(key = "installed-settings") {
+        val store = SettingsStore(
             repository = SqlDelightSettingsRepository(database = databases.user),
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val waterStore = remember(databases) {
-        WaterStore(
+    val waterHeld = storeHolder(key = "installed-settings-water") {
+        val store = WaterStore(
             repository = SqlDelightWaterRepository(
                 database = databases.water,
                 userDatabase = databases.user,
             ),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val weightStore = remember(databases) {
-        WeightStore(
+    val weightHeld = storeHolder(key = "installed-settings-weight") {
+        val store = WeightStore(
             repository = SqlDelightWeightRepository(database = databases.user),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val settingsState by settingsStore.state.collectAsState()
-    val waterState by waterStore.state.collectAsState()
-    val weightState by weightStore.state.collectAsState()
+    val settingsState by settingsHeld.state.collectAsState()
+    val waterState by waterHeld.state.collectAsState()
+    val weightState by weightHeld.state.collectAsState()
     val theme = rememberInstalledTheme()
     val backStack = rememberNavBackStack(SettingsPage.Hub)
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val onIntent: (SettingsIntent) -> Unit = { intent ->
-        scope.launch {
-            settingsStore.apply(intent)
-        }
-    }
+    val onIntent: (SettingsIntent) -> Unit = settingsHeld::apply
     val transition = navMotion(
         reduceMotion = reduceMotion,
         motion = MaterialTheme.motionScheme,

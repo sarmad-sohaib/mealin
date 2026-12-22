@@ -14,8 +14,7 @@ struct BarcodeScreen: View {
     let mealType: String
     let onBack: () -> Void
     let onLogged: () -> Void
-    @State private var store: BarcodeStore
-    @State private var barcodeState: BarcodeState
+    @State private var held: HeldStore<BarcodeStore, BarcodeState>
 
     @MainActor
     init(
@@ -29,8 +28,13 @@ struct BarcodeScreen: View {
         self.onBack = onBack
         self.onLogged = onLogged
         let store = makeBarcodeStore(databases: databases)
-        _store = State(initialValue: store)
-        _barcodeState = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
+
+    private var store: BarcodeStore { held.store }
+    private var barcodeState: BarcodeState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
     }
 
     var body: some View {
@@ -65,9 +69,7 @@ struct BarcodeScreen: View {
         }
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
         .task {
-            for await next in store.state {
-                barcodeState = next
-            }
+            held.collect(store.state)
         }
     }
 

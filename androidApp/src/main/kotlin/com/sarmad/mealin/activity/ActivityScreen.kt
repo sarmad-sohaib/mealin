@@ -26,12 +26,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -55,7 +58,6 @@ import com.sarmad.mealin.activitylog.ActivityStore
 import com.sarmad.mealin.activitylog.SqlDelightActivityLogRepository
 import com.sarmad.mealin.db.InstalledDatabases
 import kotlin.time.Clock
-import kotlinx.coroutines.launch
 
 private val DeepGreen = Color(0xFF01493E)
 private val BrightGreen = Color(0xFF22C55E)
@@ -73,18 +75,55 @@ fun ActivityScreen(
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val store = remember(databases) {
-        ActivityStore(
+    val held = storeHolder(key = "activity") {
+        val store = ActivityStore(
             repository = SqlDelightActivityLogRepository(
                 catalog = databases.catalog,
                 user = databases.user,
             ),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by store.state.collectAsState()
+    val state by held.state.collectAsState()
     val backStack = rememberNavBackStack(ActivityPage.Today)
-    val scope = rememberCoroutineScope()
+    var openingId by rememberSaveable { mutableStateOf(-1L) }
+    var loggingMinutes by rememberSaveable { mutableStateOf(-1) }
+    var closing by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openingId) {
+        val activityId = openingId
+        if (activityId < 0L) {
+            return@LaunchedEffect
+        }
+        held.applyJoin(ActivityIntent.OpenActivity(activityId = activityId))
+        openingId = -1L
+        if (held.state.value.selectedActivityId != 0L) {
+            backStack.add(ActivityPage.Log)
+        }
+    }
+    LaunchedEffect(loggingMinutes) {
+        val minutes = loggingMinutes
+        if (minutes < 0) {
+            return@LaunchedEffect
+        }
+        held.applyJoin(ActivityIntent.Log(minutes = minutes))
+        loggingMinutes = -1
+        if (held.state.value.selectedActivityId == 0L) {
+            backStack.popToRoot()
+        }
+    }
+    LaunchedEffect(closing) {
+        if (!closing) {
+            return@LaunchedEffect
+        }
+        held.applyJoin(ActivityIntent.CloseActivity)
+        closing = false
+        backStack.pop()
+    }
     MaterialExpressiveTheme(
         colorScheme = lightColorScheme(
             primary = DeepGreen,
@@ -120,12 +159,7 @@ fun ActivityScreen(
                     ListPage(
                         state = state,
                         onOpen = { activityId ->
-                            scope.launch {
-                                store.apply(ActivityIntent.OpenActivity(activityId = activityId))
-                                if (store.state.value.selectedActivityId != 0L) {
-                                    backStack.add(ActivityPage.Log)
-                                }
-                            }
+                            openingId = activityId
                         },
                         onBack = { backStack.pop() },
                     )
@@ -134,23 +168,13 @@ fun ActivityScreen(
                     LogPage(
                         state = state,
                         onLevel = { levelId ->
-                            scope.launch {
-                                store.apply(ActivityIntent.SelectLevel(levelId = levelId))
-                            }
+                            held.apply(ActivityIntent.SelectLevel(levelId = levelId))
                         },
                         onLog = { minutes ->
-                            scope.launch {
-                                store.apply(ActivityIntent.Log(minutes = minutes))
-                                if (store.state.value.selectedActivityId == 0L) {
-                                    backStack.popToRoot()
-                                }
-                            }
+                            loggingMinutes = minutes
                         },
                         onBack = {
-                            scope.launch {
-                                store.apply(ActivityIntent.CloseActivity)
-                                backStack.pop()
-                            }
+                            closing = true
                         },
                     )
                 }

@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-None.
+- [071 Platform holders keep the store alive across rotation](071-platform-holders-keep-the-store.md) — Depends: 050
 
 ## Blocked
 

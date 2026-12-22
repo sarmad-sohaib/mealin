@@ -10,19 +10,23 @@ import SharedLogic
 // The view does not parse recipe JSON and does not recompute calories.
 
 struct BookmarkScreen: View {
-    private let store: BookmarkStore
     private let keepsFedState: Bool
-    @State private var state: BookmarkState
+    @State private var held: HeldStore<BookmarkStore, BookmarkState>
     @State private var recordedIntent = ""
 
+    private var store: BookmarkStore { held.store }
+    private var state: BookmarkState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: BookmarkStore) {
-        self.store = store
         if ProcessInfo.processInfo.arguments.contains("-BookmarkFixture") {
             keepsFedState = true
-            _state = State(initialValue: stubBookmarkState())
+            _held = State(initialValue: HeldStore(store: store, state: stubBookmarkState()))
         } else {
             keepsFedState = false
-            _state = State(initialValue: store.state.value)
+            _held = State(initialValue: HeldStore(store: store, state: store.state.value))
         }
     }
 
@@ -114,9 +118,7 @@ struct BookmarkScreen: View {
             if keepsFedState {
                 return
             }
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

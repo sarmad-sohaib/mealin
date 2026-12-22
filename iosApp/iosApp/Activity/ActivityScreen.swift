@@ -14,11 +14,16 @@ private enum ActivityPage: Hashable {
 }
 
 struct ActivityScreen: View {
-    private let store: ActivityStore
-    @State private var activityState: ActivityState
+    @State private var held: HeldStore<ActivityStore, ActivityState>
     @State private var path = NavigationPath()
     @State private var typed = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var store: ActivityStore { held.store }
+    private var activityState: ActivityState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
 
     init(databases: InstalledDatabases) {
         let store = ActivityStore(
@@ -28,8 +33,7 @@ struct ActivityScreen: View {
             ),
             clock: SystemClockKt.systemClock(),
         )
-        self.store = store
-        _activityState = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
     var body: some View {
@@ -50,6 +54,9 @@ struct ActivityScreen: View {
             if reduceMotion {
                 transaction.animation = .easeOut(duration: 0.01)
             }
+        }
+        .task {
+            held.collect(store.state)
         }
     }
 

@@ -21,8 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
 import com.sarmad.mealin.db.InstalledDatabases
-import kotlinx.coroutines.launch
 
 @Composable
 fun BarcodeScreen(
@@ -41,16 +40,20 @@ fun BarcodeScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val store = remember(databases) {
+    val held = storeHolder(key = "barcode") {
         val probe = barcodeProbe(context)
-        makeBarcodeStore(
+        val store = makeBarcodeStore(
             databases = databases,
             context = context,
             probe = probe,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by store.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     LaunchedEffect(state.logged?.foodLogId) {
         if (state.logged != null) {
             onLogged()
@@ -80,9 +83,7 @@ fun BarcodeScreen(
         }
         Button(
             onClick = {
-                scope.launch {
-                    store.apply(BarcodeIntent.Scan)
-                }
+                held.apply(BarcodeIntent.Scan)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -99,9 +100,7 @@ fun BarcodeScreen(
             )
             Button(
                 onClick = {
-                    scope.launch {
-                        store.apply(BarcodeIntent.Log(mealType = mealType))
-                    }
+                    held.apply(BarcodeIntent.Log(mealType = mealType))
                 },
                 modifier = Modifier
                     .fillMaxWidth()

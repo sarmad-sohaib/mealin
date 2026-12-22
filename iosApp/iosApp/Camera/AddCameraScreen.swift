@@ -14,8 +14,7 @@ struct AddCameraScreen: View {
     let mealType: String
     let onBack: () -> Void
     let onLogged: () -> Void
-    @State private var store: CameraStore
-    @State private var cameraState: CameraState
+    @State private var held: HeldStore<CameraStore, CameraState>
     @State private var prompt = ""
     @FocusState private var promptFocused: Bool
 
@@ -31,8 +30,13 @@ struct AddCameraScreen: View {
         self.onBack = onBack
         self.onLogged = onLogged
         let store = makeAddCameraStore(databases: databases)
-        _store = State(initialValue: store)
-        _cameraState = State(initialValue: store.state.value)
+        _held = State(initialValue: HeldStore(store: store, state: store.state.value))
+    }
+
+    private var store: CameraStore { held.store }
+    private var cameraState: CameraState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
     }
 
     var body: some View {
@@ -77,9 +81,7 @@ struct AddCameraScreen: View {
         .scrollDismissesKeyboard(.immediately)
         .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
         .task {
-            for await next in store.state {
-                cameraState = next
-            }
+            held.collect(store.state)
         }
     }
 

@@ -127,9 +127,20 @@ class ProgressJourneyTest {
 
         composeRule.activityRule.scenario.recreate()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            textOrEmpty(tag = "start-today-calories").isNotEmpty()
+            textOrEmpty(tag = "progress-gender") == "MALE" &&
+                textOrEmpty(tag = "progress-age") == "0" &&
+                textOrEmpty(tag = "progress-height") == "0"
         }
-        composeRule.onNodeWithTag("home-place-progress").performClick()
+        composeRule.onNodeWithTag("progress-back", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 8_000) {
+            textOrEmpty(tag = "progress-settings-goal") == "LooseWeight" &&
+                textOrEmpty(tag = "progress-settings-target") == target
+        }
+        composeRule.onNodeWithTag("progress-back", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {
             textOrEmpty(tag = "progress-weight") == "180" &&
                 textOrEmpty(tag = "progress-goal") == "LooseWeight" &&

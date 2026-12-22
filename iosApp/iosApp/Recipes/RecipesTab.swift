@@ -15,12 +15,18 @@ private enum RecipePage: Hashable {
 }
 
 struct RecipesTab: View {
-    private let recipeStore: RecipeStore
-    private let bookmarkStore: BookmarkStore
-    @State private var recipeState: RecipeState
-    @State private var bookmarkState: BookmarkState
+    @State private var recipes: HeldStore<RecipeStore, RecipeState>
+    @State private var bookmarks: HeldStore<BookmarkStore, BookmarkState>
     @State private var path = NavigationPath()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var recipeStore: RecipeStore { recipes.store }
+    private var bookmarkStore: BookmarkStore { bookmarks.store }
+    private var recipeState: RecipeState {
+        get { recipes.state }
+        nonmutating set { recipes.state = newValue }
+    }
+    private var bookmarkState: BookmarkState { bookmarks.state }
 
     init(databases: InstalledDatabases) {
         let local = ProcessInfo.processInfo.arguments.contains("-RecipesLocal")
@@ -28,16 +34,14 @@ struct RecipesTab: View {
             ? LocalForkueClientKt.localForkueClient()
             : MealHttpClientKt.mealHttpClient(engine: IosEngineKt.iosHttpEngine())
         let base = local ? RecipeModelsKt.localForkueBaseUrl : RecipeModelsKt.forkueBaseUrl
-        let recipes = RecipeStore(baseUrl: base, http: http)
-        let bookmarks = BookmarkStore(
+        let recipeStore = RecipeStore(baseUrl: base, http: http)
+        let bookmarkStore = BookmarkStore(
             bookmarks: SqlDelightBookmarkRepository(user: databases.user),
-            recipes: recipes,
+            recipes: recipeStore,
             clock: SystemClockKt.systemClock(),
         )
-        self.recipeStore = recipes
-        self.bookmarkStore = bookmarks
-        _recipeState = State(initialValue: recipes.state.value)
-        _bookmarkState = State(initialValue: bookmarks.state.value)
+        _recipes = State(initialValue: HeldStore(store: recipeStore, state: recipeStore.state.value))
+        _bookmarks = State(initialValue: HeldStore(store: bookmarkStore, state: bookmarkStore.state.value))
     }
 
     var body: some View {
@@ -62,14 +66,10 @@ struct RecipesTab: View {
         .task {
             try? await recipeStore.apply(intent: RecipeIntentLoadList())
             recipeState = recipeStore.state.value
-            for await next in recipeStore.state {
-                recipeState = next
-            }
+            recipes.collect(recipeStore.state)
         }
         .task {
-            for await next in bookmarkStore.state {
-                bookmarkState = next
-            }
+            bookmarks.collect(bookmarkStore.state)
         }
     }
 

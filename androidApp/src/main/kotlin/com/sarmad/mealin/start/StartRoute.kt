@@ -9,8 +9,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import com.sarmad.mealin.activity.ActivityScreen
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.AddFoodScreen
@@ -29,49 +30,76 @@ import com.sarmad.mealin.seam.AppLocale
 import java.util.Locale
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @Composable
 fun StartRoute(databases: InstalledDatabases) {
-    val store = remember(databases) {
-        StartStore(
+    val started = storeHolder(key = "start") {
+        val store = StartStore(
             repository = SqlDelightOnboardingRepository(database = databases.user),
             guest = SqlDelightGuestCalorieWriter(database = databases.user),
             locale = AppLocale(languageTag = Locale.getDefault().toLanguageTag()),
             clock = Clock.System,
             io = Dispatchers.IO,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val profileStore = remember(databases) {
-        OnboardingStore(
+    val profile = storeHolder(key = "start-profile") {
+        val store = OnboardingStore(
             repository = SqlDelightOnboardingRepository(database = databases.user),
             locale = AppLocale(languageTag = Locale.getDefault().toLanguageTag()),
             clock = Clock.System,
             opening = OnboardingStep.Body,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val homeStore = remember(databases) { todayStore(databases) }
-    val mealStore = remember(databases) { mealDetailStore(databases) }
-    val waterStore = remember(databases) {
-        WaterStore(
+    val home = storeHolder(key = "start-home") {
+        val store = todayStore(databases)
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
+    }
+    val meal = storeHolder(key = "start-meal") {
+        val store = mealDetailStore(databases)
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
+    }
+    val water = storeHolder(key = "start-water") {
+        val store = WaterStore(
             repository = SqlDelightWaterRepository(
                 database = databases.water,
                 userDatabase = databases.user,
             ),
             clock = Clock.System,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
     var weight by remember(databases) { mutableStateOf(todayWeight(user = databases.user)) }
-    val state by store.state.collectAsState()
-    val profileState by profileStore.state.collectAsState()
-    val homeState by homeStore.state.collectAsState()
-    val mealState by mealStore.state.collectAsState()
-    val waterState by waterStore.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by started.state.collectAsState()
+    val profileState by profile.state.collectAsState()
+    val homeState by home.state.collectAsState()
+    val mealState by meal.state.collectAsState()
+    val waterState by water.state.collectAsState()
     LaunchedEffect(state.step) {
         if (state.step == StartStep.Today) {
             weight = todayWeight(user = databases.user)
-            homeStore.apply(HomeDayIntent.ShowDay(date = homeStore.state.value.date))
+            home.apply(HomeDayIntent.ShowDay(date = home.state.value.date))
         }
     }
     StartScreen(
@@ -82,44 +110,16 @@ fun StartRoute(databases: InstalledDatabases) {
         waterState = waterState,
         weight = weight,
         reduceMotion = rememberReduceMotion(),
-        onIntent = { intent ->
-            scope.launch {
-                store.apply(intent)
-            }
-        },
-        onProfileIntent = { intent ->
-            scope.launch {
-                profileStore.apply(intent)
-            }
-        },
-        onHomeIntent = { intent ->
-            scope.launch {
-                homeStore.apply(intent)
-            }
-        },
-        onMealIntent = { intent ->
-            scope.launch {
-                mealStore.apply(intent)
-            }
-        },
+        onIntent = started::apply,
+        onProfileIntent = profile::apply,
+        onHomeIntent = home::apply,
+        onMealIntent = meal::apply,
         onMealClosed = {
-            scope.launch {
-                homeStore.apply(
-                    HomeDayIntent.ShowDay(date = homeStore.state.value.date),
-                )
-            }
+            home.apply(HomeDayIntent.ShowDay(date = home.state.value.date))
         },
-        onWaterIntent = { intent ->
-            scope.launch {
-                waterStore.apply(intent)
-            }
-        },
+        onWaterIntent = water::apply,
         onWaterClosed = {
-            scope.launch {
-                homeStore.apply(
-                    HomeDayIntent.ShowDay(date = homeStore.state.value.date),
-                )
-            }
+            home.apply(HomeDayIntent.ShowDay(date = home.state.value.date))
         },
         activities = {
             ActivityScreen(
@@ -138,11 +138,7 @@ fun StartRoute(databases: InstalledDatabases) {
                 databases = databases,
                 reduceMotion = rememberReduceMotion(),
                 onLogged = {
-                    scope.launch {
-                        homeStore.apply(
-                            HomeDayIntent.ShowDay(date = homeStore.state.value.date),
-                        )
-                    }
+                    home.apply(HomeDayIntent.ShowDay(date = home.state.value.date))
                 },
             )
         },

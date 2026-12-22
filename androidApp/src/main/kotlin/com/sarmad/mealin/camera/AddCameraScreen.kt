@@ -24,8 +24,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.StoreBinding
+import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -35,7 +36,6 @@ import com.sarmad.mealin.R
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.recognizer.RecognizerError
 import com.sarmad.mealin.recognizer.RecognizerResult
-import kotlinx.coroutines.launch
 
 @Composable
 fun AddCameraScreen(
@@ -46,14 +46,18 @@ fun AddCameraScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val store = remember(databases) {
-        makeCameraStore(
+    val held = storeHolder(key = "add-camera") {
+        val store = makeCameraStore(
             databases = databases,
             context = context,
         )
+        StoreBinding(
+            model = store,
+            state = store.state,
+            applyIntent = store::apply,
+        )
     }
-    val state by store.state.collectAsState()
-    val scope = rememberCoroutineScope()
+    val state by held.state.collectAsState()
     var prompt by remember { mutableStateOf("") }
     LaunchedEffect(state.logged?.foodLogId) {
         if (state.logged != null) {
@@ -96,9 +100,7 @@ fun AddCameraScreen(
         )
         Button(
             onClick = {
-                scope.launch {
-                    store.apply(CameraIntent.Describe(prompt = prompt))
-                }
+                held.apply(CameraIntent.Describe(prompt = prompt))
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,9 +110,7 @@ fun AddCameraScreen(
         }
         Button(
             onClick = {
-                scope.launch {
-                    store.apply(CameraIntent.Scan(photo = recordedCameraPhoto()))
-                }
+                held.apply(CameraIntent.Scan(photo = recordedCameraPhoto()))
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -127,9 +127,7 @@ fun AddCameraScreen(
             )
             Button(
                 onClick = {
-                    scope.launch {
-                        store.apply(CameraIntent.Log(mealType = mealType))
-                    }
+                    held.apply(CameraIntent.Log(mealType = mealType))
                 },
                 modifier = Modifier
                     .fillMaxWidth()

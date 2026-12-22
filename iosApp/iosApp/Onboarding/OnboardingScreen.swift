@@ -7,20 +7,27 @@ import SharedLogic
 // The budget on the last step is the calorieBudget already on OnboardingState.
 
 struct OnboardingScreen: View {
-    private let store: OnboardingStore
     private let keepsFedBudget: Bool
-    @State private var state: OnboardingState
+    @State private var held: HeldStore<OnboardingStore, OnboardingState>
     @State private var recordedIntent = ""
     @State private var tail: Task<Void, Never>?
 
+    private var store: OnboardingStore { held.store }
+    private var state: OnboardingState {
+        get { held.state }
+        nonmutating set { held.state = newValue }
+    }
+
     init(store: OnboardingStore) {
-        self.store = store
         if let budget = onboardingFixtureBudget() {
             keepsFedBudget = true
-            _state = State(initialValue: fedOnboardingState(store: store, budget: budget))
+            _held = State(initialValue: HeldStore(
+                store: store,
+                state: fedOnboardingState(store: store, budget: budget),
+            ))
         } else {
             keepsFedBudget = false
-            _state = State(initialValue: store.state.value)
+            _held = State(initialValue: HeldStore(store: store, state: store.state.value))
         }
     }
 
@@ -58,9 +65,7 @@ struct OnboardingScreen: View {
             if keepsFedBudget {
                 return
             }
-            for await next in store.state {
-                state = next
-            }
+            held.collect(store.state)
         }
     }
 

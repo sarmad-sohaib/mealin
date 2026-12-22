@@ -128,7 +128,8 @@ fun TodayBoard(
 ) {
     val backStack = rememberNavBackStack(TodayKey.Day)
     val leave: () -> Unit = {
-        when (val top = backStack.lastOrNull()) {
+        val top = backStack.lastOrNull()
+        when (top) {
             TodayKey.Water -> onWaterClosed()
             is TodayKey.Meal -> onMealClosed()
             else -> Unit

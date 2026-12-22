@@ -22,8 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.sarmad.mealin.hold.heldEntryDecorators
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -88,7 +89,8 @@ fun HomePlaces(
     modifier: Modifier = Modifier,
     today: @Composable (openAdd: () -> Unit) -> Unit,
 ) {
-    var place by remember { mutableStateOf(HomePlace.Today) }
+    var placeName by rememberSaveable { mutableStateOf(HomePlace.Today.name) }
+    val place = HomePlace.valueOf(placeName)
     val todayStack = rememberNavBackStack(HomePlace.Today)
     val activitiesStack = rememberNavBackStack(HomePlace.Activities)
     val addStack = rememberNavBackStack(HomePlace.Add)
@@ -117,13 +119,14 @@ fun HomePlaces(
     ) {
         NavDisplay(
             backStack = backStack,
+            entryDecorators = heldEntryDecorators(),
             modifier = Modifier.weight(1f),
             onBack = { backStack.pop() },
             transitionSpec = transition,
             popTransitionSpec = transition,
             entryProvider = entryProvider {
                 entry(HomePlace.Today) {
-                    today { place = HomePlace.Add }
+                    today { placeName = HomePlace.Add.name }
                 }
                 entry(HomePlace.Activities) {
                     activities()
@@ -141,7 +144,7 @@ fun HomePlaces(
         )
         HomeBar(
             place = place,
-            onPlace = { selected -> place = selected },
+            onPlace = { selected -> placeName = selected.name },
         )
     }
 }
