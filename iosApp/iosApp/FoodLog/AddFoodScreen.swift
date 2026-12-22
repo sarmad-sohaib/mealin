@@ -500,7 +500,7 @@ private func addFoodStore(databases: InstalledDatabases) -> FoodLogStore {
     )
 }
 
-private func nameSearchClient() -> HttpClient {
+private func nameSearchClient() -> Ktor_client_coreHttpClient {
     let args = ProcessInfo.processInfo.arguments
     if args.contains("-OpenFoodFactsLocal") {
         return OpenFoodFactsProbeClientKt.openFoodFactsProbeClient(

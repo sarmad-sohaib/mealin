@@ -41,12 +41,20 @@ func makeFoodLogStore(databases: InstalledDatabases) -> FoodLogStore {
             search: FixedFoodSearchRepository(),
             meals: FixedMealLogRepository(),
             clock: SystemClockKt.systemClock(),
+            nameSearch: ClosedOpenFoodFactsNameSearch.shared,
+            customFoods: nil,
+            storedLog: nil,
+            userId: 1,
         )
     }
     return FoodLogStore(
         search: SqlDelightFoodSearch(database: databases.catalog),
         meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
         clock: SystemClockKt.systemClock(),
+        nameSearch: ClosedOpenFoodFactsNameSearch.shared,
+        customFoods: nil,
+        storedLog: nil,
+        userId: 1,
     )
 }
 
