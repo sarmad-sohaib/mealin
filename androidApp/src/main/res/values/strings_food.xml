@@ -3,6 +3,9 @@
     <string name="food_kcal">%1$.0f kcal</string>
     <string name="food_query">Food name</string>
     <string name="food_search">Search</string>
+    <string name="food_off_search">Search Open Food Facts</string>
+    <string name="food_off_needs_connection">Open Food Facts needs a connection</string>
+    <string name="food_off_unreadable">That Open Food Facts response could not be read</string>
     <string name="food_log">Log meal</string>
     <string name="food_tab_all">All</string>
     <string name="food_tab_my_foods">My foods</string>

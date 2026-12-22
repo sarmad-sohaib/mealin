@@ -7,6 +7,7 @@ package com.sarmad.mealin.foodlog
 
 import com.sarmad.mealin.barcode.SqlDelightStoredFoodLog
 import com.sarmad.mealin.barcode.barcodeFoodIdStart
+import com.sarmad.mealin.barcode.openFoodFactsBaseUrl
 import com.sarmad.mealin.customfood.CustomFoodStore
 import com.sarmad.mealin.customfood.SqlDelightCustomFoodRepository
 import com.sarmad.mealin.db.CatalogDatabase
@@ -192,7 +193,7 @@ private fun openNameSearch(responseBody: String?): OpenedNameSearch {
         ids = IncrementingIdGenerator(start = barcodeFoodIdStart(foods = repository)),
         clock = clock,
     )
-    val engine = MockEngine { request ->
+    val engine = MockEngine {
         if (responseBody == null) {
             throw IllegalStateException("name search network is closed")
         }
@@ -215,11 +216,9 @@ private fun openNameSearch(responseBody: String?): OpenedNameSearch {
         nameSearch = HttpOpenFoodFactsNameSearch(
             baseUrl = openFoodFactsBaseUrl,
             http = mealHttpClient(engine),
-            foods = foods,
-            userId = 1L,
         ),
+        customFoods = foods,
         storedLog = SqlDelightStoredFoodLog(user = user),
-        customFoods = repository,
     )
     return OpenedNameSearch(
         store = store,

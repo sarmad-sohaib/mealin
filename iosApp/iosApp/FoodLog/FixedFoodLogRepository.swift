@@ -55,6 +55,8 @@ func fedFoodLogState() -> FoodLogState {
         results: [fixtureFoodHit()],
         logged: fixtureLoggedFood(),
         shown: nil,
+        remoteResults: [],
+        remoteFailure: nil,
     )
 }
 

@@ -43,6 +43,7 @@ import com.sarmad.mealin.hold.storeHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -144,8 +145,12 @@ fun AddFoodScreen(
     onLogged: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val held = storeHolder(key = "add-food") {
-        val store = addFoodStore(databases)
+        val store = addFoodStore(
+            databases = databases,
+            context = context,
+        )
         StoreBinding(
             model = store,
             state = store.state,
@@ -158,6 +163,7 @@ fun AddFoodScreen(
     var meal by remember { mutableStateOf(AddMeal.Breakfast) }
     var query by remember { mutableStateOf("") }
     var openingFood by rememberSaveable { mutableStateOf(-1L) }
+    var pickingRemote by rememberSaveable { mutableStateOf("") }
     val backStack = rememberNavBackStack(AddKey.Search)
     LaunchedEffect(databases) {
         shelves = readFoodShelves(databases)
@@ -176,6 +182,18 @@ fun AddFoodScreen(
         openingFood = -1L
         if (held.state.value.shown?.id == foodId) {
             backStack.add(AddKey.Detail(foodId = foodId))
+        }
+    }
+    LaunchedEffect(pickingRemote) {
+        val code = pickingRemote
+        if (code.isEmpty()) {
+            return@LaunchedEffect
+        }
+        held.applyJoin(FoodLogIntent.PickRemote(code = code))
+        pickingRemote = ""
+        val shown = held.state.value.shown
+        if (shown != null) {
+            backStack.add(AddKey.Detail(foodId = shown.id))
         }
     }
     val transition = navMotion(
@@ -200,6 +218,8 @@ fun AddFoodScreen(
                     onMeal = { meal = it },
                     shelves = shelves,
                     results = state.results,
+                    remoteResults = state.remoteResults,
+                    remoteFailure = state.remoteFailure,
                     onSearch = {
                         shelf = AddShelf.All
                         held.apply(
@@ -210,8 +230,17 @@ fun AddFoodScreen(
                             ),
                         )
                     },
+                    onSearchOpenFoodFacts = {
+                        shelf = AddShelf.All
+                        held.apply(
+                            FoodLogIntent.SearchOpenFoodFacts(query = query),
+                        )
+                    },
                     onOpen = { foodId ->
                         openingFood = foodId
+                    },
+                    onPickRemote = { code ->
+                        pickingRemote = code
                     },
                     onCreateFood = { backStack.add(AddKey.CreateFood) },
                     onCreateMeal = { backStack.add(AddKey.CreateMeal) },
@@ -297,8 +326,12 @@ private fun SearchPage(
     onMeal: (AddMeal) -> Unit,
     shelves: FoodShelves,
     results: List<FoodSearchHit>,
+    remoteResults: List<RemoteFoodHit>,
+    remoteFailure: NameSearchFailure?,
     onSearch: () -> Unit,
+    onSearchOpenFoodFacts: () -> Unit,
     onOpen: (Long) -> Unit,
+    onPickRemote: (String) -> Unit,
     onCreateFood: () -> Unit,
     onCreateMeal: () -> Unit,
     onScan: () -> Unit,
@@ -354,6 +387,22 @@ private fun SearchPage(
             }
         }
         Button(
+            onClick = onSearchOpenFoodFacts,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("add-off-search"),
+        ) {
+            Text(text = stringResource(R.string.food_off_search))
+        }
+        if (remoteFailure != null) {
+            Text(
+                text = stringResource(remoteFailureLabel(remoteFailure)),
+                modifier = Modifier.testTag("add-off-offline"),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Button(
             onClick = onScan,
             modifier = Modifier
                 .fillMaxWidth()
@@ -397,11 +446,20 @@ private fun SearchPage(
             color = MaterialTheme.colorScheme.onSurface,
         )
         when (shelf) {
-            AddShelf.All -> results.forEach { hit ->
-                FoodHit(
-                    name = hit.name,
-                    onOpen = { onOpen(hit.id) },
-                )
+            AddShelf.All -> {
+                results.forEach { hit ->
+                    FoodHit(
+                        name = hit.name,
+                        onOpen = { onOpen(hit.id) },
+                    )
+                }
+                remoteResults.forEach { hit ->
+                    FoodHit(
+                        name = hit.name,
+                        tag = "add-off-hit",
+                        onOpen = { onPickRemote(hit.code) },
+                    )
+                }
             }
             AddShelf.MyFoods -> {
                 CreateEntry(
@@ -441,6 +499,7 @@ private fun SearchPage(
 private fun FoodHit(
     name: String,
     onOpen: () -> Unit,
+    tag: String? = null,
 ) {
     Text(
         text = name,
@@ -449,7 +508,8 @@ private fun FoodHit(
             .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 18.dp),
+            .padding(horizontal = 16.dp, vertical = 18.dp)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
     )
@@ -555,6 +615,13 @@ private fun FoodDetail(
                 color = MaterialTheme.colorScheme.secondary,
             )
         }
+    }
+}
+
+private fun remoteFailureLabel(failure: NameSearchFailure): Int {
+    return when (failure) {
+        NameSearchFailure.NeedsConnection -> R.string.food_off_needs_connection
+        NameSearchFailure.Unreadable -> R.string.food_off_unreadable
     }
 }
 
