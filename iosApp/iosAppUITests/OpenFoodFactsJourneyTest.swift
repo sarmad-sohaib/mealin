@@ -17,7 +17,8 @@ final class OpenFoodFactsJourneyTest: XCTestCase {
         query.tap()
         query.typeText("banana medium 7 8 long")
         tap(app.buttons["addSearch"], in: app)
-        XCTAssertTrue(app.staticTexts[mediumBananaName].waitForExistence(timeout: 30))
+        let catalogHit = catalogBanana(in: app)
+        XCTAssertTrue(catalogHit.waitForExistence(timeout: 30))
         query.tap()
         query.typeText(" oat milk")
         tap(app.buttons["addOffSearch"], in: app)
@@ -51,13 +52,20 @@ final class OpenFoodFactsJourneyTest: XCTestCase {
         query.tap()
         query.typeText("banana medium 7 8 long")
         tap(app.buttons["addSearch"], in: app)
-        XCTAssertTrue(app.staticTexts[mediumBananaName].waitForExistence(timeout: 30))
+        let catalogHit = catalogBanana(in: app)
+        XCTAssertTrue(catalogHit.waitForExistence(timeout: 30))
         tap(app.buttons["addOffSearch"], in: app)
         let offline = app.staticTexts["addOffOffline"]
         XCTAssertTrue(offline.waitForExistence(timeout: 8))
         XCTAssertEqual(offline.label, "Open Food Facts needs a connection")
-        XCTAssertTrue(app.staticTexts[mediumBananaName].exists)
+        XCTAssertTrue(catalogBanana(in: app).exists)
         XCTAssertFalse(app.buttons["addOffHit"].exists)
+    }
+
+    private func catalogBanana(in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(
+            NSPredicate(format: "label == %@", mediumBananaName),
+        ).firstMatch
     }
 
     private func launch(body: String?) -> XCUIApplication {
