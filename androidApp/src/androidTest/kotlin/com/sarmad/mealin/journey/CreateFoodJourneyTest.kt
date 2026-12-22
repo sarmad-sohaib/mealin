@@ -76,6 +76,18 @@ class CreateFoodJourneyTest {
             textOrEmpty(tag = "add-shelf") == "My foods" &&
                 textOrEmpty(tag = "my-food-name") == createdFoodName
         }
+        openCreateFood()
+        composeRule.waitUntil(timeoutMillis = 8_000) {
+            textOrEmpty(tag = "create-food-title") == "Create food" &&
+                textOrEmpty(tag = "create-food-name").isEmpty()
+        }
+        composeRule.onNodeWithTag("create-food-back", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 8_000) {
+            textOrEmpty(tag = "add-shelf") == "My foods" &&
+                textOrEmpty(tag = "my-food-name") == createdFoodName
+        }
 
         showShelf(tag = "add-tab-my-meals", title = "My meals")
         composeRule.onNodeWithTag("create-meal-open", useUnmergedTree = true)
@@ -98,6 +110,20 @@ class CreateFoodJourneyTest {
             textOrEmpty(tag = "create-meal-food") == mediumBananaName
         }
         composeRule.onNodeWithTag("create-meal-save", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 8_000) {
+            textOrEmpty(tag = "add-shelf") == "My meals" &&
+                textOrEmpty(tag = "my-meal-name") == createdMealName
+        }
+        composeRule.onNodeWithTag("create-meal-open", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 8_000) {
+            textOrEmpty(tag = "create-meal-title") == "Create meal" &&
+                textOrEmpty(tag = "create-meal-name").isEmpty()
+        }
+        composeRule.onNodeWithTag("create-meal-back", useUnmergedTree = true)
             .performScrollTo()
             .performClick()
         composeRule.waitUntil(timeoutMillis = 8_000) {
