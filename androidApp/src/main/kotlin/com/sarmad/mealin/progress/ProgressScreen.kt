@@ -44,6 +44,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.home.PopInnerStackOnTabReset
 import com.sarmad.mealin.navigation.navMotion
 import com.sarmad.mealin.navigation.pop
 import com.sarmad.mealin.navigation.popToRoot
@@ -122,6 +123,7 @@ fun ProgressScreen(
     val settingsState by settingsHeld.state.collectAsState()
     val goalState by goalHeld.state.collectAsState()
     val backStack = rememberNavBackStack(ProgressPage.Weight)
+    PopInnerStackOnTabReset { backStack.popToRoot() }
     val onWeightIntent: (WeightIntent) -> Unit = weightHeld::apply
     val onGoalIntent: (OnboardingIntent) -> Unit = goalHeld::apply
     var handledGoalSession by rememberSaveable { mutableIntStateOf(-1) }

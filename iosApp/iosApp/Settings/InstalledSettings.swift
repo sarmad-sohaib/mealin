@@ -21,7 +21,6 @@ private enum SettingsPage: Hashable {
 struct InstalledSettings: View {
     let theme: String
     let onTheme: (String) -> Void
-    let onBack: () -> Void
     @State private var waterGoalMillilitres: String
     @State private var settingsHeld: HeldStore<SettingsStore, SettingsState>
     @State private var weightHeld: HeldStore<WeightStore, WeightState>
@@ -39,7 +38,6 @@ struct InstalledSettings: View {
         theme: String,
         path: Binding<NavigationPath>,
         onTheme: @escaping (String) -> Void,
-        onBack: @escaping () -> Void,
     ) {
         let water = WaterStore(
             repository: SqlDelightWaterRepository(
@@ -57,7 +55,6 @@ struct InstalledSettings: View {
         )
         self.theme = theme
         self.onTheme = onTheme
-        self.onBack = onBack
         _path = path
         _waterGoalMillilitres = State(initialValue: String(water.state.value.goalMillilitres))
         _settingsHeld = State(initialValue: HeldStore(store: settings, state: settings.state.value))
@@ -149,7 +146,6 @@ struct InstalledSettings: View {
     private var hub: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                backButton(title: "home_back", identifier: "todayBack", action: onBack)
                 Text("home_settings")
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("todayPageSettings")
@@ -207,7 +203,6 @@ struct InstalledSettings: View {
     private var personal: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                pageBack()
                 pageTitle("settings_personal")
                 codeLine(settingsState.gender ?? "", identifier: "settings-gender")
                 countLine(String(settingsState.ageYears?.int32Value ?? 0), identifier: "settings-age")
@@ -222,7 +217,6 @@ struct InstalledSettings: View {
     private var weightPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                pageBack()
                 pageTitle("settings_weight_settings")
                 codeLine(settingsState.weightUnit ?? "", identifier: "settings-weight-unit")
                 countLine(String(weightState.currentWeightLb), identifier: "settings-weight-current")
@@ -250,7 +244,6 @@ struct InstalledSettings: View {
     ) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                pageBack()
                 Text(title)
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("settings-page")
@@ -267,18 +260,6 @@ struct InstalledSettings: View {
             }
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private func pop() {
-        if !path.isEmpty {
-            path.removeLast()
-        }
-    }
-
-    private func pageBack() -> some View {
-        backButton(title: "settings_back", identifier: "settings-back") {
-            pop()
         }
     }
 
@@ -300,29 +281,6 @@ struct InstalledSettings: View {
             if let value, let valueIdentifier {
                 codeLine(value, identifier: valueIdentifier)
             }
-        }
-    }
-
-    @ViewBuilder
-    private func backButton(
-        title: LocalizedStringKey,
-        identifier: String,
-        action: @escaping () -> Void,
-    ) -> some View {
-        if #available(iOS 26, *) {
-            Button(action: action) {
-                Text(title)
-            }
-            .buttonStyle(.glassProminent)
-            .tint(settingsGreen)
-            .accessibilityIdentifier(identifier)
-        } else {
-            Button(action: action) {
-                Text(title)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(settingsGreen)
-            .accessibilityIdentifier(identifier)
         }
     }
 

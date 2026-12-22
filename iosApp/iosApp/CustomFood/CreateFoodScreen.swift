@@ -10,7 +10,6 @@ private let createGreen = Color(red: 0x01 / 255.0, green: 0x49 / 255.0, blue: 0x
 
 struct CreateFoodScreen: View {
     let databases: InstalledDatabases
-    let onBack: () -> Void
     let onSaved: () -> Void
     @State private var held: HeldStore<CreateFoodStore, CreateFoodState>
     @State private var name = ""
@@ -22,11 +21,9 @@ struct CreateFoodScreen: View {
 
     init(
         databases: InstalledDatabases,
-        onBack: @escaping () -> Void,
         onSaved: @escaping () -> Void,
     ) {
         self.databases = databases
-        self.onBack = onBack
         self.onSaved = onSaved
         let store = createFoodStore(databases: databases)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
@@ -44,7 +41,6 @@ struct CreateFoodScreen: View {
                 Text("create_food")
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("createFoodTitle")
-                backButton(identifier: "createFoodBack", action: onBack)
                 field(title: "create_name", text: $name, identifier: "createFoodName")
                 field(title: "create_calories", text: $calories, identifier: "createFoodCalories")
                 field(title: "create_protein", text: $protein, identifier: "createFoodProtein")
@@ -99,15 +95,6 @@ struct CreateFoodScreen: View {
         TextField(title, text: text)
             .textFieldStyle(.roundedBorder)
             .accessibilityIdentifier(identifier)
-    }
-
-    private func backButton(identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text("home_back").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .tint(createGreen)
-        .accessibilityIdentifier(identifier)
     }
 
     private func save() async {

@@ -18,6 +18,7 @@ struct ActivityScreen: View {
     @State private var path = NavigationPath()
     @State private var typed = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.homeTabReset) private var tabReset
 
     private var store: ActivityStore { held.store }
     private var activityState: ActivityState {
@@ -49,7 +50,7 @@ struct ActivityScreen: View {
                 }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .mealPageBackground()
         .transaction { transaction in
             if reduceMotion {
                 transaction.animation = .easeOut(duration: 0.01)
@@ -57,6 +58,14 @@ struct ActivityScreen: View {
         }
         .task {
             held.collect(store.state)
+        }
+        .onChange(of: tabReset) { _, _ in
+            path = NavigationPath()
+        }
+        .onChange(of: path) { oldPath, newPath in
+            if newPath.count < oldPath.count {
+                Task { await closeLog() }
+            }
         }
     }
 
@@ -89,9 +98,6 @@ struct ActivityScreen: View {
 
     private var listPage: some View {
         List {
-            borderButton(title: "activity_back", identifier: "activityBack") {
-                pop()
-            }
             Text("activity_list")
                 .font(.title.weight(.semibold))
             ForEach(Array(activityState.choices), id: \.id) { choice in
@@ -109,9 +115,6 @@ struct ActivityScreen: View {
     private var logPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                borderButton(title: "activity_back", identifier: "activityBack") {
-                    Task { await closeLog() }
-                }
                 Text(verbatim: activityState.selectedName)
                     .font(.title.weight(.semibold))
                 ForEach(Array(activityState.levels), id: \.id) { level in
@@ -165,13 +168,6 @@ struct ActivityScreen: View {
         try? await store.apply(intent: ActivityIntentCloseActivity())
         activityState = store.state.value
         typed = ""
-        pop()
-    }
-
-    private func pop() {
-        if !path.isEmpty {
-            path.removeLast()
-        }
     }
 
     private func actionButton(

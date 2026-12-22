@@ -30,6 +30,10 @@ Owns:
   - `iosApp/iosApp/Progress/`
   - `iosApp/iosApp/Recipes/`
   - `iosApp/iosApp/Settings/`
+  - `iosApp/iosApp/Water/`
+  - `iosApp/iosApp/Barcode/`
+  - `iosApp/iosApp/Camera/`
+  - `iosApp/iosApp/CustomFood/`
   - `iosApp/iosAppUITests/`
 Does not touch:
   - `catalog/catalog.db`

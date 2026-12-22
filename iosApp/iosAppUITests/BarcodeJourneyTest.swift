@@ -47,7 +47,7 @@ final class BarcodeJourneyTest: XCTestCase {
         XCTAssertTrue(logged.waitForExistence(timeout: 8))
         XCTAssertTrue(logged.label.hasSuffix(" kcal"))
         let loggedLabel = logged.label
-        tap(app.buttons["barcodeBack"], in: app)
+        tapSystemBack(app)
         XCTAssertTrue(app.staticTexts["homePlacePageAdd"].waitForExistence(timeout: 8))
         tap(app.buttons["addTabMyFoods"], in: app)
         let shelf = app.staticTexts["addShelf"]
@@ -112,6 +112,12 @@ final class BarcodeJourneyTest: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         XCTAssertEqual(title.label, "Barcode")
         XCTAssertFalse(app.staticTexts["homePlacePageAdd"].exists)
+    }
+
+    private func tapSystemBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
     }
 
     private func tap(_ element: XCUIElement, in app: XCUIApplication) {

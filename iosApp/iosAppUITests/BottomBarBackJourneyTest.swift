@@ -34,7 +34,7 @@ final class BottomBarBackJourneyTest: XCTestCase {
         XCTAssertFalse(app.buttons["activityBack"].exists)
         XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5))
 
-        swipeBack(app)
+        tapSystemBack(app)
         XCTAssertTrue(app.staticTexts["homePlacePageActivities"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.tabBars.firstMatch.buttons["Activities"].isSelected)
         XCTAssertFalse(app.staticTexts["startTodayCalories"].isHittable)
@@ -56,15 +56,15 @@ final class BottomBarBackJourneyTest: XCTestCase {
         tap(app.buttons["todaySettings"], in: app)
         XCTAssertTrue(app.staticTexts["todayPageSettings"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["todayBack"].exists)
-        app.navigationBars.buttons.firstMatch.tap()
+        tapSystemBack(app)
         XCTAssertTrue(app.staticTexts["startTodayCalories"].waitForExistence(timeout: 8))
         XCTAssertEqual(app.staticTexts["startTodayCalories"].label, chosen)
     }
 
-    private func swipeBack(_ app: XCUIApplication) {
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
-        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5))
-        start.press(forDuration: 0.05, thenDragTo: end)
+    private func tapSystemBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
     }
 
     private func tap(_ element: XCUIElement, in app: XCUIApplication) {

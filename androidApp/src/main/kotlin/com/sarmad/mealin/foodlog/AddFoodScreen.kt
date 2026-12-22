@@ -52,8 +52,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.home.PopInnerStackOnTabReset
 import com.sarmad.mealin.navigation.navMotion
 import com.sarmad.mealin.navigation.pop
+import com.sarmad.mealin.navigation.popToRoot
 import kotlinx.serialization.Serializable
 import com.sarmad.mealin.barcode.BarcodeScreen
 import com.sarmad.mealin.camera.AddCameraScreen
@@ -165,6 +167,7 @@ fun AddFoodScreen(
     var openingFood by rememberSaveable { mutableStateOf(-1L) }
     var pickingRemote by rememberSaveable { mutableStateOf("") }
     val backStack = rememberNavBackStack(AddKey.Search)
+    PopInnerStackOnTabReset { backStack.popToRoot() }
     LaunchedEffect(databases) {
         shelves = readFoodShelves(databases)
     }

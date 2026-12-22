@@ -85,6 +85,7 @@ struct AddFoodScreen: View {
     @State private var scanned: [String] = []
     @State private var described: [String] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.homeTabReset) private var tabReset
 
     private var store: FoodLogStore { held.store }
     private var state: FoodLogState {
@@ -121,7 +122,6 @@ struct AddFoodScreen: View {
                 case .createFood:
                     CreateFoodScreen(
                         databases: databases,
-                        onBack: { pop() },
                         onSaved: {
                             pop()
                             shelf = .myFoods
@@ -133,7 +133,6 @@ struct AddFoodScreen: View {
                         databases: databases,
                         mealType: mealType,
                         mealTitle: mealTitle,
-                        onBack: { pop() },
                         onSaved: {
                             pop()
                             shelf = .myMeals
@@ -144,23 +143,19 @@ struct AddFoodScreen: View {
                     BarcodeScreen(
                         databases: databases,
                         mealType: mealType,
-                        onBack: {
-                            pop()
-                            loadShelves()
-                        },
                         onLogged: onLogged,
                     )
+                    .onDisappear(perform: loadShelves)
                 case .camera:
                     AddCameraScreen(
                         databases: databases,
                         mealType: mealType,
-                        onBack: { pop() },
                         onLogged: onLogged,
                     )
                 }
             }
         }
-        .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .mealPageBackground()
         .transaction { transaction in
             if reduceMotion {
                 transaction.animation = .easeOut(duration: 0.01)
@@ -170,6 +165,9 @@ struct AddFoodScreen: View {
             state = store.state.value
             loadShelves()
             held.collect(store.state)
+        }
+        .onChange(of: tabReset) { _, _ in
+            path = NavigationPath()
         }
     }
 
@@ -327,12 +325,6 @@ struct AddFoodScreen: View {
 
     private func detail(_ shown: ShownFood) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button {
-                pop()
-            } label: {
-                Text("home_back")
-            }
-            .accessibilityIdentifier("addBack")
             Text(mealTitle)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)

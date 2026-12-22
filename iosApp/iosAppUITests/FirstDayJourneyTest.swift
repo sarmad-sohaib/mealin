@@ -142,7 +142,7 @@ final class FirstDayJourneyTest: XCTestCase {
         let loggedWater = expectation(for: NSPredicate(format: "label != %@", "0"), evaluatedWith: page)
         XCTAssertEqual(XCTWaiter().wait(for: [loggedWater], timeout: 8), .completed)
         let water = page.label
-        tapFromTop(app.buttons["todayBack"], in: app)
+        tapSystemBack(app)
         let amount = app.staticTexts["todayWater"]
         XCTAssertTrue(amount.waitForExistence(timeout: 8))
         XCTAssertEqual(amount.label, water)
@@ -169,6 +169,12 @@ final class FirstDayJourneyTest: XCTestCase {
     private func tap(_ element: XCUIElement, in app: XCUIApplication) {
         reveal(element, in: app, swipeUp: true)
         element.tap()
+    }
+
+    private func tapSystemBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
     }
 
     private func tapFromTop(_ element: XCUIElement, in app: XCUIApplication) {

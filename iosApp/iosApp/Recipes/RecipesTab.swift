@@ -19,6 +19,7 @@ struct RecipesTab: View {
     @State private var bookmarks: HeldStore<BookmarkStore, BookmarkState>
     @State private var path = NavigationPath()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.homeTabReset) private var tabReset
 
     private var recipeStore: RecipeStore { recipes.store }
     private var bookmarkStore: BookmarkStore { bookmarks.store }
@@ -57,7 +58,7 @@ struct RecipesTab: View {
                 }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .mealPageBackground()
         .transaction { transaction in
             if reduceMotion {
                 transaction.animation = .easeOut(duration: 0.01)
@@ -70,6 +71,9 @@ struct RecipesTab: View {
         }
         .task {
             bookmarks.collect(bookmarkStore.state)
+        }
+        .onChange(of: tabReset) { _, _ in
+            path = NavigationPath()
         }
     }
 
@@ -99,7 +103,6 @@ struct RecipesTab: View {
     private var allPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                backButton { pop() }
                 Text("recipes_see_all")
                     .font(.title.weight(.semibold))
                 ForEach(allRecipes, id: \.id) { recipe in
@@ -121,7 +124,6 @@ struct RecipesTab: View {
         let stub = saved != nil && saved?.calories == nil
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                backButton { pop() }
                 Text(verbatim: title)
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("recipe-detail-title")
@@ -214,15 +216,6 @@ struct RecipesTab: View {
         .accessibilityIdentifier("recipe-open-\(recipe.id)")
     }
 
-    private func backButton(action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text("recipes_back").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .tint(recipeGreen)
-        .accessibilityIdentifier("recipe-back")
-    }
-
     private func cardLines(
         calories: Int32,
         caloriesIdentifier: String,
@@ -249,12 +242,6 @@ struct RecipesTab: View {
         Task {
             try? await recipeStore.apply(intent: RecipeIntentLoadCard(id: id))
             recipeState = recipeStore.state.value
-        }
-    }
-
-    private func pop() {
-        if !path.isEmpty {
-            path.removeLast()
         }
     }
 

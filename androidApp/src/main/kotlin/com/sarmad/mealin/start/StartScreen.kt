@@ -8,7 +8,9 @@ package com.sarmad.mealin.start
 // Plan: docs/decisions/2026-12-08-plan-pages-stay-on-the-onboarding-store.md
 // Five places: docs/decisions/2026-12-07-installed-apps-are-the-calosync-product.md
 // Today shows the stored day. This file does not subtract calories.
+// First-run Back: docs/decisions/2026-12-22-bottom-bar-back-and-tab-stacks.md
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.fadeIn
@@ -118,6 +120,9 @@ fun StartScreen(
             if (profileState.openToday) {
                 onIntent(StartIntent.OpenSaved)
             }
+        }
+        BackHandler(enabled = state.step == StartStep.PartOne) {
+            onProfileIntent(OnboardingIntent.Back)
         }
         AnimatedContent(
             targetState = state.step,

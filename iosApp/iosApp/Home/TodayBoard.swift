@@ -31,6 +31,7 @@ struct TodayBoard: View {
     let databases: InstalledDatabases
     @State private var path = NavigationPath()
     @State private var theme = readSettingsTheme()
+    @Environment(\.homeTabReset) private var tabReset
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -41,7 +42,6 @@ struct TodayBoard: View {
                         WaterScreen(
                             store: waterStore,
                             path: $path,
-                            onBack: { pop() },
                             onClosed: onWaterClosed,
                             reduceMotion: reduceMotion,
                         )
@@ -60,7 +60,6 @@ struct TodayBoard: View {
                                 writeSettingsTheme(next)
                                 theme = next
                             },
-                            onBack: { pop() },
                         )
                     case .weighIn:
                         storedPlace(
@@ -78,7 +77,10 @@ struct TodayBoard: View {
             }
         }
         .preferredColorScheme(theme == installedDarkTheme ? .dark : .light)
-        .background(theme == installedDarkTheme ? Color(red: 0x10 / 255.0, green: 0x21 / 255.0, blue: 0x1E / 255.0) : Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .mealPageBackground()
+        .onChange(of: tabReset) { _, _ in
+            path = NavigationPath()
+        }
     }
 
     private func placedTheme(_ code: String) -> String {
@@ -89,18 +91,9 @@ struct TodayBoard: View {
         )
     }
 
-    private func pop() {
-        if !path.isEmpty {
-            path.removeLast()
-        }
-    }
-
     private func mealDetail(type: String) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                placeButton(title: "home_back", identifier: "todayBack") {
-                    pop()
-                }
                 Text(mealCaption(type))
                     .font(.title.weight(.semibold))
                 Text(verbatim: String(mealState.calories))
@@ -358,9 +351,6 @@ struct TodayBoard: View {
         valueIdentifier: String?,
     ) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            placeButton(title: "home_back", identifier: "todayBack") {
-                pop()
-            }
             Text(title)
                 .font(.title.weight(.semibold))
                 .modifier(OptionalIdentifier(identifier: titleIdentifier))

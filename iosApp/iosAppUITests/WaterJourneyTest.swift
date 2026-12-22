@@ -78,7 +78,7 @@ final class WaterJourneyTest: XCTestCase {
         XCTAssertTrue(app.buttons["waterContainer.9"].label.contains("Travel Bottle"))
         XCTAssertEqual(app.staticTexts["waterContainerMl.2"].label, "250")
 
-        app.buttons["todayBack"].tap()
+        tapSystemBack(app)
         let amount = app.staticTexts["todayWater"]
         XCTAssertTrue(amount.waitForExistence(timeout: 8))
         XCTAssertEqual(amount.label, "250")
@@ -99,6 +99,12 @@ final class WaterJourneyTest: XCTestCase {
         XCTAssertEqual(returned.staticTexts["todayPageWater"].label, "250")
         XCTAssertTrue(returned.buttons["waterContainer.9"].label.contains("Travel Bottle"))
         XCTAssertEqual(returned.staticTexts["waterContainerMl.1"].label, "200")
+    }
+
+    private func tapSystemBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
     }
 
     private func tap(_ element: XCUIElement, in app: XCUIApplication) {

@@ -46,6 +46,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.home.PopInnerStackOnTabReset
 import com.sarmad.mealin.navigation.navMotion
 import com.sarmad.mealin.navigation.pop
 import com.sarmad.mealin.navigation.popToRoot
@@ -91,6 +92,7 @@ fun ActivityScreen(
     }
     val state by held.state.collectAsState()
     val backStack = rememberNavBackStack(ActivityPage.Today)
+    PopInnerStackOnTabReset { backStack.popToRoot() }
     var openingId by rememberSaveable { mutableStateOf(-1L) }
     var loggingMinutes by rememberSaveable { mutableStateOf(-1) }
     var closing by rememberSaveable { mutableStateOf(false) }

@@ -12,7 +12,6 @@ struct CreateMealScreen: View {
     let databases: InstalledDatabases
     let mealType: String
     let mealTitle: LocalizedStringKey
-    let onBack: () -> Void
     let onSaved: () -> Void
     @State private var held: HeldStore<CreateMealStore, CreateMealState>
     @State private var name = ""
@@ -22,13 +21,11 @@ struct CreateMealScreen: View {
         databases: InstalledDatabases,
         mealType: String,
         mealTitle: LocalizedStringKey,
-        onBack: @escaping () -> Void,
         onSaved: @escaping () -> Void,
     ) {
         self.databases = databases
         self.mealType = mealType
         self.mealTitle = mealTitle
-        self.onBack = onBack
         self.onSaved = onSaved
         let store = createMealStore(databases: databases)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
@@ -46,12 +43,6 @@ struct CreateMealScreen: View {
                 Text("create_meal")
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("createMealTitle")
-                Button(action: onBack) {
-                    Text("home_back").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(mealGreen)
-                .accessibilityIdentifier("createMealBack")
                 Text(mealTitle)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
