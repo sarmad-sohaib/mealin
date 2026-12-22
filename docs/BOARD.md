@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-None.
+- [065 Bottom bar Back and related platform UX breaks](065-bottom-bar-back.md) — Depends: 050, 071
 
 ## Blocked
 
