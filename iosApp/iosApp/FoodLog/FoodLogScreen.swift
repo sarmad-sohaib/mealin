@@ -119,6 +119,10 @@ struct FoodLogScreen: View {
             return "ShowFood"
         case .logMeal(_):
             return "LogMeal"
+        case .searchOpenFoodFacts(_):
+            return "SearchOpenFoodFacts"
+        case .pickRemote(_):
+            return "PickRemote"
         }
     }
 

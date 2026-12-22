@@ -31,6 +31,9 @@
 "food_title" = "Food";
 "food_query" = "Food name";
 "food_search" = "Search";
+"food_off_search" = "Search Open Food Facts";
+"food_off_needs_connection" = "Open Food Facts needs a connection";
+"food_off_unreadable" = "That Open Food Facts response could not be read";
 "food_log" = "Log food";
 "food_kcal" = "%d kcal";
 "food_tab_all" = "All";

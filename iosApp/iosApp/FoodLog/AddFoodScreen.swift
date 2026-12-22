@@ -200,6 +200,15 @@ struct AddFoodScreen: View {
                 .tint(addGreen)
                 .accessibilityIdentifier("addSearch")
             }
+            entryButton(title: "food_off_search", identifier: "addOffSearch") {
+                shelf = .all
+                Task { await searchOpenFoodFacts() }
+            }
+            if state.remoteFailure != nil {
+                Text(remoteFailureTitle)
+                    .foregroundStyle(.red)
+                    .accessibilityIdentifier("addOffOffline")
+            }
             entryButton(title: "barcode_open", identifier: "barcodeOpen") {
                 path.append(AddPage.barcode)
             }
@@ -244,6 +253,20 @@ struct AddFoodScreen: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(hit.name)
                 .accessibilityIdentifier("addFood")
+            }
+            ForEach(Array(state.remoteResults), id: \.code) { hit in
+                Button {
+                    Task { await pickRemote(code: hit.code) }
+                } label: {
+                    Text(hit.name)
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                        .background(Color.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 20))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(hit.name)
+                .accessibilityIdentifier("addOffHit")
             }
         case .myFoods:
             entryButton(title: "create_food", identifier: "createFoodOpen") {
@@ -386,11 +409,35 @@ struct AddFoodScreen: View {
         }
     }
 
+    private var remoteFailureTitle: LocalizedStringKey {
+        switch onEnum(of: state.remoteFailure) {
+        case .unreadable:
+            return "food_off_unreadable"
+        default:
+            return "food_off_needs_connection"
+        }
+    }
+
     private func searchFoods() async {
         try? await store.apply(
             intent: FoodLogIntentSearch(query: query, offset: 0, limit: 10),
         )
         state = store.state.value
+    }
+
+    private func searchOpenFoodFacts() async {
+        try? await store.apply(
+            intent: FoodLogIntentSearchOpenFoodFacts(query: query),
+        )
+        state = store.state.value
+    }
+
+    private func pickRemote(code: String) async {
+        try? await store.apply(intent: FoodLogIntentPickRemote(code: code))
+        state = store.state.value
+        if let shown = state.shown {
+            path.append(AddPage.detail(shown.id))
+        }
     }
 
     private func open(foodId: Int64) async {
@@ -433,11 +480,49 @@ struct AddFoodScreen: View {
 }
 
 private func addFoodStore(databases: InstalledDatabases) -> FoodLogStore {
-    FoodLogStore(
+    let foods = SqlDelightCustomFoodRepository(user: databases.user)
+    let clock = SystemClockKt.systemClock()
+    return FoodLogStore(
         search: SqlDelightFoodSearch(database: databases.catalog),
         meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
+        nameSearch: HttpOpenFoodFactsNameSearch(
+            baseUrl: BarcodeStoreKt.openFoodFactsBaseUrl,
+            http: nameSearchClient(),
+        ),
+        customFoods: CustomFoodStore(
+            foods: foods,
+            ids: IncrementingIdGenerator(start: BarcodeStoreKt.barcodeFoodIdStart(foods: foods)),
+            clock: clock,
+        ),
+        storedLog: SqlDelightStoredFoodLog(user: databases.user),
+        userId: 1,
     )
+}
+
+private func nameSearchClient() -> Ktor_client_coreHttpClient {
+    let args = ProcessInfo.processInfo.arguments
+    if args.contains("-OpenFoodFactsLocal") {
+        return OpenFoodFactsProbeClientKt.openFoodFactsProbeClient(
+            body: argument(after: "-OpenFoodFactsBody", in: args),
+        )
+    }
+    return MealHttpClientKt.mealHttpClient(engine: IosEngineKt.iosHttpEngine())
+}
+
+private func argument(after flag: String, in args: [String]) -> String? {
+    guard let index = args.firstIndex(of: flag) else {
+        return nil
+    }
+    let next = args.index(after: index)
+    guard next < args.endIndex else {
+        return nil
+    }
+    let value = args[next]
+    if value.hasPrefix("-") {
+        return nil
+    }
+    return value
 }
 
 private func readFoodShelves(databases: InstalledDatabases) -> FoodShelves {

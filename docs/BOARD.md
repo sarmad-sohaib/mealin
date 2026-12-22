@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-None.
+- [064 Open Food Facts name search](064-open-food-facts-name-search.md) — Depends: 050, 071
 
 ## Blocked
 

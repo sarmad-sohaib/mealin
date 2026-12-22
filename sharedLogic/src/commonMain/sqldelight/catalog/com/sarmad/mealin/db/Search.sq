@@ -1,5 +1,7 @@
 -- Ranking: docs/decisions/2026-12-02-food-search-and-meal-rows.md
 -- The dedup key is Food.imageId. The page returns id and name.
+-- Name search stays local. Open Food Facts is a separate action.
+-- docs/decisions/2026-12-19-open-food-facts-name-search-is-separate.md
 
 searchFoodPage:
 WITH RankedFood AS (
