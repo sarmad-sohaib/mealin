@@ -29,6 +29,7 @@ struct TodayBoard: View {
     let waterStore: WaterStore
     let onWaterClosed: () -> Void
     let databases: InstalledDatabases
+    let clock: KotlinClock
     @State private var path = NavigationPath()
     @State private var openRoute: TodayRoute?
     @State private var theme = readSettingsTheme()
@@ -55,6 +56,7 @@ struct TodayBoard: View {
                     case .settings:
                         InstalledSettings(
                             databases: databases,
+                            clock: clock,
                             theme: theme,
                             path: $path,
                             onTheme: { next in

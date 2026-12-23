@@ -90,11 +90,15 @@ const val MealRouteExtra = "mealRoute"
 @Composable
 fun MealNavHost(
     databases: InstalledDatabases,
+    clock: Clock,
     route: MealRoute? = null,
 ) {
     val opened = route ?: waterRouteFromIntent()
     if (opened == null) {
-        StartRoute(databases = databases)
+        StartRoute(
+            databases = databases,
+            clock = clock,
+        )
         return
     }
     val backStack = rememberNavBackStack(opened)
@@ -110,7 +114,7 @@ fun MealNavHost(
                             database = databases.water,
                             userDatabase = databases.user,
                         ),
-                        clock = Clock.System,
+                        clock = clock,
                     )
                     StoreBinding(
                         model = store,
@@ -136,22 +140,25 @@ fun MealNavHost(
                 )
             }
             entry(MealRoute.Onboarding) {
-                OnboardingRoute()
+                OnboardingRoute(clock = clock)
             }
             entry(MealRoute.Food) {
-                FoodRoute(databases)
+                FoodRoute(
+                    databases = databases,
+                    clock = clock,
+                )
             }
             entry(MealRoute.Recipes) {
                 RecipesRoute()
             }
             entry(MealRoute.Home) {
-                HomeRoute()
+                HomeRoute(clock = clock)
             }
             entry(MealRoute.Settings) {
                 SettingsRoute()
             }
             entry(MealRoute.Bookmarks) {
-                BookmarksRoute()
+                BookmarksRoute(clock = clock)
             }
             entry(MealRoute.Camera) {
                 CameraRoute()
@@ -185,14 +192,14 @@ private class ClosedWaterRepository : WaterRepository {
 }
 
 @Composable
-private fun OnboardingRoute() {
+private fun OnboardingRoute(clock: Clock) {
     val held = storeHolder(key = "fixture-onboarding") {
         val store = OnboardingStore(
             repository = ClosedOnboardingRepository(),
             locale = AppLocale(
                 languageTag = Locale.getDefault().toLanguageTag(),
             ),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,
@@ -208,7 +215,10 @@ private fun OnboardingRoute() {
 }
 
 @Composable
-private fun FoodRoute(databases: InstalledDatabases) {
+private fun FoodRoute(
+    databases: InstalledDatabases,
+    clock: Clock,
+) {
     val held = storeHolder(key = "fixture-food") {
         val store = FoodLogStore(
             search = SqlDelightFoodSearch(databases.catalog),
@@ -216,7 +226,7 @@ private fun FoodRoute(databases: InstalledDatabases) {
                 catalog = databases.catalog,
                 user = databases.user,
             ),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,
@@ -301,14 +311,14 @@ private fun RecipesRoute() {
 }
 
 @Composable
-private fun HomeRoute() {
+private fun HomeRoute(clock: Clock) {
     val held = storeHolder(key = "fixture-home") {
         val store = HomeDayStore(
             meals = ClosedDayMeals(),
             water = ClosedWaterRepository(),
             budget = ClosedDayBudget(),
             burn = ZeroDayBurn,
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,
@@ -362,7 +372,7 @@ private fun SettingsRoute() {
 }
 
 @Composable
-private fun BookmarksRoute() {
+private fun BookmarksRoute(clock: Clock) {
     val held = storeHolder(key = "fixture-bookmarks") {
         val store = BookmarkStore(
             bookmarks = MemoryBookmarkRepository(),
@@ -370,7 +380,7 @@ private fun BookmarksRoute() {
                 baseUrl = "https://example.test",
                 http = mealHttpClient(localRecipeEngine()),
             ),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,

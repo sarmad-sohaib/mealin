@@ -32,13 +32,16 @@ import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 
 @Composable
-fun StartRoute(databases: InstalledDatabases) {
+fun StartRoute(
+    databases: InstalledDatabases,
+    clock: Clock,
+) {
     val started = storeHolder(key = "start") {
         val store = StartStore(
             repository = SqlDelightOnboardingRepository(database = databases.user),
             guest = SqlDelightGuestCalorieWriter(database = databases.user),
             locale = AppLocale(languageTag = Locale.getDefault().toLanguageTag()),
-            clock = Clock.System,
+            clock = clock,
             io = Dispatchers.IO,
         )
         StoreBinding(
@@ -51,7 +54,7 @@ fun StartRoute(databases: InstalledDatabases) {
         val store = OnboardingStore(
             repository = SqlDelightOnboardingRepository(database = databases.user),
             locale = AppLocale(languageTag = Locale.getDefault().toLanguageTag()),
-            clock = Clock.System,
+            clock = clock,
             opening = OnboardingStep.Body,
         )
         StoreBinding(
@@ -61,7 +64,10 @@ fun StartRoute(databases: InstalledDatabases) {
         )
     }
     val home = storeHolder(key = "start-home") {
-        val store = todayStore(databases)
+        val store = todayStore(
+            databases = databases,
+            clock = clock,
+        )
         StoreBinding(
             model = store,
             state = store.state,
@@ -69,7 +75,10 @@ fun StartRoute(databases: InstalledDatabases) {
         )
     }
     val meal = storeHolder(key = "start-meal") {
-        val store = mealDetailStore(databases)
+        val store = mealDetailStore(
+            databases = databases,
+            clock = clock,
+        )
         StoreBinding(
             model = store,
             state = store.state,
@@ -82,7 +91,7 @@ fun StartRoute(databases: InstalledDatabases) {
                 database = databases.water,
                 userDatabase = databases.user,
             ),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,
@@ -124,18 +133,21 @@ fun StartRoute(databases: InstalledDatabases) {
         activities = {
             ActivityScreen(
                 databases = databases,
+                clock = clock,
                 reduceMotion = rememberReduceMotion(),
             )
         },
         recipes = {
             RecipesTab(
                 databases = databases,
+                clock = clock,
                 reduceMotion = rememberReduceMotion(),
             )
         },
         add = {
             AddFoodScreen(
                 databases = databases,
+                clock = clock,
                 reduceMotion = rememberReduceMotion(),
                 onLogged = {
                     home.apply(HomeDayIntent.ShowDay(date = home.state.value.date))
@@ -145,9 +157,11 @@ fun StartRoute(databases: InstalledDatabases) {
         progress = {
             ProgressScreen(
                 databases = databases,
+                clock = clock,
                 reduceMotion = rememberReduceMotion(),
             )
         },
         databases = databases,
+        clock = clock,
     )
 }

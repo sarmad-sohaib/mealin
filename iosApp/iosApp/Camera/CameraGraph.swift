@@ -10,7 +10,10 @@ func cameraUsesFixedRecognizer() -> Bool {
 }
 
 @MainActor
-func makeAddCameraStore(databases: InstalledDatabases) -> CameraStore {
+func makeAddCameraStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> CameraStore {
     let recognizer: any FoodRecognizer = if cameraUsesFixedRecognizer() {
         FixedFoodRecognizer()
     } else {
@@ -19,7 +22,7 @@ func makeAddCameraStore(databases: InstalledDatabases) -> CameraStore {
     return CameraStore(
         recognizer: recognizer,
         storedLog: SqlDelightStoredFoodLog(user: databases.user),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
     )
 }
 

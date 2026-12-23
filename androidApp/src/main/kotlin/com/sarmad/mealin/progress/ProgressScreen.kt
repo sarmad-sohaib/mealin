@@ -80,13 +80,14 @@ private enum class ProgressPage : NavKey {
 @Composable
 fun ProgressScreen(
     databases: InstalledDatabases,
+    clock: Clock,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val weightHeld = storeHolder(key = "progress-weight") {
         val store = WeightStore(
             repository = SqlDelightWeightRepository(database = databases.user),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,
@@ -109,7 +110,7 @@ fun ProgressScreen(
         val store = OnboardingStore(
             repository = SqlDelightOnboardingRepository(database = databases.user),
             locale = AppLocale(languageTag = Locale.getDefault().toLanguageTag()),
-            clock = Clock.System,
+            clock = clock,
             returnAfterGoal = true,
             startingWeightLb = weightHeld.state.value.currentWeightLb,
         )

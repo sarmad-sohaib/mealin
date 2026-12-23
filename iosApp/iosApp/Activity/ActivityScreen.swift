@@ -26,13 +26,13 @@ struct ActivityScreen: View {
         nonmutating set { held.state = newValue }
     }
 
-    init(databases: InstalledDatabases) {
+    init(databases: InstalledDatabases, clock: KotlinClock) {
         let store = ActivityStore(
             repository: SqlDelightActivityLogRepository(
                 catalog: databases.catalog,
                 user: databases.user,
             ),
-            clock: SystemClockKt.systemClock(),
+            clock: clock,
         )
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }

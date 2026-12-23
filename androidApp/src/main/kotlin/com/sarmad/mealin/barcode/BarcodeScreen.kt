@@ -30,10 +30,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
 import com.sarmad.mealin.db.InstalledDatabases
+import kotlin.time.Clock
 
 @Composable
 fun BarcodeScreen(
     databases: InstalledDatabases,
+    clock: Clock,
     mealType: String,
     onBack: () -> Unit,
     onLogged: () -> Unit,
@@ -46,6 +48,7 @@ fun BarcodeScreen(
             databases = databases,
             context = context,
             probe = probe,
+            clock = clock,
         )
         StoreBinding(
             model = store,

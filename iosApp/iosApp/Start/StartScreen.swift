@@ -17,6 +17,7 @@ private let splashBeatNanoseconds: UInt64 = 1_600_000_000
 
 struct StartScreen: View {
     private let databases: InstalledDatabases
+    private let clock: KotlinClock
     @State private var started: HeldStore<StartStore, StartState>
     @State private var profile: HeldStore<OnboardingStore, OnboardingState>
     @State private var home: HeldStore<HomeDayStore, HomeDayState>
@@ -44,16 +45,22 @@ struct StartScreen: View {
     }
     private var waterStore: WaterStore { water.store }
 
-    init(store: StartStore, profileStore: OnboardingStore, databases: InstalledDatabases) {
+    init(
+        store: StartStore,
+        profileStore: OnboardingStore,
+        databases: InstalledDatabases,
+        clock: KotlinClock,
+    ) {
         self.databases = databases
-        let today = makeTodayStore(databases: databases)
-        let meals = makeMealDetailStore(databases: databases)
+        self.clock = clock
+        let today = makeTodayStore(databases: databases, clock: clock)
+        let meals = makeMealDetailStore(databases: databases, clock: clock)
         let waterStore = WaterStore(
             repository: SqlDelightWaterRepository(
                 database: databases.water,
                 userDatabase: databases.user,
             ),
-            clock: SystemClockKt.systemClock(),
+            clock: clock,
         )
         _started = State(initialValue: HeldStore(store: store, state: store.state.value))
         _profile = State(initialValue: HeldStore(store: profileStore, state: profileStore.state.value))
@@ -116,18 +123,18 @@ struct StartScreen: View {
                     todayBoard(openAdd: openAdd)
                 },
                 activities: {
-                    ActivityScreen(databases: databases)
+                    ActivityScreen(databases: databases, clock: clock)
                 },
                 add: {
-                    AddFoodScreen(databases: databases) {
+                    AddFoodScreen(databases: databases, clock: clock) {
                         Task { await reloadToday() }
                     }
                 },
                 recipes: {
-                    RecipesTab(databases: databases)
+                    RecipesTab(databases: databases, clock: clock)
                 },
                 progress: {
-                    ProgressScreen(databases: databases)
+                    ProgressScreen(databases: databases, clock: clock)
                 },
                 onToday: {
                     Task { await reloadToday() }
@@ -343,6 +350,7 @@ struct StartScreen: View {
                 Task { await reloadToday() }
             },
             databases: databases,
+            clock: clock,
         )
     }
 
@@ -493,41 +501,56 @@ private struct RoundedCornerShape: Shape {
 struct StartRoute: View {
     let databases: InstalledDatabases
     let io: Kotlinx_coroutines_coreCoroutineDispatcher
+    let clock: KotlinClock
     @State private var started: HeldStore<StartStore, StartState>
     @State private var profile: HeldStore<OnboardingStore, OnboardingState>
 
-    init(databases: InstalledDatabases, io: Kotlinx_coroutines_coreCoroutineDispatcher) {
+    init(
+        databases: InstalledDatabases,
+        io: Kotlinx_coroutines_coreCoroutineDispatcher,
+        clock: KotlinClock,
+    ) {
         self.databases = databases
         self.io = io
-        let store = makeStartStore(databases: databases, io: io)
-        let profileStore = makeProfileStore(databases: databases)
+        self.clock = clock
+        let store = makeStartStore(databases: databases, io: io, clock: clock)
+        let profileStore = makeProfileStore(databases: databases, clock: clock)
         _started = State(initialValue: HeldStore(store: store, state: store.state.value))
         _profile = State(initialValue: HeldStore(store: profileStore, state: profileStore.state.value))
     }
 
     var body: some View {
-        StartScreen(store: started.store, profileStore: profile.store, databases: databases)
+        StartScreen(
+            store: started.store,
+            profileStore: profile.store,
+            databases: databases,
+            clock: clock,
+        )
     }
 }
 
 private func makeStartStore(
     databases: InstalledDatabases,
     io: Kotlinx_coroutines_coreCoroutineDispatcher,
+    clock: KotlinClock,
 ) -> StartStore {
     StartStore(
         repository: SqlDelightOnboardingRepository(database: databases.user),
         guest: SqlDelightGuestCalorieWriter(database: databases.user),
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
         io: io,
     )
 }
 
-private func makeProfileStore(databases: InstalledDatabases) -> OnboardingStore {
+private func makeProfileStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> OnboardingStore {
     OnboardingStore(
         repository: SqlDelightOnboardingRepository(database: databases.user),
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
         opening: .body,
         returnAfterGoal: false,
         startingWeightLb: 0,

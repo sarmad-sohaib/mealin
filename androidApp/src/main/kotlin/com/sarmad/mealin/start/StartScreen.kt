@@ -68,6 +68,7 @@ import com.sarmad.mealin.home.HomeDayState
 import com.sarmad.mealin.home.HomePlaces
 import com.sarmad.mealin.home.TodayBoard
 import com.sarmad.mealin.home.TodayWeight
+import kotlin.time.Clock
 import com.sarmad.mealin.onboarding.OnboardingIntent
 import com.sarmad.mealin.onboarding.OnboardingState
 import com.sarmad.mealin.onboarding.ProfileScreen
@@ -99,6 +100,7 @@ fun StartScreen(
     recipes: @Composable () -> Unit,
     progress: @Composable () -> Unit,
     databases: InstalledDatabases,
+    clock: Clock,
     modifier: Modifier = Modifier,
 ) {
     MaterialExpressiveTheme(
@@ -163,6 +165,7 @@ fun StartScreen(
                     recipes = recipes,
                     progress = progress,
                     databases = databases,
+                    clock = clock,
                 )
             }
         }
@@ -391,6 +394,7 @@ private fun Today(
     recipes: @Composable () -> Unit,
     progress: @Composable () -> Unit,
     databases: InstalledDatabases,
+    clock: Clock,
 ) {
     HomePlaces(
         reduceMotion = reduceMotion,
@@ -413,6 +417,7 @@ private fun Today(
                 onWaterClosed = onWaterClosed,
                 onOpenAdd = openAdd,
                 databases = databases,
+                clock = clock,
             )
         },
     )

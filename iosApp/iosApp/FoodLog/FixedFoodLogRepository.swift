@@ -35,12 +35,15 @@ final class FixedMealLogRepository: NSObject, MealLogRepository {
     }
 }
 
-func makeFoodLogStore(databases: InstalledDatabases) -> FoodLogStore {
+func makeFoodLogStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> FoodLogStore {
     if ProcessInfo.processInfo.arguments.contains("-FoodFixture") {
         return FoodLogStore(
             search: FixedFoodSearchRepository(),
             meals: FixedMealLogRepository(),
-            clock: SystemClockKt.systemClock(),
+            clock: clock,
             nameSearch: ClosedOpenFoodFactsNameSearch.shared,
             customFoods: nil,
             storedLog: nil,
@@ -50,7 +53,7 @@ func makeFoodLogStore(databases: InstalledDatabases) -> FoodLogStore {
     return FoodLogStore(
         search: SqlDelightFoodSearch(database: databases.catalog),
         meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
         nameSearch: ClosedOpenFoodFactsNameSearch.shared,
         customFoods: nil,
         storedLog: nil,

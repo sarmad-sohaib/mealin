@@ -29,7 +29,7 @@ struct RecipesTab: View {
     }
     private var bookmarkState: BookmarkState { bookmarks.state }
 
-    init(databases: InstalledDatabases) {
+    init(databases: InstalledDatabases, clock: KotlinClock) {
         let local = ProcessInfo.processInfo.arguments.contains("-RecipesLocal")
         let http = local
             ? LocalForkueClientKt.localForkueClient()
@@ -39,7 +39,7 @@ struct RecipesTab: View {
         let bookmarkStore = BookmarkStore(
             bookmarks: SqlDelightBookmarkRepository(user: databases.user),
             recipes: recipeStore,
-            clock: SystemClockKt.systemClock(),
+            clock: clock,
         )
         _recipes = State(initialValue: HeldStore(store: recipeStore, state: recipeStore.state.value))
         _bookmarks = State(initialValue: HeldStore(store: bookmarkStore, state: bookmarkStore.state.value))

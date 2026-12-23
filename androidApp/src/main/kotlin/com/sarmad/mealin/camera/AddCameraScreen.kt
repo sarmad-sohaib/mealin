@@ -34,12 +34,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sarmad.mealin.R
 import com.sarmad.mealin.db.InstalledDatabases
+import kotlin.time.Clock
 import com.sarmad.mealin.recognizer.RecognizerError
 import com.sarmad.mealin.recognizer.RecognizerResult
 
 @Composable
 fun AddCameraScreen(
     databases: InstalledDatabases,
+    clock: Clock,
     mealType: String,
     onBack: () -> Unit,
     onLogged: () -> Unit,
@@ -50,6 +52,7 @@ fun AddCameraScreen(
         val store = makeCameraStore(
             databases = databases,
             context = context,
+            clock = clock,
         )
         StoreBinding(
             model = store,

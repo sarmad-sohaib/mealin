@@ -74,6 +74,7 @@ private enum AddPage: Hashable {
 
 struct AddFoodScreen: View {
     let databases: InstalledDatabases
+    let clock: KotlinClock
     let onLogged: () -> Void
     @State private var held: HeldStore<FoodLogStore, FoodLogState>
     @State private var shelf = AddShelf.all
@@ -93,10 +94,15 @@ struct AddFoodScreen: View {
         nonmutating set { held.state = newValue }
     }
 
-    init(databases: InstalledDatabases, onLogged: @escaping () -> Void) {
+    init(
+        databases: InstalledDatabases,
+        clock: KotlinClock,
+        onLogged: @escaping () -> Void,
+    ) {
         self.databases = databases
+        self.clock = clock
         self.onLogged = onLogged
-        let store = addFoodStore(databases: databases)
+        let store = addFoodStore(databases: databases, clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
@@ -122,6 +128,7 @@ struct AddFoodScreen: View {
                 case .createFood:
                     CreateFoodScreen(
                         databases: databases,
+                        clock: clock,
                         onSaved: {
                             pop()
                             shelf = .myFoods
@@ -131,6 +138,7 @@ struct AddFoodScreen: View {
                 case .createMeal:
                     CreateMealScreen(
                         databases: databases,
+                        clock: clock,
                         mealType: mealType,
                         mealTitle: mealTitle,
                         onSaved: {
@@ -142,6 +150,7 @@ struct AddFoodScreen: View {
                 case .barcode:
                     BarcodeScreen(
                         databases: databases,
+                        clock: clock,
                         mealType: mealType,
                         onLogged: onLogged,
                     )
@@ -149,6 +158,7 @@ struct AddFoodScreen: View {
                 case .camera:
                     AddCameraScreen(
                         databases: databases,
+                        clock: clock,
                         mealType: mealType,
                         onLogged: onLogged,
                     )
@@ -455,7 +465,7 @@ struct AddFoodScreen: View {
     }
 
     private func loadShelves() {
-        let loaded = readFoodShelves(databases: databases)
+        let loaded = readFoodShelves(databases: databases, clock: clock)
         myFoods = swiftNames(loaded.myFoods)
         myMeals = swiftNames(loaded.myMeals)
         scanned = swiftNames(loaded.scanned)
@@ -471,9 +481,11 @@ struct AddFoodScreen: View {
     }
 }
 
-private func addFoodStore(databases: InstalledDatabases) -> FoodLogStore {
+private func addFoodStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> FoodLogStore {
     let foods = SqlDelightCustomFoodRepository(user: databases.user)
-    let clock = SystemClockKt.systemClock()
     return FoodLogStore(
         search: SqlDelightFoodSearch(database: databases.catalog),
         meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
@@ -517,14 +529,17 @@ private func argument(after flag: String, in args: [String]) -> String? {
     return value
 }
 
-private func readFoodShelves(databases: InstalledDatabases) -> FoodShelves {
+private func readFoodShelves(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> FoodShelves {
     let foods = SqlDelightCustomFoodRepository(user: databases.user).allFoods()
     let meals = CustomMealStore(
         meals: SqlDelightCustomMealRepository(
             catalog: databases.catalog,
             user: databases.user,
         ),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
     ).meals()
     return FoodShelvesKt.foodShelves(foods: foods, meals: meals)
 }

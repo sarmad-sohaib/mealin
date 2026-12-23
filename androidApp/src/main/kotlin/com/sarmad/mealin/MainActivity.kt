@@ -21,7 +21,10 @@ class MainActivity : ComponentActivity() {
         val installed = databases
 
         setContent {
-            MealNavHost(databases = installed)
+            MealNavHost(
+                databases = installed,
+                clock = graph.shared.clock,
+            )
         }
     }
 }

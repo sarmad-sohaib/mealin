@@ -19,6 +19,7 @@ struct CreateMealScreen: View {
 
     init(
         databases: InstalledDatabases,
+        clock: KotlinClock,
         mealType: String,
         mealTitle: LocalizedStringKey,
         onSaved: @escaping () -> Void,
@@ -27,7 +28,7 @@ struct CreateMealScreen: View {
         self.mealType = mealType
         self.mealTitle = mealTitle
         self.onSaved = onSaved
-        let store = createMealStore(databases: databases)
+        let store = createMealStore(databases: databases, clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
@@ -143,13 +144,16 @@ struct CreateMealScreen: View {
     }
 }
 
-private func createMealStore(databases: InstalledDatabases) -> CreateMealStore {
+private func createMealStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> CreateMealStore {
     CreateMealStore(
         search: SqlDelightFoodSearch(database: databases.catalog),
         meals: SqlDelightCustomMealRepository(
             catalog: databases.catalog,
             user: databases.user,
         ),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
     )
 }

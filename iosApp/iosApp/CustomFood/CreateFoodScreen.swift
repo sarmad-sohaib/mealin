@@ -21,11 +21,12 @@ struct CreateFoodScreen: View {
 
     init(
         databases: InstalledDatabases,
+        clock: KotlinClock,
         onSaved: @escaping () -> Void,
     ) {
         self.databases = databases
         self.onSaved = onSaved
-        let store = createFoodStore(databases: databases)
+        let store = createFoodStore(databases: databases, clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
@@ -112,10 +113,13 @@ struct CreateFoodScreen: View {
     }
 }
 
-private func createFoodStore(databases: InstalledDatabases) -> CreateFoodStore {
+private func createFoodStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> CreateFoodStore {
     CreateFoodStore(
         foods: SqlDelightCustomFoodRepository(user: databases.user),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
         userId: 1,
     )
 }

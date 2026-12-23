@@ -49,6 +49,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import kotlin.time.Clock
 import com.sarmad.mealin.navigation.navMotion
 import com.sarmad.mealin.navigation.pop
 import com.sarmad.mealin.navigation.popToRoot
@@ -125,6 +126,7 @@ fun TodayBoard(
     onWaterClosed: () -> Unit,
     onOpenAdd: () -> Unit,
     databases: InstalledDatabases,
+    clock: Clock,
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberNavBackStack(TodayKey.Day)
@@ -204,6 +206,7 @@ fun TodayBoard(
                     entry<TodayKey.Settings> {
                         InstalledSettings(
                             databases = databases,
+                            clock = clock,
                             reduceMotion = reduceMotion,
                             onBack = { backStack.pop() },
                         )

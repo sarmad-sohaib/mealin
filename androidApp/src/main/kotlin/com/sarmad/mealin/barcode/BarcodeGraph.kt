@@ -72,9 +72,9 @@ fun makeBarcodeStore(
     databases: InstalledDatabases,
     context: Context,
     probe: BarcodeProbe,
+    clock: Clock,
 ): BarcodeStore {
     val foods = SqlDelightCustomFoodRepository(user = databases.user)
-    val clock = Clock.System
     val scanner = if (probe.code != null) {
         val code = probe.code
         BarcodeScanner { code }

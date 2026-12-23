@@ -16,6 +16,7 @@ private enum ProgressPage: Hashable {
 
 struct ProgressScreen: View {
     private let databases: InstalledDatabases
+    private let clock: KotlinClock
     @State private var weights: HeldStore<WeightStore, WeightState>
     @State private var settings: HeldStore<SettingsStore, SettingsState>
     @State private var goal: HeldStore<OnboardingStore, OnboardingState>
@@ -37,17 +38,19 @@ struct ProgressScreen: View {
         nonmutating set { goal.state = newValue }
     }
 
-    init(databases: InstalledDatabases) {
+    init(databases: InstalledDatabases, clock: KotlinClock) {
         self.databases = databases
+        self.clock = clock
         let weightStore = WeightStore(
             repository: SqlDelightWeightRepository(database: databases.user),
-            clock: SystemClockKt.systemClock(),
+            clock: clock,
         )
         let settingsStore = SettingsStore(
             repository: SqlDelightSettingsRepository(database: databases.user),
         )
         let goalStore = returningGoalStore(
             databases: databases,
+            clock: clock,
             startingWeightLb: weightStore.state.value.currentWeightLb,
         )
         _weights = State(initialValue: HeldStore(store: weightStore, state: weightStore.state.value))
@@ -176,6 +179,7 @@ struct ProgressScreen: View {
                 actionButton(title: "progress_change_goal", identifier: "progressChangeGoal") {
                     let next = returningGoalStore(
                         databases: databases,
+                        clock: clock,
                         startingWeightLb: weightStore.state.value.currentWeightLb,
                     )
                     goal.replace(store: next, state: next.state.value, states: next.state)
@@ -268,12 +272,13 @@ struct ProgressScreen: View {
 
 private func returningGoalStore(
     databases: InstalledDatabases,
+    clock: KotlinClock,
     startingWeightLb: Int32,
 ) -> OnboardingStore {
     OnboardingStore(
         repository: SqlDelightOnboardingRepository(database: databases.user),
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
         opening: .gender,
         returnAfterGoal: true,
         startingWeightLb: startingWeightLb,

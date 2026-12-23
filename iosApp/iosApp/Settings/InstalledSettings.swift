@@ -35,6 +35,7 @@ struct InstalledSettings: View {
 
     init(
         databases: InstalledDatabases,
+        clock: KotlinClock,
         theme: String,
         path: Binding<NavigationPath>,
         onTheme: @escaping (String) -> Void,
@@ -44,14 +45,14 @@ struct InstalledSettings: View {
                 database: databases.water,
                 userDatabase: databases.user,
             ),
-            clock: SystemClockKt.systemClock(),
+            clock: clock,
         )
         let settings = SettingsStore(
             repository: SqlDelightSettingsRepository(database: databases.user),
         )
         let weight = WeightStore(
             repository: SqlDelightWeightRepository(database: databases.user),
-            clock: SystemClockKt.systemClock(),
+            clock: clock,
         )
         self.theme = theme
         self.onTheme = onTheme

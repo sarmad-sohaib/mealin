@@ -39,6 +39,7 @@ struct iOSApp: App {
                 store: water,
                 databases: databases,
                 io: graph.shared.ioDispatcher,
+                clock: graph.shared.clock,
             )
         }
     }

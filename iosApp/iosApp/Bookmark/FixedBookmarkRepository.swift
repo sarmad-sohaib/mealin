@@ -8,14 +8,14 @@ import SharedLogic
 
 private let bookmarkInstant: Int64 = 1_796_558_400_000
 
-func makeBookmarkStore() -> BookmarkStore {
+func makeBookmarkStore(clock: KotlinClock) -> BookmarkStore {
     BookmarkStore(
         bookmarks: FixedBookmarkRepository(),
         recipes: RecipeStore(
             baseUrl: "https://example.test",
             http: MealHttpClientKt.mealHttpClient(engine: IosEngineKt.localRecipeEngine()),
         ),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
     )
 }
 
