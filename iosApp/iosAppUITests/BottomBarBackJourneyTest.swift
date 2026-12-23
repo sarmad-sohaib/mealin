@@ -61,6 +61,49 @@ final class BottomBarBackJourneyTest: XCTestCase {
         XCTAssertEqual(app.staticTexts["startTodayCalories"].label, chosen)
     }
 
+    func testTodayRetapFromWaterSettingsShowsTheLoggedAmount() {
+        let app = XCUIApplication()
+        app.launchArguments.append("-FreshInstall")
+        app.launchEnvironment["MEALIN_UI_TEST"] = "1"
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["startSplash"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["startWelcome"].waitForExistence(timeout: 15))
+        let guest = app.buttons["startGuest"]
+        let guestTitle = app.staticTexts["startGuestTitle"]
+        guest.tap()
+        if !guestTitle.waitForExistence(timeout: 5), guest.exists {
+            guest.tap()
+        }
+        XCTAssertTrue(guestTitle.waitForExistence(timeout: 5))
+        app.buttons["startLetsGo"].tap()
+
+        let today = app.staticTexts["startTodayCalories"]
+        XCTAssertTrue(today.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["todayWater"].label, "0")
+
+        tap(app.buttons["todayOpenWater"], in: app)
+        let page = app.staticTexts["todayPageWater"]
+        XCTAssertTrue(page.waitForExistence(timeout: 8))
+        XCTAssertEqual(page.label, "0")
+        tap(app.buttons["waterLog"], in: app)
+        let loggedWater = expectation(for: NSPredicate(format: "label != %@", "0"), evaluatedWith: page)
+        XCTAssertEqual(XCTWaiter().wait(for: [loggedWater], timeout: 8), .completed)
+        let water = page.label
+        XCTAssertFalse(water.isEmpty)
+
+        tap(app.buttons["waterSettings"], in: app)
+        XCTAssertTrue(app.buttons["waterEdit.9"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.staticTexts["todayPageWater"].exists)
+
+        app.tabBars.firstMatch.buttons["Today"].tap()
+        let amount = app.staticTexts["todayWater"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 8))
+        XCTAssertEqual(amount.label, water)
+        XCTAssertTrue(app.staticTexts["startTodayCalories"].exists)
+        XCTAssertFalse(app.buttons["waterEdit.9"].exists)
+    }
+
     private func tapSystemBack(_ app: XCUIApplication) {
         let back = app.navigationBars.buttons.element(boundBy: 0)
         XCTAssertTrue(back.waitForExistence(timeout: 5))
