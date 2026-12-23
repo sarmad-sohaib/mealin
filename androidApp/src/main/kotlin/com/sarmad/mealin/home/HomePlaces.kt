@@ -6,9 +6,12 @@ package com.sarmad.mealin.home
 // Each place keeps its own Navigation 3 back stack.
 // The Today content is passed in. This file does not read a calorie budget.
 // Back stack: docs/decisions/2026-12-15-official-navigation-owns-the-back-stack.md
+// Tab Back: docs/decisions/2026-12-22-bottom-bar-back-and-tab-stacks.md
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -19,10 +22,13 @@ import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import com.sarmad.mealin.hold.heldEntryDecorators
 import androidx.compose.ui.Modifier
@@ -103,6 +109,19 @@ fun HomePlaces(
         HomePlace.Recipes -> recipesStack
         HomePlace.Progress -> progressStack
     }
+    val tabState = rememberSaveableStateHolder()
+    var todayReset by rememberSaveable { mutableIntStateOf(0) }
+    var activitiesReset by rememberSaveable { mutableIntStateOf(0) }
+    var addReset by rememberSaveable { mutableIntStateOf(0) }
+    var recipesReset by rememberSaveable { mutableIntStateOf(0) }
+    var progressReset by rememberSaveable { mutableIntStateOf(0) }
+    val tabReset = when (place) {
+        HomePlace.Today -> todayReset
+        HomePlace.Activities -> activitiesReset
+        HomePlace.Add -> addReset
+        HomePlace.Recipes -> recipesReset
+        HomePlace.Progress -> progressReset
+    }
     val transition = navMotion(
         reduceMotion = reduceMotion,
         motion = MaterialTheme.motionScheme,
@@ -112,39 +131,60 @@ fun HomePlaces(
             onToday()
         }
     }
+    BackHandler(enabled = place != HomePlace.Today) {
+        placeName = HomePlace.Today.name
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        NavDisplay(
-            backStack = backStack,
-            entryDecorators = heldEntryDecorators(),
-            modifier = Modifier.weight(1f),
-            onBack = { backStack.pop() },
-            transitionSpec = transition,
-            popTransitionSpec = transition,
-            entryProvider = entryProvider {
-                entry(HomePlace.Today) {
-                    today { placeName = HomePlace.Add.name }
+        Box(modifier = Modifier.weight(1f)) {
+            tabState.SaveableStateProvider(place.name) {
+                CompositionLocalProvider(LocalHomeTabReset provides tabReset) {
+                    NavDisplay(
+                        backStack = backStack,
+                        entryDecorators = heldEntryDecorators(),
+                        modifier = Modifier.fillMaxSize(),
+                        onBack = { backStack.pop() },
+                        transitionSpec = transition,
+                        popTransitionSpec = transition,
+                        entryProvider = entryProvider {
+                            entry(HomePlace.Today) {
+                                today { placeName = HomePlace.Add.name }
+                            }
+                            entry(HomePlace.Activities) {
+                                activities()
+                            }
+                            entry(HomePlace.Add) {
+                                add()
+                            }
+                            entry(HomePlace.Recipes) {
+                                recipes()
+                            }
+                            entry(HomePlace.Progress) {
+                                progress()
+                            }
+                        },
+                    )
                 }
-                entry(HomePlace.Activities) {
-                    activities()
-                }
-                entry(HomePlace.Add) {
-                    add()
-                }
-                entry(HomePlace.Recipes) {
-                    recipes()
-                }
-                entry(HomePlace.Progress) {
-                    progress()
-                }
-            },
-        )
+            }
+        }
         HomeBar(
             place = place,
-            onPlace = { selected -> placeName = selected.name },
+            onPlace = { selected ->
+                if (selected == place) {
+                    when (selected) {
+                        HomePlace.Today -> todayReset += 1
+                        HomePlace.Activities -> activitiesReset += 1
+                        HomePlace.Add -> addReset += 1
+                        HomePlace.Recipes -> recipesReset += 1
+                        HomePlace.Progress -> progressReset += 1
+                    }
+                } else {
+                    placeName = selected.name
+                }
+            },
         )
     }
 }

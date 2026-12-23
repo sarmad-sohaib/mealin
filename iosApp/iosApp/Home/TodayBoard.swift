@@ -30,7 +30,9 @@ struct TodayBoard: View {
     let onWaterClosed: () -> Void
     let databases: InstalledDatabases
     @State private var path = NavigationPath()
+    @State private var openRoute: TodayRoute?
     @State private var theme = readSettingsTheme()
+    @Environment(\.homeTabReset) private var tabReset
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -41,7 +43,6 @@ struct TodayBoard: View {
                         WaterScreen(
                             store: waterStore,
                             path: $path,
-                            onBack: { pop() },
                             onClosed: onWaterClosed,
                             reduceMotion: reduceMotion,
                         )
@@ -60,7 +61,6 @@ struct TodayBoard: View {
                                 writeSettingsTheme(next)
                                 theme = next
                             },
-                            onBack: { pop() },
                         )
                     case .weighIn:
                         storedPlace(
@@ -78,7 +78,17 @@ struct TodayBoard: View {
             }
         }
         .preferredColorScheme(theme == installedDarkTheme ? .dark : .light)
-        .background(theme == installedDarkTheme ? Color(red: 0x10 / 255.0, green: 0x21 / 255.0, blue: 0x1E / 255.0) : Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .mealPageBackground()
+        .onChange(of: path.count) { _, count in
+            if count == 0 {
+                openRoute = nil
+            }
+        }
+        .onChange(of: tabReset) { _, _ in
+            closeOpenPlace()
+            path = NavigationPath()
+            openRoute = nil
+        }
     }
 
     private func placedTheme(_ code: String) -> String {
@@ -89,18 +99,9 @@ struct TodayBoard: View {
         )
     }
 
-    private func pop() {
-        if !path.isEmpty {
-            path.removeLast()
-        }
-    }
-
     private func mealDetail(type: String) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                placeButton(title: "home_back", identifier: "todayBack") {
-                    pop()
-                }
                 Text(mealCaption(type))
                     .font(.title.weight(.semibold))
                 Text(verbatim: String(mealState.calories))
@@ -180,7 +181,7 @@ struct TodayBoard: View {
                         onOpenAdd()
                     }
                     placeButton(title: "home_settings", identifier: "todaySettings") {
-                        path.append(TodayRoute.settings)
+                        open(.settings)
                     }
                 }
                 Text(verbatim: placedTheme(theme))
@@ -218,7 +219,7 @@ struct TodayBoard: View {
                     type: "snack",
                 )
                 Button {
-                    path.append(TodayRoute.water)
+                    open(.water)
                 } label: {
                     HStack {
                         Text("home_caption_water")
@@ -307,7 +308,7 @@ struct TodayBoard: View {
         type: String,
     ) -> some View {
         Button {
-            path.append(TodayRoute.meal(type))
+            open(.meal(type))
         } label: {
             HStack {
                 Text(title)
@@ -342,7 +343,7 @@ struct TodayBoard: View {
                     .accessibilityIdentifier("todayCurrentWeight")
                 Spacer()
                 placeButton(title: "home_weigh_in", identifier: "todayWeighIn") {
-                    path.append(TodayRoute.weighIn)
+                    open(.weighIn)
                 }
             }
         }
@@ -358,9 +359,6 @@ struct TodayBoard: View {
         valueIdentifier: String?,
     ) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            placeButton(title: "home_back", identifier: "todayBack") {
-                pop()
-            }
             Text(title)
                 .font(.title.weight(.semibold))
                 .modifier(OptionalIdentifier(identifier: titleIdentifier))
@@ -396,6 +394,22 @@ struct TodayBoard: View {
             .buttonStyle(.borderedProminent)
             .tint(todayGreen)
             .accessibilityIdentifier(identifier)
+        }
+    }
+
+    private func open(_ route: TodayRoute) {
+        openRoute = route
+        path.append(route)
+    }
+
+    private func closeOpenPlace() {
+        switch openRoute {
+        case .water:
+            onWaterClosed()
+        case .meal:
+            onMealClosed()
+        default:
+            break
         }
     }
 

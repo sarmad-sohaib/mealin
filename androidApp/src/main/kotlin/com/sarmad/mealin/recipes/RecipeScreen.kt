@@ -41,8 +41,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
+import com.sarmad.mealin.home.PopInnerStackOnTabReset
 import com.sarmad.mealin.navigation.navMotion
 import com.sarmad.mealin.navigation.pop
+import com.sarmad.mealin.navigation.popToRoot
 import kotlinx.serialization.Serializable
 import com.sarmad.mealin.bookmark.Bookmark
 import com.sarmad.mealin.bookmark.BookmarkIntent
@@ -150,6 +152,7 @@ fun RecipeScreen(
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberNavBackStack(RecipeKey.List)
+    PopInnerStackOnTabReset { backStack.popToRoot() }
     val transition = navMotion(
         reduceMotion = reduceMotion,
         motion = MaterialTheme.motionScheme,

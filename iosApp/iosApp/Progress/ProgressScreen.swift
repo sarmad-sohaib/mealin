@@ -23,6 +23,7 @@ struct ProgressScreen: View {
     @State private var typed = ""
     @State private var goalTail: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.homeTabReset) private var tabReset
 
     private var weightStore: WeightStore { weights.store }
     private var weightState: WeightState {
@@ -69,11 +70,14 @@ struct ProgressScreen: View {
                 }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(red: 0xF4 / 255.0, green: 0xFB / 255.0, blue: 0xF7 / 255.0))
+        .mealPageBackground()
         .transaction { transaction in
             if reduceMotion {
                 transaction.animation = .easeOut(duration: 0.01)
             }
+        }
+        .onChange(of: tabReset) { _, _ in
+            path = NavigationPath()
         }
         .task {
             weights.collect(weightStore.state)
@@ -180,9 +184,6 @@ struct ProgressScreen: View {
                 borderButton(title: "progress_personal", identifier: "progressPersonal") {
                     path.append(ProgressPage.personal)
                 }
-                borderButton(title: "progress_back", identifier: "progressBack") {
-                    pop()
-                }
             }
             .padding(24)
         }
@@ -190,9 +191,6 @@ struct ProgressScreen: View {
 
     private var goalPage: some View {
         VStack(alignment: .leading, spacing: 8) {
-            borderButton(title: "progress_back", identifier: "progressBack") {
-                pop()
-            }
             GoalScreen(state: goalState) { intent in
                 let previous = goalTail
                 goalTail = Task {
@@ -225,17 +223,8 @@ struct ProgressScreen: View {
                     value: String(settingsState.heightCm),
                     identifier: "progressHeight",
                 )
-                borderButton(title: "progress_back", identifier: "progressBack") {
-                    pop()
-                }
             }
             .padding(24)
-        }
-    }
-
-    private func pop() {
-        if !path.isEmpty {
-            path.removeLast()
         }
     }
 

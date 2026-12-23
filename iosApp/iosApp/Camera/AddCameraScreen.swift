@@ -12,7 +12,6 @@ private let cameraBright = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 0
 struct AddCameraScreen: View {
     let databases: InstalledDatabases
     let mealType: String
-    let onBack: () -> Void
     let onLogged: () -> Void
     @State private var held: HeldStore<CameraStore, CameraState>
     @State private var prompt = ""
@@ -22,12 +21,10 @@ struct AddCameraScreen: View {
     init(
         databases: InstalledDatabases,
         mealType: String,
-        onBack: @escaping () -> Void,
         onLogged: @escaping () -> Void,
     ) {
         self.databases = databases
         self.mealType = mealType
-        self.onBack = onBack
         self.onLogged = onLogged
         let store = makeAddCameraStore(databases: databases)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
@@ -45,7 +42,6 @@ struct AddCameraScreen: View {
                 Text("camera_heading")
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("cameraHeading")
-                backButton
                 TextField("camera_describe", text: $prompt)
                     .textFieldStyle(.roundedBorder)
                     .textInputAutocapitalization(.never)
@@ -83,16 +79,6 @@ struct AddCameraScreen: View {
         .task {
             held.collect(store.state)
         }
-    }
-
-    @ViewBuilder
-    private var backButton: some View {
-        Button(action: onBack) {
-            Text("home_back").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .tint(cameraGreen)
-        .accessibilityIdentifier("cameraBack")
     }
 
     @ViewBuilder

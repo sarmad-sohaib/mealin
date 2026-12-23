@@ -12,7 +12,6 @@ private let barcodeBright = Color(red: 0x22 / 255.0, green: 0xC5 / 255.0, blue: 
 struct BarcodeScreen: View {
     let databases: InstalledDatabases
     let mealType: String
-    let onBack: () -> Void
     let onLogged: () -> Void
     @State private var held: HeldStore<BarcodeStore, BarcodeState>
 
@@ -20,12 +19,10 @@ struct BarcodeScreen: View {
     init(
         databases: InstalledDatabases,
         mealType: String,
-        onBack: @escaping () -> Void,
         onLogged: @escaping () -> Void,
     ) {
         self.databases = databases
         self.mealType = mealType
-        self.onBack = onBack
         self.onLogged = onLogged
         let store = makeBarcodeStore(databases: databases)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
@@ -43,7 +40,6 @@ struct BarcodeScreen: View {
                 Text("barcode_title")
                     .font(.title.weight(.semibold))
                     .accessibilityIdentifier("barcodeTitle")
-                backButton
                 scanButton
                 if !barcodeState.name.isEmpty {
                     Text(barcodeState.name)
@@ -71,16 +67,6 @@ struct BarcodeScreen: View {
         .task {
             held.collect(store.state)
         }
-    }
-
-    @ViewBuilder
-    private var backButton: some View {
-        Button(action: onBack) {
-            Text("home_back").frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .tint(barcodeGreen)
-        .accessibilityIdentifier("barcodeBack")
     }
 
     @ViewBuilder

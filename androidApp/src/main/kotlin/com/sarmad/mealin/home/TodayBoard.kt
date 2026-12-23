@@ -51,6 +51,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.sarmad.mealin.R
 import com.sarmad.mealin.navigation.navMotion
 import com.sarmad.mealin.navigation.pop
+import com.sarmad.mealin.navigation.popToRoot
 import kotlinx.serialization.Serializable
 import com.sarmad.mealin.db.InstalledDatabases
 import com.sarmad.mealin.foodlog.MealDetailIntent
@@ -127,6 +128,15 @@ fun TodayBoard(
     modifier: Modifier = Modifier,
 ) {
     val backStack = rememberNavBackStack(TodayKey.Day)
+    PopInnerStackOnTabReset {
+        val top = backStack.lastOrNull()
+        when (top) {
+            TodayKey.Water -> onWaterClosed()
+            is TodayKey.Meal -> onMealClosed()
+            else -> Unit
+        }
+        backStack.popToRoot()
+    }
     val leave: () -> Unit = {
         val top = backStack.lastOrNull()
         when (top) {

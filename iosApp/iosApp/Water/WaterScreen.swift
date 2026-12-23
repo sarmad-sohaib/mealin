@@ -15,7 +15,6 @@ private enum WaterPage: Hashable {
 
 struct WaterScreen: View {
     private let onOpen: (String) -> Void
-    private let onBack: (() -> Void)?
     private let onClosed: () -> Void
     private let reduceMotion: Bool
     @State private var held: HeldStore<WaterStore, WaterState>
@@ -34,12 +33,10 @@ struct WaterScreen: View {
     init(
         store: WaterStore,
         path: Binding<NavigationPath>,
-        onBack: (() -> Void)? = nil,
         onClosed: @escaping () -> Void = {},
         reduceMotion: Bool = false,
         onOpen: @escaping (String) -> Void = { _ in },
     ) {
-        self.onBack = onBack
         self.onClosed = onClosed
         self.reduceMotion = reduceMotion
         self.onOpen = onOpen
@@ -56,7 +53,7 @@ struct WaterScreen: View {
                 coveringSettings = false
             }
             .onDisappear {
-                if !coveringSettings {
+                if !coveringSettings || path.isEmpty {
                     onClosed()
                 }
             }
@@ -73,9 +70,6 @@ struct WaterScreen: View {
     private var tracker: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let onBack {
-                    backButton(identifier: "todayBack", action: onBack)
-                }
                 HStack {
                     Text("water_title")
                         .font(.title.weight(.semibold))
@@ -123,11 +117,6 @@ struct WaterScreen: View {
     private var settings: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                backButton(identifier: "waterSettingsBack") {
-                    editingId = nil
-                    draft = ""
-                    pop()
-                }
                 Text("water_settings")
                     .font(.title.weight(.semibold))
                 if let editingId, let container = container(id: editingId) {
@@ -155,6 +144,10 @@ struct WaterScreen: View {
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onDisappear {
+            editingId = nil
+            draft = ""
         }
     }
 
@@ -197,25 +190,6 @@ struct WaterScreen: View {
     private func pop() {
         if !path.isEmpty {
             path.removeLast()
-        }
-    }
-
-    @ViewBuilder
-    private func backButton(identifier: String, action: @escaping () -> Void) -> some View {
-        if #available(iOS 26, *) {
-            Button(action: action) {
-                Text("home_back")
-            }
-            .buttonStyle(.glassProminent)
-            .tint(waterGreen)
-            .accessibilityIdentifier(identifier)
-        } else {
-            Button(action: action) {
-                Text("home_back")
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(waterGreen)
-            .accessibilityIdentifier(identifier)
         }
     }
 

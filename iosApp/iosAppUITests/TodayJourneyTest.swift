@@ -98,7 +98,7 @@ final class TodayJourneyTest: XCTestCase {
         XCTAssertEqual(weighIn.label, "Weigh-in")
         XCTAssertEqual(app.staticTexts["todayPageWeight"].label, current)
         XCTAssertFalse(app.staticTexts["startTodayCalories"].exists)
-        app.buttons["todayBack"].tap()
+        tapSystemBack(app)
         XCTAssertTrue(app.staticTexts["startTodayCalories"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["startTodayCalories"].label, chosen)
         XCTAssertFalse(app.staticTexts["todayPageWeighIn"].exists)
@@ -136,11 +136,17 @@ final class TodayJourneyTest: XCTestCase {
         if let caption {
             XCTAssertTrue(app.staticTexts[caption].exists)
         }
-        app.buttons["todayBack"].tap()
+        tapSystemBack(app)
         let today = app.staticTexts["startTodayCalories"]
         XCTAssertTrue(today.waitForExistence(timeout: 5))
         XCTAssertEqual(today.label, calories)
         XCTAssertFalse(app.staticTexts[page].exists)
+    }
+
+    private func tapSystemBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
     }
 
     private func tap(_ element: XCUIElement, in app: XCUIApplication) {

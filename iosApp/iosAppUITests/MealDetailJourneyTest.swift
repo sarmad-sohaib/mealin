@@ -79,7 +79,7 @@ final class MealDetailJourneyTest: XCTestCase {
         XCTAssertNotEqual(changed, loggedLabel)
         XCTAssertEqual(app.staticTexts["todayPageMeal"].label, String(changed.dropLast(5)))
 
-        app.buttons["todayBack"].tap()
+        tapSystemBack(app)
         let updatedLunch = app.staticTexts["todayLunch"]
         XCTAssertTrue(updatedLunch.waitForExistence(timeout: 8))
         XCTAssertEqual(updatedLunch.label, String(changed.dropLast(5)))
@@ -111,7 +111,7 @@ final class MealDetailJourneyTest: XCTestCase {
         )
         XCTAssertEqual(XCTWaiter().wait(for: [cleared], timeout: 8), .completed)
         XCTAssertFalse(returned.staticTexts["mealFoodName"].exists)
-        returned.buttons["todayBack"].tap()
+        tapSystemBack(returned)
         XCTAssertTrue(returned.staticTexts["todayLunch"].waitForExistence(timeout: 8))
         XCTAssertEqual(returned.staticTexts["todayLunch"].label, "0")
         XCTAssertEqual(returned.staticTexts["todayEaten"].label, "0")
@@ -126,6 +126,12 @@ final class MealDetailJourneyTest: XCTestCase {
         XCTAssertEqual(empty.staticTexts["todayEaten"].label, "0")
         XCTAssertEqual(empty.staticTexts["startTodayCalories"].label, budget)
         XCTAssertEqual(empty.staticTexts["todayBreakfast"].label, "0")
+    }
+
+    private func tapSystemBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
     }
 
     private func tap(_ element: XCUIElement, in app: XCUIApplication) {

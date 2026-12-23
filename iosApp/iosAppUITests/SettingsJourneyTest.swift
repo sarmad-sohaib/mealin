@@ -93,7 +93,7 @@ final class SettingsJourneyTest: XCTestCase {
         backToHub(app)
         XCTAssertEqual(app.staticTexts["settings-theme"].label, "dark")
 
-        app.buttons["todayBack"].tap()
+        tapSystemBack(app)
         XCTAssertTrue(app.staticTexts["startTodayCalories"].waitForExistence(timeout: 8))
         XCTAssertEqual(app.staticTexts["todayTheme"].label, "dark")
 
@@ -126,8 +126,14 @@ final class SettingsJourneyTest: XCTestCase {
         XCTAssertEqual(page.label, title)
     }
 
+    private func tapSystemBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+    }
+
     private func backToHub(_ app: XCUIApplication) {
-        tap(app.buttons["settings-back"], in: app)
+        tapSystemBack(app)
         let title = app.staticTexts["todayPageSettings"]
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         XCTAssertEqual(title.label, "Settings")
