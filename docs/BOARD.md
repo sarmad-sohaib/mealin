@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-None.
+- [069 Screens build stores with the system clock](069-screens-use-the-graph-clock.md) — Depends: 050, 071
 
 ## Blocked
 
