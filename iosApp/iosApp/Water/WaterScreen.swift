@@ -53,7 +53,7 @@ struct WaterScreen: View {
                 coveringSettings = false
             }
             .onDisappear {
-                if !coveringSettings {
+                if !coveringSettings || path.isEmpty {
                     onClosed()
                 }
             }

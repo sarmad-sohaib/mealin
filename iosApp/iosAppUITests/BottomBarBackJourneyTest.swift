@@ -99,7 +99,8 @@ final class BottomBarBackJourneyTest: XCTestCase {
         app.tabBars.firstMatch.buttons["Today"].tap()
         let amount = app.staticTexts["todayWater"]
         XCTAssertTrue(amount.waitForExistence(timeout: 8))
-        XCTAssertEqual(amount.label, water)
+        let shown = expectation(for: NSPredicate(format: "label == %@", water), evaluatedWith: amount)
+        XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 8), .completed)
         XCTAssertTrue(app.staticTexts["startTodayCalories"].exists)
         XCTAssertFalse(app.buttons["waterEdit.9"].exists)
     }
