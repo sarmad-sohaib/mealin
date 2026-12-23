@@ -20,13 +20,14 @@ struct AddCameraScreen: View {
     @MainActor
     init(
         databases: InstalledDatabases,
+        clock: KotlinClock,
         mealType: String,
         onLogged: @escaping () -> Void,
     ) {
         self.databases = databases
         self.mealType = mealType
         self.onLogged = onLogged
-        let store = makeAddCameraStore(databases: databases)
+        let store = makeAddCameraStore(databases: databases, clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 

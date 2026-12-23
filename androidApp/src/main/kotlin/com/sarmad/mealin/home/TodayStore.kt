@@ -22,7 +22,10 @@ data class TodayWeight(
     val targetLb: Int,
 )
 
-fun todayStore(databases: InstalledDatabases): HomeDayStore {
+fun todayStore(
+    databases: InstalledDatabases,
+    clock: Clock,
+): HomeDayStore {
     return HomeDayStore(
         meals = SqlDelightDayMeals(user = databases.user),
         water = SqlDelightWaterRepository(
@@ -38,18 +41,21 @@ fun todayStore(databases: InstalledDatabases): HomeDayStore {
                 user = databases.user,
             ),
         ),
-        clock = Clock.System,
+        clock = clock,
     )
 }
 
-fun mealDetailStore(databases: InstalledDatabases): MealDetailStore {
+fun mealDetailStore(
+    databases: InstalledDatabases,
+    clock: Clock,
+): MealDetailStore {
     return MealDetailStore(
         meals = SqlDelightMealLogRepository(
             catalog = databases.catalog,
             user = databases.user,
         ),
         day = SqlDelightDayMeals(user = databases.user),
-        clock = Clock.System,
+        clock = clock,
     )
 }
 

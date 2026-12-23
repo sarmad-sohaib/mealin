@@ -64,6 +64,7 @@ private enum class SettingsPage : NavKey {
 @Composable
 fun InstalledSettings(
     databases: InstalledDatabases,
+    clock: Clock,
     reduceMotion: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -84,7 +85,7 @@ fun InstalledSettings(
                 database = databases.water,
                 userDatabase = databases.user,
             ),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,
@@ -95,7 +96,7 @@ fun InstalledSettings(
     val weightHeld = storeHolder(key = "installed-settings-weight") {
         val store = WeightStore(
             repository = SqlDelightWeightRepository(database = databases.user),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,

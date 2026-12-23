@@ -30,9 +30,9 @@ const val openFoodFactsBodyExtra = "mealin.off.body"
 fun addFoodStore(
     databases: InstalledDatabases,
     context: Context,
+    clock: Clock,
 ): FoodLogStore {
     val foods = SqlDelightCustomFoodRepository(user = databases.user)
-    val clock = Clock.System
     return FoodLogStore(
         search = SqlDelightFoodSearch(database = databases.catalog),
         meals = SqlDelightMealLogRepository(
@@ -56,7 +56,10 @@ fun addFoodStore(
     )
 }
 
-fun readFoodShelves(databases: InstalledDatabases): FoodShelves {
+fun readFoodShelves(
+    databases: InstalledDatabases,
+    clock: Clock,
+): FoodShelves {
     return foodShelves(
         foods = SqlDelightCustomFoodRepository(user = databases.user).allFoods(),
         meals = CustomMealStore(
@@ -64,7 +67,7 @@ fun readFoodShelves(databases: InstalledDatabases): FoodShelves {
                 catalog = databases.catalog,
                 user = databases.user,
             ),
-            clock = Clock.System,
+            clock = clock,
         ).meals(),
     )
 }

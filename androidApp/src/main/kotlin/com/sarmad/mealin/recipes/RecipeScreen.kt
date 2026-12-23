@@ -80,6 +80,7 @@ private sealed interface RecipeKey : NavKey {
 @Composable
 fun RecipesTab(
     databases: InstalledDatabases,
+    clock: Clock,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -107,7 +108,7 @@ fun RecipesTab(
         val store = BookmarkStore(
             bookmarks = SqlDelightBookmarkRepository(user = databases.user),
             recipes = recipes.model,
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,

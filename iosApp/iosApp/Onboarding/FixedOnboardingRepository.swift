@@ -13,11 +13,11 @@ final class FixedOnboardingRepository: NSObject, OnboardingRepository {
     }
 }
 
-func makeOnboardingStore() -> OnboardingStore {
+func makeOnboardingStore(clock: KotlinClock) -> OnboardingStore {
     OnboardingStore(
         repository: FixedOnboardingRepository(),
         locale: AppLocale(languageTag: Locale.current.identifier(.bcp47)),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
         opening: .gender,
         returnAfterGoal: false,
         startingWeightLb: 0,

@@ -23,13 +23,15 @@ func barcodeProbe() -> BarcodeProbe {
 }
 
 @MainActor
-func makeBarcodeStore(databases: InstalledDatabases) -> BarcodeStore {
+func makeBarcodeStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> BarcodeStore {
     let probe = barcodeProbe()
     if probe.stamp, let code = probe.code {
         stampCatalogUpc(code: code, foodId: 2)
     }
     let foods = SqlDelightCustomFoodRepository(user: databases.user)
-    let clock = SystemClockKt.systemClock()
     let scanner: any BarcodeScanner = if let code = probe.code {
         FixedBarcodeScanner(code: code)
     } else {

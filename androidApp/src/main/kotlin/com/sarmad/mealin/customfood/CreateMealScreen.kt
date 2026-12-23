@@ -46,6 +46,7 @@ import kotlin.time.Clock
 @Composable
 fun CreateMealScreen(
     databases: InstalledDatabases,
+    clock: Clock,
     mealType: String,
     @StringRes mealLabel: Int,
     onBack: () -> Unit,
@@ -59,7 +60,7 @@ fun CreateMealScreen(
                 catalog = databases.catalog,
                 user = databases.user,
             ),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,

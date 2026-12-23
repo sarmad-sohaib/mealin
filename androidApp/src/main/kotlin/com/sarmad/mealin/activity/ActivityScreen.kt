@@ -73,6 +73,7 @@ private enum class ActivityPage : NavKey {
 @Composable
 fun ActivityScreen(
     databases: InstalledDatabases,
+    clock: Clock,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -82,7 +83,7 @@ fun ActivityScreen(
                 catalog = databases.catalog,
                 user = databases.user,
             ),
-            clock = Clock.System,
+            clock = clock,
         )
         StoreBinding(
             model = store,

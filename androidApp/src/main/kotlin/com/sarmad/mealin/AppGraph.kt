@@ -1,5 +1,8 @@
 package com.sarmad.mealin
 
+// Composition root: docs/decisions/2026-11-27-constructor-injection.md
+// Clock: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
+
 import com.sarmad.mealin.seam.AppLocale
 import com.sarmad.mealin.seam.IdGenerator
 import com.sarmad.mealin.seam.IncrementingIdGenerator

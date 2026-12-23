@@ -8,13 +8,13 @@ import SharedLogic
 // DayMeals and DayBudget have no app constructor. These adapters return 0.
 // Burn is the existing ZeroDayBurn. No production host is named.
 
-func makeHomeStore() -> HomeDayStore {
+func makeHomeStore(clock: KotlinClock) -> HomeDayStore {
     HomeDayStore(
         meals: FixedDayMeals(),
         water: FixedWaterRepository(rows: [], consumed: 0, goal: 0),
         budget: FixedDayBudget(),
         burn: ZeroDayBurn.shared,
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
     )
 }
 

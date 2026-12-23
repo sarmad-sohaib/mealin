@@ -16,13 +16,20 @@ struct MealNav: View {
     private let store: WaterStore
     private let databases: InstalledDatabases
     private let io: Kotlinx_coroutines_coreCoroutineDispatcher
+    private let clock: KotlinClock
     @State private var root: MealRoute?
     @State private var path = NavigationPath()
 
-    init(store: WaterStore, databases: InstalledDatabases, io: Kotlinx_coroutines_coreCoroutineDispatcher) {
+    init(
+        store: WaterStore,
+        databases: InstalledDatabases,
+        io: Kotlinx_coroutines_coreCoroutineDispatcher,
+        clock: KotlinClock,
+    ) {
         self.store = store
         self.databases = databases
         self.io = io
+        self.clock = clock
         _root = State(initialValue: MealNav.argumentRoute())
     }
 
@@ -35,7 +42,7 @@ struct MealNav: View {
                     }
             }
         } else {
-            StartRoute(databases: databases, io: io)
+            StartRoute(databases: databases, io: io, clock: clock)
         }
     }
 
@@ -49,17 +56,17 @@ struct MealNav: View {
                 }
             })
         case .onboarding:
-            OnboardingRoute()
+            OnboardingRoute(clock: clock)
         case .food:
-            FoodRoute(databases: databases)
+            FoodRoute(databases: databases, clock: clock)
         case .recipes:
             RecipeRoute()
         case .home:
-            HomeRoute()
+            HomeRoute(clock: clock)
         case .settings:
             SettingsRoute()
         case .bookmarks:
-            BookmarkRoute()
+            BookmarkRoute(clock: clock)
         case .camera:
             CameraRoute()
         }
@@ -111,8 +118,8 @@ struct MealNav: View {
 private struct OnboardingRoute: View {
     @State private var held: HeldStore<OnboardingStore, OnboardingState>
 
-    init() {
-        let store = makeOnboardingStore()
+    init(clock: KotlinClock) {
+        let store = makeOnboardingStore(clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
@@ -125,9 +132,9 @@ private struct FoodRoute: View {
     let databases: InstalledDatabases
     @State private var held: HeldStore<FoodLogStore, FoodLogState>
 
-    init(databases: InstalledDatabases) {
+    init(databases: InstalledDatabases, clock: KotlinClock) {
         self.databases = databases
-        let store = makeFoodLogStore(databases: databases)
+        let store = makeFoodLogStore(databases: databases, clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
@@ -152,8 +159,8 @@ private struct RecipeRoute: View {
 private struct HomeRoute: View {
     @State private var held: HeldStore<HomeDayStore, HomeDayState>
 
-    init() {
-        let store = makeHomeStore()
+    init(clock: KotlinClock) {
+        let store = makeHomeStore(clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 
@@ -178,8 +185,8 @@ private struct SettingsRoute: View {
 private struct BookmarkRoute: View {
     @State private var held: HeldStore<BookmarkStore, BookmarkState>
 
-    init() {
-        let store = makeBookmarkStore()
+    init(clock: KotlinClock) {
+        let store = makeBookmarkStore(clock: clock)
         _held = State(initialValue: HeldStore(store: store, state: store.state.value))
     }
 

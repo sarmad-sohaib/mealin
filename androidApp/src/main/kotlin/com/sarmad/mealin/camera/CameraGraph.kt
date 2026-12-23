@@ -24,6 +24,7 @@ fun recordedCameraPhoto(): ByteArray = recordedPhoto
 fun makeCameraStore(
     databases: InstalledDatabases,
     context: Context,
+    clock: Clock,
 ): CameraStore {
     val fixed = context.cameraActivity().intent.getBooleanExtra(cameraFixedExtra, false)
     val recognizer: FoodRecognizer = if (fixed) {
@@ -34,7 +35,7 @@ fun makeCameraStore(
     return CameraStore(
         recognizer = recognizer,
         storedLog = SqlDelightStoredFoodLog(user = databases.user),
-        clock = Clock.System,
+        clock = clock,
     )
 }
 

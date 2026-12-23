@@ -63,6 +63,7 @@ import com.sarmad.mealin.customfood.CreateFoodScreen
 import com.sarmad.mealin.customfood.CreateMealScreen
 import com.sarmad.mealin.customfood.FoodShelves
 import com.sarmad.mealin.db.InstalledDatabases
+import kotlin.time.Clock
 
 private enum class AddShelf(
     val label: Int,
@@ -143,6 +144,7 @@ private sealed interface AddKey : NavKey {
 @Composable
 fun AddFoodScreen(
     databases: InstalledDatabases,
+    clock: Clock,
     reduceMotion: Boolean,
     onLogged: () -> Unit,
     modifier: Modifier = Modifier,
@@ -152,6 +154,7 @@ fun AddFoodScreen(
         val store = addFoodStore(
             databases = databases,
             context = context,
+            clock = clock,
         )
         StoreBinding(
             model = store,
@@ -169,7 +172,10 @@ fun AddFoodScreen(
     val backStack = rememberNavBackStack(AddKey.Search)
     PopInnerStackOnTabReset { backStack.popToRoot() }
     LaunchedEffect(databases) {
-        shelves = readFoodShelves(databases)
+        shelves = readFoodShelves(
+            databases = databases,
+            clock = clock,
+        )
     }
     LaunchedEffect(state.logged?.foodLogId) {
         if (state.logged != null) {
@@ -274,34 +280,46 @@ fun AddFoodScreen(
             entry<AddKey.CreateFood> {
                 CreateFoodScreen(
                     databases = databases,
+                    clock = clock,
                     onBack = { backStack.pop() },
                     onSaved = {
                         backStack.pop()
                         shelf = AddShelf.MyFoods
-                        shelves = readFoodShelves(databases)
+                        shelves = readFoodShelves(
+                            databases = databases,
+                            clock = clock,
+                        )
                     },
                 )
             }
             entry<AddKey.CreateMeal> {
                 CreateMealScreen(
                     databases = databases,
+                    clock = clock,
                     mealType = meal.type,
                     mealLabel = meal.label,
                     onBack = { backStack.pop() },
                     onSaved = {
                         backStack.pop()
                         shelf = AddShelf.MyMeals
-                        shelves = readFoodShelves(databases)
+                        shelves = readFoodShelves(
+                            databases = databases,
+                            clock = clock,
+                        )
                     },
                 )
             }
             entry<AddKey.Barcode> {
                 BarcodeScreen(
                     databases = databases,
+                    clock = clock,
                     mealType = meal.type,
                     onBack = {
                         backStack.pop()
-                        shelves = readFoodShelves(databases)
+                        shelves = readFoodShelves(
+                            databases = databases,
+                            clock = clock,
+                        )
                     },
                     onLogged = onLogged,
                 )
@@ -309,6 +327,7 @@ fun AddFoodScreen(
             entry<AddKey.Camera> {
                 AddCameraScreen(
                     databases = databases,
+                    clock = clock,
                     mealType = meal.type,
                     onBack = { backStack.pop() },
                     onLogged = onLogged,

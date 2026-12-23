@@ -1,6 +1,9 @@
 import Foundation
 import SharedLogic
 
+// Composition root: docs/decisions/2026-11-27-constructor-injection.md
+// Clock: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
+
 struct AppGraph {
     let shared: SharedGraph
 

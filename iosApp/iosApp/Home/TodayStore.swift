@@ -11,7 +11,10 @@ struct TodayWeight {
     var targetLb: Int32
 }
 
-func makeTodayStore(databases: InstalledDatabases) -> HomeDayStore {
+func makeTodayStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> HomeDayStore {
     HomeDayStore(
         meals: SqlDelightDayMeals(user: databases.user),
         water: SqlDelightWaterRepository(
@@ -27,15 +30,18 @@ func makeTodayStore(databases: InstalledDatabases) -> HomeDayStore {
                 user: databases.user,
             ),
         ),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
     )
 }
 
-func makeMealDetailStore(databases: InstalledDatabases) -> MealDetailStore {
+func makeMealDetailStore(
+    databases: InstalledDatabases,
+    clock: KotlinClock,
+) -> MealDetailStore {
     MealDetailStore(
         meals: SqlDelightMealLogRepository(catalog: databases.catalog, user: databases.user),
         day: SqlDelightDayMeals(user: databases.user),
-        clock: SystemClockKt.systemClock(),
+        clock: clock,
     )
 }
 

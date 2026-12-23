@@ -42,6 +42,7 @@ private const val guestUserId = 1L
 @Composable
 fun CreateFoodScreen(
     databases: InstalledDatabases,
+    clock: Clock,
     onBack: () -> Unit,
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
@@ -49,7 +50,7 @@ fun CreateFoodScreen(
     val held = storeHolder(key = "create-food") {
         val store = CreateFoodStore(
             foods = SqlDelightCustomFoodRepository(user = databases.user),
-            clock = Clock.System,
+            clock = clock,
             userId = guestUserId,
         )
         StoreBinding(
