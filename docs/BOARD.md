@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-- [069 Screens build stores with the system clock](069-screens-use-the-graph-clock.md) — Depends: 050, 071
+None.
 
 ## Blocked
 
@@ -79,5 +79,6 @@ None.
 - [050 The first day](050-the-first-day.md) — Depends: 049
 - [064 Open Food Facts name search](064-open-food-facts-name-search.md) — Depends: 050, 071
 - [065 Bottom bar Back and related platform UX breaks](065-bottom-bar-back.md) — Depends: 050, 071
+- [069 Screens build stores with the system clock](069-screens-use-the-graph-clock.md) — Depends: 050, 071
 - [071 Platform holders keep the store alive across rotation](071-platform-holders-keep-the-store.md) — Depends: 050
 

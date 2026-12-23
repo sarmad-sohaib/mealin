@@ -1,6 +1,6 @@
 # 069 Screens build stores with the system clock
 
-Status: In progress
+Status: Done
 
 Issue: https://github.com/sarmad-sohaib/mealin/issues/69
 
