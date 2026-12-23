@@ -48,6 +48,7 @@ func makeFoodLogStore(
             customFoods: nil,
             storedLog: nil,
             userId: 1,
+            io: IosEngineKt.iosIoDispatcher(),
         )
     }
     return FoodLogStore(
@@ -58,6 +59,7 @@ func makeFoodLogStore(
         customFoods: nil,
         storedLog: nil,
         userId: 1,
+        io: IosEngineKt.iosIoDispatcher(),
     )
 }
 

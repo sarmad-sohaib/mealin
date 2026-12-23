@@ -22,6 +22,8 @@ import com.sarmad.mealin.seam.IncrementingIdGenerator
 import com.sarmad.mealin.seam.androidHttpEngine
 import com.sarmad.mealin.seam.mealHttpClient
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 
 const val openFoodFactsLocalExtra = "mealin.off.local"
 
@@ -31,6 +33,7 @@ fun addFoodStore(
     databases: InstalledDatabases,
     context: Context,
     clock: Clock,
+    io: CoroutineDispatcher = Dispatchers.IO,
 ): FoodLogStore {
     val foods = SqlDelightCustomFoodRepository(user = databases.user)
     return FoodLogStore(
@@ -53,6 +56,7 @@ fun addFoodStore(
         ),
         storedLog = SqlDelightStoredFoodLog(user = databases.user),
         userId = 1L,
+        io = io,
     )
 }
 

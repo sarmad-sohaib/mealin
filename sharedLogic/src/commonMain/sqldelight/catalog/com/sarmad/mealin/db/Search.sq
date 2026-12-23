@@ -1,12 +1,20 @@
 -- Ranking: docs/decisions/2026-12-02-food-search-and-meal-rows.md
+-- Window: docs/decisions/2026-12-23-catalog-search-pages-the-match.md
 -- The dedup key is Food.imageId. The page returns id and name.
 -- Name search stays local. Open Food Facts is a separate action.
 -- docs/decisions/2026-12-19-open-food-facts-name-search-is-separate.md
 
-searchFoodPage:
+searchRankedFoodWindow:
 WITH RankedFood AS (
   SELECT
     f.id,
+    f.name,
+    f.userId,
+    f.calories,
+    f.protein,
+    f.carbs,
+    f.fat,
+    f.imageId,
     CASE
       WHEN LOWER(f.name) = :normalizedQuery THEN 0
       WHEN LOWER(f.name) LIKE :normalizedQuery || ',%'
@@ -19,75 +27,46 @@ WITH RankedFood AS (
   FROM FoodFTS
   INNER JOIN Food f ON f.rowid = FoodFTS.rowid
   WHERE FoodFTS MATCH :matchQuery
-  LIMIT -1
-),
-SearchCandidates AS (
-  SELECT
-    ranked.searchRank,
-    ranked.nameLength,
-    f.name,
-    f.id,
-    f.userId,
-    f.calories,
-    f.protein,
-    f.carbs,
-    f.fat,
-    f.imageId,
-    fm.unitName AS defaultServingSize,
-    fm.quantity AS quantity,
-    fm.gramWeight AS gramWeight,
-    CAST(
-      (
-        (1 / COALESCE(NULLIF(fm.quantity, 0), 1))
-        * COALESCE(fm.gramWeight, 0)
-        * COALESCE(f.calories, 0)
-        * COALESCE(NULLIF(fm.quantity, 0), 1)
-      ) AS REAL
-    ) AS caloriesPerDefaultServingSize
-  FROM RankedFood ranked
-  INNER JOIN Food f ON f.id = ranked.id
-  LEFT JOIN FoodMeasurement fm ON fm.id = (
-    SELECT fm2.id
-    FROM FoodMeasurement fm2
-    WHERE fm2.foodId = f.id
-    ORDER BY fm2.id
-    LIMIT 1
-  )
-),
-DeduplicatedFood AS (
-  SELECT
-    COALESCE(
-      MIN(CASE WHEN imageId IS NOT NULL THEN id END),
-      MIN(id)
-    ) AS id,
-    MIN(searchRank) AS searchRank,
-    MIN(nameLength) AS nameLength,
-    MIN(LOWER(TRIM(name))) AS normalizedName
-  FROM SearchCandidates
-  GROUP BY
-    CASE WHEN userId = 9999 THEN 0 ELSE id END,
-    LOWER(TRIM(name)),
-    ROUND(calories, 2),
-    ROUND(protein, 2),
-    ROUND(carbs, 2),
-    ROUND(fat, 2),
-    ROUND(caloriesPerDefaultServingSize, 2),
-    ROUND(COALESCE(quantity, 0), 2),
-    LOWER(COALESCE(defaultServingSize, 'g')),
-    ROUND(COALESCE(gramWeight, 0), 2)
+  ORDER BY
+    searchRank,
+    nameLength,
+    LOWER(TRIM(f.name)) COLLATE NOCASE,
+    f.id
+  LIMIT :limit OFFSET :offset
 )
 SELECT
-  candidate.id,
-  candidate.name
-FROM DeduplicatedFood matched
-INNER JOIN SearchCandidates candidate ON candidate.id = matched.id
-GROUP BY candidate.id
+  ranked.id,
+  ranked.name,
+  ranked.userId,
+  ranked.calories,
+  ranked.protein,
+  ranked.carbs,
+  ranked.fat,
+  ranked.imageId,
+  fm.unitName AS defaultServingSize,
+  fm.quantity AS quantity,
+  fm.gramWeight AS gramWeight,
+  CAST(
+    (
+      (1 / COALESCE(NULLIF(fm.quantity, 0), 1))
+      * COALESCE(fm.gramWeight, 0)
+      * COALESCE(ranked.calories, 0)
+      * COALESCE(NULLIF(fm.quantity, 0), 1)
+    ) AS REAL
+  ) AS caloriesPerDefaultServingSize
+FROM RankedFood ranked
+LEFT JOIN FoodMeasurement fm ON fm.id = (
+  SELECT fm2.id
+  FROM FoodMeasurement fm2
+  WHERE fm2.foodId = ranked.id
+  ORDER BY fm2.id
+  LIMIT 1
+)
 ORDER BY
-  MIN(matched.searchRank),
-  MIN(matched.nameLength),
-  MIN(matched.normalizedName) COLLATE NOCASE,
-  candidate.id
-LIMIT :limit OFFSET :offset;
+  ranked.searchRank,
+  ranked.nameLength,
+  LOWER(TRIM(ranked.name)) COLLATE NOCASE,
+  ranked.id;
 
 foodMacros:
 SELECT calories, protein, fat, carbs

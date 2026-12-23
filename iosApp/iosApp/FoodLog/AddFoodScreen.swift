@@ -501,6 +501,7 @@ private func addFoodStore(
         ),
         storedLog: SqlDelightStoredFoodLog(user: databases.user),
         userId: 1,
+        io: IosEngineKt.iosIoDispatcher(),
     )
 }
 
