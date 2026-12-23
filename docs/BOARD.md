@@ -10,7 +10,7 @@ None.
 
 ## In progress
 
-None.
+- [066 Catalog food search blocks on the full match](066-catalog-search-speed.md) — Depends: 050, 071
 
 ## Blocked
 

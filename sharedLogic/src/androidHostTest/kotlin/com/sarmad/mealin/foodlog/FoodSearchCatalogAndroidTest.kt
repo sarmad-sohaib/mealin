@@ -1,6 +1,7 @@
 package com.sarmad.mealin.foodlog
 
 // Real catalog: docs/decisions/2026-11-29-host-and-simulator-open-the-repo-catalog.md
+// Timing: docs/decisions/2026-12-23-catalog-search-pages-the-match.md
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
@@ -38,6 +39,35 @@ class FoodSearchCatalogAndroidTest {
         val installed = openReadOnlyCatalog(directory.absolutePath)
         try {
             assertBananaSearchReturnsFoodId2(installed.driver)
+        } finally {
+            installed.driver.close()
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun bananaFirstPageStaysInsideBudget() {
+        val root = repoRoot()
+        System.setProperty(
+            "mealin.bundled.catalog",
+            File(root, "catalog/catalog.db").absolutePath,
+        )
+        System.setProperty(
+            "mealin.bundled.checksum",
+            File(root, "catalog/catalog.db.sha256").absolutePath,
+        )
+        hostCatalogOpener = { path ->
+            val connection = BundledSQLiteDriver().open(path, SQLITE_OPEN_READONLY)
+            HostCatalogConnection(connection)
+        }
+        val directory = File(
+            System.getProperty("java.io.tmpdir"),
+            "food-search-timing-${System.nanoTime()}",
+        )
+        check(directory.mkdirs()) { "Could not create ${directory.path}" }
+        val installed = openReadOnlyCatalog(directory.absolutePath)
+        try {
+            assertBananaFirstPageStaysInsideBudget(installed.driver)
         } finally {
             installed.driver.close()
             directory.deleteRecursively()

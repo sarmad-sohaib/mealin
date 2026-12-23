@@ -42,6 +42,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import com.sarmad.mealin.home.DayBudget
 import com.sarmad.mealin.home.DayMeals
@@ -227,6 +228,7 @@ private fun FoodRoute(
                 user = databases.user,
             ),
             clock = clock,
+            io = Dispatchers.IO,
         )
         StoreBinding(
             model = store,

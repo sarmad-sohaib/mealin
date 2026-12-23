@@ -4,6 +4,7 @@ package com.sarmad.mealin.foodlog
 // Clock: docs/decisions/2026-11-27-clock-ids-locale-passed-in.md
 // Meal date: docs/decisions/2026-12-02-food-search-and-meal-rows.md
 // Name search: docs/decisions/2026-12-19-open-food-facts-name-search-is-separate.md
+// Search dispatcher: docs/decisions/2026-12-23-catalog-search-pages-the-match.md
 
 import com.sarmad.mealin.barcode.StoredFoodLog
 import com.sarmad.mealin.customfood.CustomFood
@@ -12,9 +13,12 @@ import com.sarmad.mealin.nutrition.formatDateToInt
 import com.sarmad.mealin.seam.firstCustomFoodId
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
@@ -68,6 +72,7 @@ class FoodLogStore(
     private val customFoods: CustomFoodStore? = null,
     private val storedLog: StoredFoodLog? = null,
     private val userId: Long = 1L,
+    private val io: CoroutineDispatcher = Dispatchers.Unconfined,
 ) {
     private val stateFlow = MutableStateFlow(FoodLogState())
     val state: StateFlow<FoodLogState> = stateFlow.asStateFlow()
@@ -84,14 +89,17 @@ class FoodLogStore(
         }
     }
 
-    private fun showSearch(intent: FoodLogIntent.Search) {
+    private suspend fun showSearch(intent: FoodLogIntent.Search) {
         storedFood = null
-        stateFlow.value = stateFlow.value.copy(
-            results = search.search(
+        val results = withContext(io) {
+            search.search(
                 query = intent.query,
                 offset = intent.offset,
                 limit = intent.limit,
-            ),
+            )
+        }
+        stateFlow.value = stateFlow.value.copy(
+            results = results,
             shown = null,
         )
     }
